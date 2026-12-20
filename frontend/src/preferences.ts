@@ -1,8 +1,9 @@
 import Dexie from "dexie";
 
 export type Language = "en" | "sw";
-const db = new Dexie("majinexa-device");
+export const db = new Dexie("majinexa-device");
 db.version(1).stores({ preferences: "key" });
+db.version(2).stores({ drafts: "id,scope" });
 const preferences = db.table<{ key: "language"; value: Language }, string>(
   "preferences",
 );
