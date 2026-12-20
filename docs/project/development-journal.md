@@ -166,3 +166,10 @@ Plan after PR #23 — default existing reports to reported, record manager trans
 Added registry migration 0006, incident revision and update model, incident_updates API and routes, registry and browser tests, AssetReports timeline and styling, OpenAPI settings, guides and tracking files. Applied the migration locally. No new dependencies. Fixed a mixed-type test fixture for mypy and resolved spectacular enum collisions by naming the three status choice sets. uv run pytest passed 39 cases including transactional rollback. Django checks, migration drift, schema validation, Ruff, mypy, pnpm build, lint, Prettier, 26 Vitest and 10 Chromium tests passed. Browser register responses were simulated. Existing large lazy map warning remains. Workflow labels and reopening rules need field review. Next assess evidence types, privacy and retention.
 
 Suggested commit — feat: track incident status and resolution history
+
+### 2026-12-20 • Phase 6 supporting evidence
+Plan after PR #24 — accept optional flow and pressure readings with fixed units and an operator record code when creating inspections or incidents. Keep permissions and receipt behavior, avoid file storage, verify validation, scoped reads, old requests and bilingual rendering.
+
+Added registry migration 0007, shared evidence fields and validation in models and API, registry tests, AssetReports and Chromium coverage, README, API and domain notes, threat model and project trackers. No new dependencies or file store. Converted decimals to canonical strings for receipt fingerprints. Applied migration locally. uv run pytest passed 41 cases. Django check, migration drift, OpenAPI, Ruff, mypy, frontend build, lint, Prettier, 26 Vitest and 10 Chromium checks passed. Browser report responses were simulated. Existing lazy map size warning remains. Storage bounds and evidence retention need institutional review. Next implement Phase 7 work orders.
+
+Suggested commit — feat: record optional measurements and references on asset reports

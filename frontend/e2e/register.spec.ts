@@ -68,6 +68,8 @@ test("mobile registration and status history in both languages", async ({
         recorded_at: "2025-02-02T00:00:00Z",
         ...request.postDataJSON(),
       };
+      expect(report.pressure_kpa).toBe("125.125");
+      expect(report).not.toHaveProperty("flow_lpm");
       expect(report.category).toBe("leak");
       expect(report.observed_at).toMatch(/Z$/);
       incidents.push(report);
@@ -79,6 +81,9 @@ test("mobile registration and status history in both languages", async ({
       expect(request.headers()["x-csrftoken"]).toBe("test");
       expect(request.headers()["idempotency-key"]).toMatch(/^[a-f0-9-]{36}$/);
       const entry = { id: 1, ...request.postDataJSON() };
+      expect(entry.flow_lpm).toBe("0");
+      expect(entry.evidence_ref).toBe("LOG-42");
+      expect(entry).not.toHaveProperty("pressure_kpa");
       expect(entry.condition).toBe("poor");
       expect(entry.observed_at).toMatch(/Z$/);
       inspections.push(entry);
@@ -153,6 +158,10 @@ test("mobile registration and status history in both languages", async ({
     .fill("2025-01-01T10:30");
   await page.getByLabel("Physical condition").selectOption("poor");
   await page.getByLabel("Findings").fill("Cracked apron");
+  const inspection = page.locator(".inspections");
+  await inspection.getByText(/Supporting evidence/).click();
+  await inspection.getByLabel("Flow (L/min)").fill("0");
+  await inspection.getByLabel("Record code").fill("LOG-42");
   await page.getByRole("button", { name: "Record inspection" }).click();
   await expect(page.locator(".inspections li")).toContainText("Cracked apron");
   await expect(row).toContainText("Operational");
@@ -161,6 +170,9 @@ test("mobile registration and status history in both languages", async ({
   await page.getByLabel("Breakdown observed at").fill("2025-02-01T12:30");
   await page.getByLabel("Incident category").selectOption("leak");
   await page.getByLabel("Breakdown description").fill("Split pipe");
+  const incident = page.locator(".incidents");
+  await incident.getByText(/Supporting evidence/).click();
+  await incident.getByLabel("Pressure (kPa)").fill("125.125");
   await page.getByRole("button", { name: "Report breakdown" }).click();
   await expect(page.locator(".incidents li")).toContainText("Split pipe");
   await expect(row).toContainText("Operational");
@@ -176,6 +188,11 @@ test("mobile registration and status history in both languages", async ({
   );
   await expect(page.locator(".incidents li")).toContainText("Uvujaji");
   await expect(page.locator(".inspections li")).toContainText("Mbaya");
+  await expect(inspection.locator("li")).toContainText("Mtiririko (L/min) · 0");
+  await expect(inspection.locator("li")).toContainText("LOG-42");
+  await expect(incident.locator("li")).toContainText(
+    "Shinikizo (kPa) · 125.125",
+  );
   await expect(row).toContainText("Inafanya kazi");
   for (const width of [390, 420, 768, 1280]) {
     await page.setViewportSize({ width, height: 844 });

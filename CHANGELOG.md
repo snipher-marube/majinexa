@@ -46,3 +46,5 @@ Planning and discovery started.
 - Added categorized breakdown reports in English and Kiswahili with a separate per-asset history and migration registry.0005_incident.
 
 - Added manager incident updates with required notes, stale-write protection, reopening and bilingual history. Migration registry.0006 starts prior reports at reported.
+
+- Added optional flow and pressure readings and internal record codes for inspections and breakdowns. Apply registry migration 0007.

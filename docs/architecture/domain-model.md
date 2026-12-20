@@ -16,10 +16,14 @@ Good, fair, poor and critical are provisional physical condition labels. They ne
 
 ## Breakdown reports
 
-Each incident belongs to one asset. The server records the authenticated manager as reporter and stamps the recording time separately from the observation time. Members see categorized reports without reporter identity. Incident reports share observation validation, authorization and receipt handling with inspections. They use separate tables and operation names. Neither an inspection nor an operating status change follows automatically. The six category labels are provisional. Evidence handling remains open.
+Each incident belongs to one asset. The server records the authenticated manager as reporter and stamps the recording time separately from the observation time. Members see categorized reports without reporter identity. Incident reports share observation validation, authorization and receipt handling with inspections. They use separate tables and operation names. Neither an inspection nor an operating status change follows automatically. The six category labels are provisional. Structured evidence is described below.
 
 ## Incident lifecycle
 
 The original report and its recording time form revision zero, including reports created before registry migration 0006. Each subsequent revision stores the new status, manager, server time and a required note. Updates are append-only through the API. The incident row and unique incident/revision history entry commit with the operation receipt under the organization and incident locks. A failed history insert rolls back the status change.
 
 The provisional workflow allows a reported incident to enter progress or be resolved directly. In-progress incidents may be resolved. Resolved incidents may return to progress. Neither action updates the asset or generates a work order. Members can read notes, so exclude personal information. Actor identities remain server-side.
+
+## Observation evidence
+
+Inspections and incidents share optional flow_lpm and pressure_kpa decimal columns and a 48-character evidence_ref. Missing readings remain null. The record code is a reference to an operator-held record. Its existence and the accuracy of readings are not verified by the application. The fixed units and numeric bounds are provisional storage choices. Evidence shares the parent observation time, permissions and lifecycle.

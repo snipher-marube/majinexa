@@ -92,7 +92,7 @@
 - [x] Online breakdown reporting and asset history.
 - [x] Incident categorization.
 - [x] Incident status tracking, reopening and resolution history.
-- [ ] Appropriate supporting evidence.
+- [x] Optional flow, pressure and operator record references on inspections and incidents.
 
 ### Phase 7 — Maintenance management
 
