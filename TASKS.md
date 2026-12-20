@@ -97,6 +97,7 @@
 ### Phase 7 — Maintenance management
 
 - [x] Online asset work orders with optional breakdown links.
+- [x] Connect register shortcuts, first-asset registration and work order links back to breakdowns.
 - [ ] Maintenance assignment.
 - [ ] Repair tracking.
 - [ ] Maintenance history.

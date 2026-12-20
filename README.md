@@ -85,3 +85,15 @@ Run `make backend` to apply registry migration 0008. While online, open an asset
 To link a specific breakdown, open **Breakdown reports** and select **Plan work for this report**. Confirm the report number above the form. **Remove link** keeps the request standalone. Creating an order leaves both the incident and asset status unchanged. Priority does not send an alert or assign a worker.
 
 After a connection failure, retry the unchanged form in the same panel. If you left the asset, check its order list before submitting again.
+
+## Manager navigation
+
+Under **Water assets**, choose an asset on the current register page. A single asset is selected automatically. In an empty organization, a manager can choose a shortcut first. Complete **Register asset** to continue directly to the chosen activity. Clear area filters if they hide existing assets.
+
+| Shortcut | Available actions |
+| --- | --- |
+| Inspections | Record or review field inspections and supporting evidence |
+| Breakdowns | Report a failure, add evidence, expand Status updates or choose Plan work for this report |
+| Work orders | Create or review orders. Select Breakdown report # on a linked order to open its source. Choose Show all breakdowns to return to the full list. |
+
+Viewers can navigate existing records and history. Only managers see creation and update controls.

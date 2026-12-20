@@ -136,3 +136,5 @@ The API returns readings as decimal strings. An unchanged retry with equivalent 
 Specify routine or urgent and 1–1,000 nonblank characters of instructions. Omit incident_id or send null for standalone work. A supplied report must belong to the asset in the URL. Missing and unrelated reports return 404. Responses include the order id, priority, instructions, incident_id and created_at.
 
 Send an Idempotency-Key UUID to retry the same input under current manager access. Changed input under a reused key returns 409. Members can read the order list. Creation does not change incident or asset status.
+
+On GET {asset_id}/incidents/, the optional incident_id parameter selects one report for a work order link. It is a positive integer. The normal asset and organization checks still apply. A report belonging to another asset returns an empty page.

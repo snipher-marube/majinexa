@@ -341,14 +341,24 @@ class Inspections(Observations):
 
 
 @extend_schema_view(
+    get=extend_schema(parameters=[OpenApiParameter("incident_id", int)]),
     post=extend_schema(
         parameters=[KEY_HEADER], responses={201: IncidentData, 409: dict}
-    )
+    ),
 )
 class Incidents(Observations):
     serializer_class = IncidentData
     operation = "incident"
     actor_field = "reporter"
+
+    def get_queryset(self):
+        reports = super().get_queryset()
+        if "incident_id" in self.request.query_params:
+            target = serializers.IntegerField(
+                min_value=1, max_value=2147483647
+            ).run_validation(self.request.query_params["incident_id"])
+            return reports.filter(pk=target)
+        return reports
 
 
 class WorkOrderData(serializers.ModelSerializer):

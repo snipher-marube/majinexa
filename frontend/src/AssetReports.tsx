@@ -107,10 +107,14 @@ const incidents = {
 export default function AssetReports({
   kind,
   onOrder,
+  source = null,
+  clearSource,
   url,
   lang,
   manager,
 }: {
+  source?: number | null;
+  clearSource?: () => void;
   onOrder?: (id: number) => void;
   kind: "inspections" | "incidents";
   url: string;
@@ -125,15 +129,18 @@ export default function AssetReports({
   const [open, setOpen] = useState(false);
   const [page, setPage] = useState(1);
   const history = useQuery({
-    queryKey: [url, page],
+    queryKey: [url, source, page],
     enabled: open,
     gcTime: 0,
     retry: false,
     queryFn: async ({ signal }) => {
-      const response = await fetch(url + "?page=" + page, {
-        signal,
-        cache: "no-store",
-      });
+      const response = await fetch(
+        url + (source === null ? "?page=" + page : "?incident_id=" + source),
+        {
+          signal,
+          cache: "no-store",
+        },
+      );
       if (!response.ok) throw Error();
       return response.json() as Promise<{
         results: Entry[];
@@ -167,6 +174,7 @@ export default function AssetReports({
             save.mutate(body, {
               onSuccess: () => {
                 form.reset();
+                clearSource?.();
                 if (page === 1) void history.refetch();
                 else setPage(1);
               },
@@ -251,6 +259,20 @@ export default function AssetReports({
           {save.isSuccess && <p role="status">{common.saved}</p>}
         </form>
       )}
+      {source !== null && (
+        <div>
+          <strong>#{source}</strong>{" "}
+          <button
+            className="all-reports"
+            onClick={() => {
+              setPage(1);
+              clearSource?.();
+            }}
+          >
+            {lang === "en" ? "Show all breakdowns" : "Onyesha hitilafu zote"}
+          </button>
+        </div>
+      )}
       {history.isError ? (
         <p role="alert">
           {common.error}{" "}
@@ -302,10 +324,10 @@ export default function AssetReports({
       ) : (
         <p>{t.empty}</p>
       )}
-      {page > 1 && (
+      {source === null && page > 1 && (
         <button onClick={() => setPage(page - 1)}>{common.previous}</button>
       )}
-      {history.data?.next && (
+      {source === null && history.data?.next && (
         <button onClick={() => setPage(page + 1)}>{common.next}</button>
       )}
     </details>

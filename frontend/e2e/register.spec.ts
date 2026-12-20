@@ -138,7 +138,9 @@ test("mobile registration and status history in both languages", async ({
     return send(asset);
   });
   await page.goto("/");
-  await page.getByRole("button", { name: /Register asset/ }).click();
+  const tools = page.getByRole("navigation", { name: "Asset activities" });
+  await tools.getByRole("button", { name: "Inspections" }).click();
+  await expect(page.getByText(/Register the first asset/)).toBeVisible();
   for (const [name, value] of Object.entries(asset)) {
     if (
       ["name", "operator", "owner", "code", "latitude", "longitude"].includes(
@@ -155,7 +157,7 @@ test("mobile registration and status history in both languages", async ({
     .getByRole("button", { name: "Register asset", exact: true })
     .click();
   const row = page.getByRole("button", { name: /East borehole/ });
-  await row.click();
+  await expect(page.getByLabel("Physical condition")).toBeVisible();
   await expect(page.getByText("Status history")).toBeVisible();
   await page.locator('select[name="status"]').selectOption("working");
   await page.getByText("Save status").click();
@@ -167,7 +169,7 @@ test("mobile registration and status history in both languages", async ({
   await page.getByText("Save status").click();
   await expect(row).toContainText("Operational");
   await row.click();
-  await page.getByText("Field inspections").click();
+  await tools.getByRole("button", { name: "Inspections" }).click();
   await expect(page.getByText("No inspections recorded.")).toBeVisible();
   await page
     .locator(".inspections")
@@ -182,7 +184,7 @@ test("mobile registration and status history in both languages", async ({
   await page.getByRole("button", { name: "Record inspection" }).click();
   await expect(page.locator(".inspections li")).toContainText("Cracked apron");
   await expect(row).toContainText("Operational");
-  await page.getByText("Breakdown reports").click();
+  await tools.getByRole("button", { name: "Breakdowns" }).click();
   await expect(page.getByText("No breakdowns reported.")).toBeVisible();
   await page.getByLabel("Breakdown observed at").fill("2025-02-01T12:30");
   await page.getByLabel("Incident category").selectOption("leak");
@@ -210,6 +212,15 @@ test("mobile registration and status history in both languages", async ({
   await work.getByRole("button", { name: "Create work order" }).click();
   await expect(work.locator("li")).toHaveCount(2);
   await expect(work.locator("li").first()).toContainText("Service pump");
+  await work.locator("summary").click();
+  await tools.getByRole("button", { name: "Work orders" }).click();
+  const source = page.waitForRequest((r) =>
+    r.url().includes("/incidents/?incident_id=1"),
+  );
+  await work.getByRole("button", { name: "Breakdown report #1" }).click();
+  await source;
+  await expect(incident.getByText("Split pipe")).toBeVisible();
+  await incident.getByRole("button", { name: "Show all breakdowns" }).click();
   await page.getByText("Kiswahili").click();
   await expect(work.locator("li").last()).toContainText("Dharura");
   await expect(page.locator(".incident-progress summary")).toContainText(

@@ -9,7 +9,7 @@ import {
 } from "./AssetFields";
 import { DraftQueue } from "./DraftQueue";
 import Boundaries, { type Area } from "./Boundaries";
-import { useRef, lazy, Suspense, useState } from "react";
+import { useEffect, useRef, lazy, Suspense, useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 
 const AssetMap = lazy(() =>
@@ -23,6 +23,30 @@ const AssetMap = lazy(() =>
     ),
   })),
 );
+const tools = ["inspections", "incidents", "work-orders"] as const;
+type Tool = (typeof tools)[number];
+const shortcuts = {
+  en: {
+    label: "Asset activities",
+    pick: "Choose an asset on this page",
+    inspections: "Inspections",
+    incidents: "Breakdowns",
+    "work-orders": "Work orders",
+    first: "Register the first asset to continue to",
+    empty: "Choose a task to register your first asset and continue.",
+    filtered: "Clear the area filter to choose an asset.",
+  },
+  sw: {
+    label: "Shughuli za miundombinu",
+    pick: "Chagua kifaa kwenye ukurasa huu",
+    inspections: "Ukaguzi",
+    incidents: "Hitilafu",
+    "work-orders": "Maagizo ya kazi",
+    first: "Sajili kifaa cha kwanza ili kuendelea na",
+    empty: "Chagua kazi ili kusajili kifaa cha kwanza na kuendelea.",
+    filtered: "Ondoa kichujio cha eneo ili kuchagua kifaa.",
+  },
+};
 const noAssets: Asset[] = [];
 type Page<T> = { results: T[]; count: number; next: string | null };
 async function load<T>(path: string, signal: AbortSignal): Promise<Page<T>> {
@@ -77,6 +101,8 @@ export default function Register({
   const base = "/api/v1/organizations/" + org.id + "/assets/";
   const [page, setPage] = useState(1);
   const [adding, setAdding] = useState(false);
+  const nav = shortcuts[lang];
+  const [destination, setDestination] = useState<Tool | null>(null);
   const [opened, open] = useState("");
   const [showMap, show] = useState(false);
   const [bbox, setBounds] = useState("");
@@ -108,6 +134,41 @@ export default function Register({
     retry: false,
     networkMode: "always",
   });
+  const rows = q.isSuccess ? q.data.results : noAssets;
+  const selected =
+    rows.find((row) => row.id === opened) ??
+    (rows.length === 1 ? rows[0] : undefined);
+  const emptyStart = manager && q.isSuccess && !q.data.count && !bbox && !area;
+  useEffect(() => {
+    if (!destination || adding || !opened || !q.isSuccess) return;
+    const panel = document
+      .getElementById("asset-" + opened)
+      ?.parentElement?.querySelector<HTMLDetailsElement>(
+        "details." + destination,
+      );
+    if (panel) {
+      panel.open = true;
+      panel.querySelector("summary")?.focus();
+      panel.scrollIntoView({ block: "start" });
+    }
+    if (panel || !q.isFetching) {
+      const frame = requestAnimationFrame(() => setDestination(null));
+      return () => cancelAnimationFrame(frame);
+    }
+  }, [adding, destination, opened, q.isSuccess, q.isFetching, rows]);
+  function jump(tool: Tool) {
+    if (save.isPending) return;
+    save.reset();
+    pending.current = null;
+    if (emptyStart) {
+      setDestination(tool);
+      setAdding(true);
+      return;
+    }
+    if (!selected) return;
+    open(selected.id);
+    setDestination(tool);
+  }
   const pending = useRef<{ payload: string; key: string } | null>(null);
   const save = useMutation({
     networkMode: "always",
@@ -135,15 +196,16 @@ export default function Register({
         throw Error(t.conflict);
       }
       if (!res.ok) throw Error(res.status === 400 ? t.invalid : t.error);
+      if (!id && destination) return ((await res.json()) as Asset).id;
     },
-    onSuccess: async () => {
+    onSuccess: async (createdId) => {
       if (adding) {
         setBounds("");
         setArea(null);
       }
       setAdding(false);
       pending.current = null;
-      open("");
+      open(createdId ?? "");
       setPage(1);
       await q.refetch();
     },
@@ -158,6 +220,7 @@ export default function Register({
             onClick={() => {
               save.reset();
               pending.current = null;
+              setDestination(null);
               setAdding(true);
               open("");
             }}
@@ -166,6 +229,44 @@ export default function Register({
           </button>
         )}
       </div>
+      {!adding && (
+        <nav className="asset-tools" aria-label={nav.label}>
+          {rows.length > 0 && (
+            <select
+              aria-label={nav.pick}
+              value={selected?.id ?? ""}
+              disabled={save.isPending}
+              onChange={(e) => {
+                open(e.target.value);
+                save.reset();
+                pending.current = null;
+              }}
+            >
+              <option value="" disabled>
+                {nav.pick}
+              </option>
+              {rows.map((row) => (
+                <option key={row.id} value={row.id}>
+                  {row.code} · {row.name}
+                </option>
+              ))}
+            </select>
+          )}
+          {tools.map((tool) => (
+            <button
+              key={tool}
+              disabled={save.isPending || (!selected && !emptyStart)}
+              onClick={() => jump(tool)}
+            >
+              {nav[tool]}
+            </button>
+          ))}
+          {emptyStart && <p>{nav.empty}</p>}
+          {!rows.length && (bbox || area) && q.isSuccess && (
+            <p>{nav.filtered}</p>
+          )}
+        </nav>
+      )}
       {manager && !adding && (
         <DraftQueue
           user={user}
@@ -248,6 +349,11 @@ export default function Register({
             save.mutate({ form: new FormData(e.currentTarget) });
           }}
         >
+          {destination && (
+            <p className="workspace-body">
+              {nav.first} · {nav[destination]}
+            </p>
+          )}
           <AssetFields t={t} />
           <div className="actions">
             <button className="primary" disabled={save.isPending}>
@@ -257,6 +363,7 @@ export default function Register({
               type="button"
               disabled={save.isPending}
               onClick={() => {
+                setDestination(null);
                 setAdding(false);
                 pending.current = null;
                 save.reset();

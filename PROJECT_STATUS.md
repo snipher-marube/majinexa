@@ -1,8 +1,8 @@
-# 2026-12-20
+# 2026-12-21
 
 Phase 0 baseline documented. Phase 1 works locally. Foundation passed on main in run 50639759071, including Trivy SBOM generation and preview upload. No deployment or publication.
 
-PR #25 merged. Phase 7 begins with online asset work orders on feat/work-orders.
+PR #26 merged. Register shortcuts and linked breakdown navigation verified on fix/manager-navigation.
 
 ## Next work
 

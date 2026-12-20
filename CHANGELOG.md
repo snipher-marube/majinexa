@@ -1,6 +1,10 @@
 # Unreleased
 Planning and discovery started.
 
+## 2026-12-21
+
+- Added register shortcuts for inspections, breakdowns and work orders. Managers can start with an empty register. Linked orders open the original breakdown and status history.
+
 ## 2026-12-20
 
 - Added project governance, architecture, co-design and deployment guides.
