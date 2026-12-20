@@ -2,7 +2,13 @@ import { validFields } from "./draftFields";
 import { createContext } from "react";
 import { db } from "./preferences";
 
-export type Capture = { scope: string; key: CryptoKey; name: string };
+export const draftLimit = 100;
+export type Capture = {
+  pending: number;
+  scope: string;
+  key: CryptoKey;
+  name: string;
+};
 export const FieldMode = createContext<(value: Capture | null) => void>(
   () => {},
 );
@@ -51,7 +57,12 @@ export async function store(capture: Capture, form: FormData) {
     capture.key,
     plain,
   );
-  await drafts.add({ ...record, ciphertext });
+  return db.transaction("rw", drafts, async () => {
+    const count = await drafts.where({ scope: capture.scope }).count();
+    if (count >= draftLimit) throw Error("full");
+    await drafts.add({ ...record, ciphertext });
+    return count + 1;
+  });
 }
 export async function readDrafts(scope: string, key: CryptoKey) {
   const rows = await drafts.where({ scope }).toArray();

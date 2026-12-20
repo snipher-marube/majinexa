@@ -38,3 +38,5 @@ Planning and discovery started.
 - Reviewed draft uploads retry temporary failures twice with the original operation ID. Leaving the queue cancels pending retries.
 
 - Validate registration drafts before saving and after decryption. Recheck unreadable drafts with fresh manager access while retaining them on the device.
+
+- Field mode limits pending drafts to 100 per account and organization, preserves input on quota failures and closes draft review when the page is hidden.

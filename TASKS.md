@@ -83,7 +83,7 @@
 - [x] Reject stale status updates and require manager review.
 - [x] Bounded retries for reviewed registration uploads.
 - [x] Validate offline registration drafts before saving and after decryption. Allow authorized rechecks.
-- [ ] Offline security and storage limitations.
+- [x] Limit scoped draft counts, preserve input on storage failure and close hidden reviews.
 
 ### Phase 6 — Inspections and incident reporting
 
