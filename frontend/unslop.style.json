@@ -1,0 +1,1 @@
+{"radius":{"policy":"scale","scale":[0,4,6,8],"tolerance":1},"shadow":{"policy":"none"},"glass":{"allow":false},"gradients":{"allow":false},"fonts":{"allowSystemStack":true},"motion":{"requireReducedMotion":true,"allowBounce":false}}

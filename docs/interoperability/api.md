@@ -32,3 +32,22 @@ Organization list entries now include the caller's role. Only active managers ma
 Invalid roles, duplicate grants and unavailable accounts return 400. Managers cannot edit or remove themselves (403). Foreign organizations, nonmanager access and stale grant IDs return 404. Refetch after a change or uncertain network outcome.
 
 GET /api/v1/session/activity/ requires an authenticated session. It returns up to 50 events per page, newest first, scoped to the caller even for managers. Each item contains action (sign_in, sign_out or recovery) and created_at. Operator names and other users are excluded. Responses prohibit caching.
+
+## Water asset registry
+
+The base path is /api/v1/organizations/{organization_id}/assets/. All endpoints require an active institutional session. Writes require the CSRF header and manager access. Lists use 50 records per page. Responses prohibit browser caching.
+
+| Method | Relative path | Result |
+| --- | --- | --- |
+| GET | collection | Most recently updated assets first |
+| POST | collection | Create an asset and initial event, returning 201 |
+| PATCH | {asset_id}/status/ | Set status, returning the updated asset |
+| GET | {asset_id}/history/ | Status and recorded time, newest first |
+
+Synthetic registration example
+
+```json
+{"name":"Example borehole","code":"BH-01","kind":"borehole","owner":"Example County","operator":"Example Group","latitude":-1.29,"longitude":36.81,"status":"unknown"}
+```
+
+Codes start with an ASCII letter or digit and may include periods, hyphens and underscores. Codes are uppercased and limited to 48 characters. Types are borehole, well, spring, tap, tank and other. Status accepts working, limited, down and unknown. Coordinates must be finite decimal degrees within latitude ±90 and longitude ±180. Reject invalid fields and duplicate codes with 400. Foreign reads return 404 and unauthorized writes return 403.

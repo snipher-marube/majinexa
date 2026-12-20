@@ -22,3 +22,7 @@ Open [MajiNexa](http://127.0.0.1:5173). Press Ctrl+C to stop the applications. P
 Use separate terminals for the individual app commands. Check [API readiness](http://127.0.0.1:8000/api/v1/ready/) or see [troubleshooting](docs/development/troubleshooting.md). For sign-in, follow [first manager setup](docs/development/setup.md#first-manager).
 
 Development only. See [testing](docs/development/testing.md) and [Apache 2.0 licence](LICENSE).
+
+## Try the field register
+
+Sign in as a manager, choose an organization and select **Register asset**. Enter a unique code, classification, institutional owner and operator, reported condition and decimal coordinates. Open a row to review its history or change its status. Viewers can inspect assets and history. Changes require a connection. Use synthetic records in development.

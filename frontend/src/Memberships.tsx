@@ -1,3 +1,4 @@
+import Register from "./Register";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 
@@ -14,7 +15,8 @@ const text = {
     account: "Existing account ID",
     role: "Role",
     failed: "Unable to complete this request. Check access and refresh.",
-    refresh: "Refresh",
+    refreshMembers: "Refresh members",
+    refresh: "Refresh organizations",
     next: "Next",
     prev: "Previous",
     saved: "Membership updated.",
@@ -33,7 +35,8 @@ const text = {
     account: "Kitambulisho cha akaunti iliyopo",
     role: "Jukumu",
     failed: "Ombi halijakamilika. Hakikisha una ruhusa kisha upakue tena.",
-    refresh: "Pakia tena",
+    refreshMembers: "Pakia wanachama tena",
+    refresh: "Pakia taasisi tena",
     next: "Inayofuata",
     prev: "Iliyotangulia",
     saved: "Uanachama umesasishwa.",
@@ -47,7 +50,8 @@ type Org = { id: string; name: string; role: Role };
 type Member = { id: number; user_id: string; role: Role };
 type Page<T> = { results: T[]; next: string | null; previous: string | null };
 const base = "/api/v1/organizations/";
-const button = "px-3 py-2 border rounded-lg disabled:opacity-50";
+const button =
+  "focus-visible:underline px-3 py-2 border rounded-lg disabled:opacity-50";
 function usePage<T>(path: string, user: string) {
   const [page, setPage] = useState(1);
   const query = useQuery<Page<T>>({
@@ -74,7 +78,7 @@ function usePage<T>(path: string, user: string) {
           </button>
         )}
         <button className={button} onClick={() => void query.refetch()}>
-          {t.refresh}
+          {path === base ? t.refresh : t.refreshMembers}
         </button>
         {query.data?.next && (
           <button className={button} onClick={() => setPage(page + 1)}>
@@ -100,32 +104,38 @@ export default function Memberships({
   const orgs = query.isError ? [] : (query.data?.results ?? []);
   const org = orgs.find((o) => o.id === selected) ?? orgs[0];
   return (
-    <div className="mt-6 border-t pt-4">
-      <p>
-        {t.id} <code className="break-all">{user}</code>
-      </p>
-      {org ? (
-        <label>
-          {t.org}
-          <select
-            className="border rounded w-full p-2"
-            value={org.id}
-            onChange={(e) => select(e.target.value)}
-          >
-            {orgs.map((o) => (
-              <option key={o.id} value={o.id}>
-                {o.name} · {t[o.role]}
-              </option>
-            ))}
-          </select>
-        </label>
-      ) : (
-        query.isSuccess && <p>{t.empty}</p>
-      )}
-      {controls(t)}
-      {org?.role === "manager" && (
-        <Roster key={org.id} user={user} org={org} t={t} />
-      )}
+    <div className="workspace-body">
+      <div className="orgbar">
+        {org ? (
+          <label>
+            {t.org}
+            <select
+              className="border rounded w-full p-2"
+              value={org.id}
+              onChange={(e) => select(e.target.value)}
+            >
+              {orgs.map((o) => (
+                <option key={o.id} value={o.id}>
+                  {o.name} · {t[o.role]}
+                </option>
+              ))}
+            </select>
+          </label>
+        ) : (
+          query.isSuccess && <p>{t.empty}</p>
+        )}
+        {controls(t)}
+      </div>
+      {org && <Register key={org.id} org={org} lang={lang} />}
+      <details className="members">
+        <summary>{t.members}</summary>
+        <p>
+          {t.id} <code>{user}</code>
+        </p>
+        {org?.role === "manager" && (
+          <Roster key={org.id} user={user} org={org} t={t} />
+        )}
+      </details>
     </div>
   );
 }
@@ -165,7 +175,6 @@ function Roster({ user, org, t }: { user: string; org: Org; t: Labels }) {
   const members = query.isSuccess ? query.data.results : [];
   return (
     <section>
-      <h3 className="text-lg font-semibold">{t.members}</h3>
       {controls(t)}
       {mutation.isError && <p role="alert">{t.failed}</p>}
       {mutation.isSuccess && <p role="status">{t.saved}</p>}

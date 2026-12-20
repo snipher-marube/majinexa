@@ -27,6 +27,7 @@ nav:
       - architecture/system-context.md
   - Adr:
       - adr/0001-monolith.md
+      - adr/0002-field-register.md
   - Development:
       - development/engineering-standards.md
       - development/setup.md

@@ -11,3 +11,5 @@ Membership changes and unit creation lock the managing organization in a transac
 accounts.0005 adds the host operator name for provisioning and permits a null application actor for that event. Existing grants and revocations keep their actors. Apply with manage.py migrate before using the new command. Preserve audit data before any downgrade, since older schemas require a non-null actor.
 
 Migration accounts.0006 creates indexed AccountEvent records. Apply before starting the updated session API. The verified recovery command locks the account, rechecks eligibility and commits the password hash and operator event together. Sign-in and explicit sign-out events cover the session API only. Automatic expiry and failed attempts are outside this history. Account deletion is protected while events reference the user. Agree retention and erasure handling before pilot.
+
+registry.0001_initial adds Asset and StatusEvent tables, the PostGIS point index and per-organization code uniqueness. Run make backend or uv run backend/manage.py migrate. No assets are seeded. Reversing the schema would remove records and their history.

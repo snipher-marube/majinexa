@@ -1,0 +1,131 @@
+import math
+
+from accounts.members import Page
+from accounts.models import Organization
+from accounts.services import _lock_managed_org
+from django.contrib.gis.geos import Point
+from django.db import transaction
+from django.shortcuts import get_object_or_404
+from django.urls import path
+from django.utils.decorators import method_decorator
+from django.views.decorators.cache import never_cache
+from drf_spectacular.utils import extend_schema
+from rest_framework import generics, serializers
+from rest_framework.response import Response
+from rest_framework.views import APIView
+
+from .models import Asset, Status, StatusEvent
+
+
+class StatusInput(serializers.Serializer):
+    status = serializers.ChoiceField(choices=Status.choices)
+
+
+class AssetData(serializers.ModelSerializer):
+    latitude = serializers.FloatField(source="location.y", min_value=-90, max_value=90)
+    longitude = serializers.FloatField(
+        source="location.x", min_value=-180, max_value=180
+    )
+    code = serializers.RegexField(r"^[a-zA-Z0-9][a-zA-Z0-9._-]*$", max_length=48)
+
+    class Meta:
+        model = Asset
+        fields = (
+            "id",
+            "code",
+            "kind",
+            "name",
+            "owner",
+            "operator",
+            "status",
+            "latitude",
+            "longitude",
+            "updated_at",
+        )
+
+    def validate(self, attrs):
+        if not all(math.isfinite(n) for n in attrs["location"].values()):
+            raise serializers.ValidationError("Coordinates must be finite.")
+        return attrs
+
+    def create(self, validated_data):
+        coords = validated_data.pop("location")
+        code = validated_data.pop("code").upper()
+        if Asset.objects.filter(
+            organization=validated_data["organization"], code=code
+        ).exists():
+            raise serializers.ValidationError({"code": "Already registered."})
+        return Asset.objects.create(
+            **validated_data,
+            code=code,
+            location=Point(coords["x"], coords["y"], srid=4326),
+        )
+
+
+class EventData(serializers.ModelSerializer):
+    class Meta:
+        model = StatusEvent
+        fields = ("status", "created_at")
+
+
+def visible_assets(request, organization_id):
+    org = get_object_or_404(Organization.visible_to(request.user), pk=organization_id)
+    return Asset.objects.filter(organization=org)
+
+
+@method_decorator(never_cache, name="dispatch")
+class Register(generics.ListCreateAPIView):
+    serializer_class = AssetData
+    pagination_class = Page
+
+    def get_queryset(self):
+        return visible_assets(self.request, self.kwargs["organization_id"]).order_by(
+            "-updated_at", "pk"
+        )
+
+    @transaction.atomic
+    def perform_create(self, serializer):
+        org = _lock_managed_org(self.request.user, self.kwargs["organization_id"])
+        asset = serializer.save(organization=org)
+        StatusEvent.objects.create(
+            asset=asset, actor=self.request.user, status=asset.status
+        )
+
+
+@method_decorator(never_cache, name="dispatch")
+class History(generics.ListAPIView):
+    serializer_class = EventData
+    pagination_class = Page
+
+    def get_queryset(self):
+        asset = get_object_or_404(
+            visible_assets(self.request, self.kwargs["organization_id"]),
+            pk=self.kwargs["asset_id"],
+        )
+        return StatusEvent.objects.filter(asset=asset).order_by("-created_at", "-pk")
+
+
+@method_decorator(never_cache, name="dispatch")
+class UpdateStatus(APIView):
+    @extend_schema(request=StatusInput, responses=AssetData)
+    @transaction.atomic
+    def patch(self, request, organization_id, asset_id):
+        org = _lock_managed_org(request.user, organization_id)
+        asset = get_object_or_404(
+            Asset.objects.select_for_update(), organization=org, pk=asset_id
+        )
+        data = StatusInput(data=request.data)
+        data.is_valid(raise_exception=True)
+        status = data.validated_data["status"]
+        if asset.status != status:
+            asset.status = status
+            asset.save(update_fields=["status", "updated_at"])
+            StatusEvent.objects.create(asset=asset, actor=request.user, status=status)
+        return Response(AssetData(asset).data)
+
+
+urlpatterns = [
+    path("", Register.as_view()),
+    path("<uuid:asset_id>/history/", History.as_view()),
+    path("<uuid:asset_id>/status/", UpdateStatus.as_view()),
+]
