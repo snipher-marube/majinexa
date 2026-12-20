@@ -31,7 +31,7 @@ Use a trusted Linux terminal under a named operator account. Verify the institut
 uv run backend/manage.py provision_manager "Example Water" example-manager --verified
 ```
 
-The flag records the operator's decision. It cannot verify a person's identity. Have the manager enter and confirm a private password at the hidden prompts. The command creates a new organization, ordinary Django account, manager membership and provisioning event together. It cannot add managers to existing organizations. Sign in using the same browser host as the web app. There is no public registration. Use Django changepassword from the trusted terminal for verified recovery.
+The flag records the operator's decision. It cannot verify a person's identity. Have the manager enter and confirm a private password at the hidden prompts. The command creates a new organization, ordinary Django account, manager membership and provisioning event together. It cannot add managers to existing organizations. Sign in using the same browser host as the web app. There is no public registration. Use the verified recovery procedure below.
 
 ## Running from backend
 
@@ -40,3 +40,15 @@ After uv sync and database startup, activate the project virtual environment. Fr
 ## Manage existing accounts
 
 Sign in as a manager and select an organization. Ask the intended recipient to share the account ID shown after sign-in through a verified channel. Confirm their identity and check the organization before granting access. The default role is viewer. Managers may also grant management rights. Use the roster to change or revoke another person's access. Revocation affects that organization only. The account remains usable elsewhere. No global account directory is exposed.
+
+## Account recovery
+
+Only a trusted operator with local terminal access should perform recovery. Independently verify the account owner, account UUID and institutional authority before proceeding. The verification flag records an operator decision. It does not perform identity proofing.
+
+From the repository root, substitute the verified UUID and run
+
+```sh
+uv run backend/manage.py recover_account ACCOUNT_UUID --verified
+```
+
+Have the owner enter a new password twice at the hidden prompts. Avoid passing secrets on the command line or recording them in support tickets. Recovery applies to active non-staff, non-superuser accounts with usable local passwords. It affects all organizations linked to that account and preserves membership roles. Prior sessions lose access on their next authenticated request. Ask the owner to sign in again and check Account activity. Escalate identity disputes to the institution before any change.

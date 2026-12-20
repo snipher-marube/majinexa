@@ -142,3 +142,5 @@ Local development commands are available through make help.
 Managers can now administer existing accounts locally. Institutional policy review remains open.
 
 Session testing now covers the development proxy in CI.
+
+Phase 2 includes local operator-assisted recovery and private account activity. Institutional policy validation remains open.

@@ -109,3 +109,36 @@ test("Vite preserves the browser origin for Django login", async ({ page }) => {
     "Check your username and password.",
   );
 });
+
+test("private activity opens on request and switches language", async ({
+  page,
+}) => {
+  await page.route("**/api/v1/ready/", (r) =>
+    r.fulfill({ json: { status: "ready" } }),
+  );
+  await page.route("**/api/v1/session/", (r) =>
+    r.fulfill({ json: { user_id: "demo" } }),
+  );
+  await page.route("**/api/v1/organizations/**", (r) =>
+    r.fulfill({ json: { results: [] } }),
+  );
+  await page.route("**/api/v1/session/activity/**", (r) =>
+    r.fulfill({
+      json: {
+        results: [{ action: "recovery", created_at: "2026-12-20T15:00:00Z" }],
+        next: null,
+      },
+    }),
+  );
+  await page.goto("/");
+  await page.getByRole("button", { name: "Account activity" }).click();
+  await expect(page.getByText("Operator reset your password")).toBeVisible();
+  await page.getByText("Kiswahili").click();
+  await expect(
+    page.getByText("Msimamizi alibadilisha nenosiri lako"),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Shughuli za akaunti" }).click();
+  await expect(
+    page.getByText("Msimamizi alibadilisha nenosiri lako"),
+  ).toHaveCount(0);
+});

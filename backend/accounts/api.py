@@ -7,7 +7,13 @@ from django.views.decorators.csrf import ensure_csrf_cookie
 from rest_framework import generics, serializers
 
 from .members import MemberDetail, Members, Page, managed_org
-from .models import AdministrativeUnit, Membership, MembershipEvent, Organization
+from .models import (
+    AccountEvent,
+    AdministrativeUnit,
+    Membership,
+    MembershipEvent,
+    Organization,
+)
 from .services import create_unit
 from .sessions import CsrfToken, CurrentSession, SignIn
 
@@ -88,7 +94,25 @@ class MembershipHistory(generics.ListAPIView):
         )
 
 
+class AccountEventSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = AccountEvent
+        fields = ("action", "created_at")
+
+
+@method_decorator(never_cache, name="dispatch")
+class AccountHistory(generics.ListAPIView):
+    serializer_class = AccountEventSerializer
+    pagination_class = Page
+
+    def get_queryset(self):
+        return AccountEvent.objects.filter(user=self.request.user).order_by(
+            "-created_at", "-pk"
+        )
+
+
 urlpatterns = [
+    path("session/activity/", AccountHistory.as_view()),
     path("organizations/<uuid:organization_id>/memberships/", Members.as_view()),
     path(
         "organizations/<uuid:organization_id>/memberships/<int:membership_id>/",

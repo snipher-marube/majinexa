@@ -30,3 +30,5 @@ Organization list entries now include the caller's role. Only active managers ma
 | DELETE | {id}/ | Revoke this grant only. Returns 204. |
 
 Invalid roles, duplicate grants and unavailable accounts return 400. Managers cannot edit or remove themselves (403). Foreign organizations, nonmanager access and stale grant IDs return 404. Refetch after a change or uncertain network outcome.
+
+GET /api/v1/session/activity/ requires an authenticated session. It returns up to 50 events per page, newest first, scoped to the caller even for managers. Each item contains action (sign_in, sign_out or recovery) and created_at. Operator names and other users are excluded. Responses prohibit caching.

@@ -80,3 +80,22 @@ class AdministrativeUnit(models.Model):
     @classmethod
     def visible_to(cls, user: User):
         return cls.objects.filter(organization__in=Organization.visible_to(user))
+
+
+class AccountEvent(models.Model):
+    class Action(models.TextChoices):
+        SIGN_IN = "sign_in"
+        SIGN_OUT = "sign_out"
+        RECOVERY = "recovery"
+
+    user = models.ForeignKey(User, on_delete=models.PROTECT)
+    action = models.CharField(max_length=12, choices=Action.choices)
+    operator = models.CharField(max_length=150, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        indexes = [
+            models.Index(
+                fields=["user", "-created_at", "-id"], name="account_history_idx"
+            )
+        ]

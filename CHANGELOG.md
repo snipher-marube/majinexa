@@ -20,3 +20,5 @@ Planning and discovery started.
 - Added manager-only membership administration, transactional role changes and bilingual controls for existing accounts.
 
 - Fixed Vite host forwarding for session login and separated request rejection from password errors.
+
+- Added operator-assisted password recovery, prior session invalidation and bilingual private account activity.
