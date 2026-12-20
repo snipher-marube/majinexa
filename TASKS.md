@@ -20,7 +20,8 @@
 - [x] Configure PostgreSQL and PostGIS.
 - [x] Configure Docker Compose.
 - [x] Configure automated testing.
-- [ ] Configure CI/CD.
+- [x] Configure CI and preview artifact delivery.
+- [ ] Update actions targeting Node 20 and validate in CI.
 - [x] Establish project documentation and governance.
 - [x] Implement health and readiness endpoints.
 

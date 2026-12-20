@@ -1,6 +1,6 @@
 # Roadmap
 
-Discovery baseline documented. Local foundation validated, hosted CI pending. Access policy prototype in progress. Later stages depend on verified isolation and stakeholder review.
+Discovery baseline documented. Local foundation validated, hosted CI verified on main. Access policy prototype in progress. Later stages depend on verified isolation and stakeholder review.
 
 ### Phase 0 — Discovery and architecture
 

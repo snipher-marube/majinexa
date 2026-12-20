@@ -1,6 +1,6 @@
 # 2026-12-20
 
-Phase 0 baseline documented. Phase 1 works locally. CI definition awaits its first hosted run including Trivy and artifact generation. No deployment or publication.
+Phase 0 baseline documented. Phase 1 works locally. Foundation passed on main in run 50639759071, including Trivy SBOM generation and preview upload. No deployment or publication.
 
 Phase 2 has a UUID user, organizations, membership constraints and an internal manager grant service with transactional history. Cross-organization grants and inactive managers are denied in tests. No public account access, general audit system or geography yet.
 

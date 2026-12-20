@@ -20,3 +20,5 @@ Suggested commit — feat: establish MajiNexa foundation and organization member
 
 ### 2026-12-20 • Phase 1 CI repair
 Goal — restore Foundation on main before phase work. Inspect gh run view and GitHub action tags, pin a resolvable release and require a successful hosted run including artifact upload. Run 50639598266 failed at job setup resolving Trivy 0.33.1.
+
+Run 50639506536 confirmed the same failure on main. Updated .github/workflows/check.yml to the GitHub API verified commit for v0.36.0. YAML parsing and git diff --check passed. Pushed d0497c0 with approval. gh run watch 50639759071 showed all steps passed in 74 seconds including the CycloneDX and preview steps. Updated PROJECT_STATUS.md, TASKS.md, ROADMAP.md and CHANGELOG.md. Track the Node 20 action runtime warning separately. Older branch runs retain their original workflow until updated. No deployment. Suggested commit — docs: record successful Foundation verification.

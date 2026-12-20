@@ -6,3 +6,5 @@ Planning and discovery started.
 - Added project governance, architecture, co-design and deployment guides.
 - Added PostGIS Compose service, Django probes and bilingual React service status.
 - Added UUID accounts, organization membership checks, grant history and automated checks.
+
+- Fixed Foundation job setup by pinning Trivy v0.36.0. Verified hosted preview delivery.
