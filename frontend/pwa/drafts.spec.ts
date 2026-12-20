@@ -44,6 +44,7 @@ test("offline drafts survive reload and are isolated by account", async ({
     page.getByRole("button", { name, exact: true });
   await button("Field mode").click();
   await expect(button("Save on device")).toBeVisible();
+  await expect(page.getByText(/Pending drafts · 0\/100/)).toBeVisible();
   await context.setOffline(true);
   await expect(page.getByText("Offline", { exact: true })).toBeVisible();
   for (const [name, value] of Object.entries({
@@ -59,8 +60,20 @@ test("offline drafts survive reload and are isolated by account", async ({
   await button("Save on device").click();
   await expect(page.getByText(/Names cannot be blank/)).toBeVisible();
   await page.locator('input[name="owner"]').fill("County");
+  await page.evaluate(() => {
+    const original = IDBObjectStore.prototype.add;
+    IDBObjectStore.prototype.add = function (...args) {
+      if (this.name !== "drafts") return original.apply(this, args);
+      IDBObjectStore.prototype.add = original;
+      throw new DOMException("Storage full", "QuotaExceededError");
+    };
+  });
+  await button("Save on device").click();
+  await expect(page.getByText(/Free device space/)).toBeVisible();
+  await expect(page.locator('input[name="code"]')).toHaveValue("W-02");
   await button("Save on device").click();
   await expect(page.getByText("Draft saved on this device.")).toBeVisible();
+  await expect(page.getByText(/Pending drafts · 1\/100/)).toBeVisible();
   const metadata = await page.evaluate(async () => {
     const db = await new Promise<IDBDatabase>((resolve) => {
       const req = indexedDB.open("majinexa-device");
@@ -108,6 +121,13 @@ test("offline drafts survive reload and are isolated by account", async ({
     "(1)",
   );
   await expect(page.getByText(/Private water point/)).toBeVisible();
+  await page.evaluate(() => window.dispatchEvent(new Event("pagehide")));
+  await expect(page.getByText(/Private water point/)).toHaveCount(0);
+  allowed = false;
+  await button("Review drafts").click();
+  await expect(page.getByText(/Could not complete/)).toBeVisible();
+  allowed = true;
+  await button("Review drafts").click();
   await button("Send to register").click();
   await expect(page.getByText(/Retrying this draft/)).toBeVisible();
   await expect(page.getByText(/Could not complete/)).toBeVisible({
@@ -125,4 +145,85 @@ test("offline drafts survive reload and are isolated by account", async ({
   expect(keys).toHaveLength(6);
   expect(keys[0]).toMatch(/^[a-f0-9-]{36}$/);
   expect(new Set(keys).size).toBe(1);
+});
+
+test("concurrent tabs cannot exceed the scoped draft limit", async ({
+  page,
+  context,
+}) => {
+  let user = "manager";
+  await context.route("**/api/v1/**", (route) => {
+    const path = new URL(route.request().url()).pathname;
+    let json: object = { results: [], count: 0 };
+    if (path.endsWith("/session/")) json = { user_id: user };
+    if (path.endsWith("/ready/")) json = { status: "ready" };
+    if (path.endsWith("/organizations/"))
+      json = { results: [{ id: "one", name: "Team", role: "manager" }] };
+    if (path.endsWith("/draft-key/"))
+      json = { user_id: user, key: btoa("a".repeat(32)) };
+    return route.fulfill({ json });
+  });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Field mode" }).waitFor();
+  await page.evaluate(async () => {
+    const db = await new Promise<IDBDatabase>((resolve) => {
+      const request = indexedDB.open("majinexa-device");
+      request.onsuccess = () => resolve(request.result);
+    });
+    const tx = db.transaction("drafts", "readwrite");
+    for (let i = 0; i < 99; i++)
+      tx.objectStore("drafts").add({
+        id: crypto.randomUUID(),
+        scope: "manager/one",
+      });
+    await new Promise<void>((resolve) => {
+      tx.oncomplete = () => resolve();
+    });
+    db.close();
+  });
+  const second = await context.newPage();
+  await second.goto("/");
+  const tabs = [page, second];
+  await Promise.all(
+    tabs.map(async (tab, index) => {
+      await tab.getByRole("button", { name: "Field mode" }).click();
+      await expect(tab.getByText(/99\/100/)).toBeVisible();
+      for (const [name, value] of Object.entries({
+        name: "Pump",
+        code: "BH-" + index,
+        operator: "Team",
+        owner: "County",
+        latitude: "0",
+        longitude: "36",
+      }))
+        await tab.locator('input[name="' + name + '"]').fill(value);
+    }),
+  );
+  await Promise.all(
+    tabs.map((tab) =>
+      tab.getByRole("button", { name: "Save on device" }).click(),
+    ),
+  );
+  await Promise.all(
+    tabs.map((tab) =>
+      expect(tab.getByText(/Draft limit reached/)).toBeVisible(),
+    ),
+  );
+  for (const tab of tabs) await expect(tab.getByText(/100\/100/)).toBeVisible();
+  const saved = await Promise.all(
+    tabs.map((tab) => tab.getByText(/Draft saved on this device/).isVisible()),
+  );
+  expect(saved.filter(Boolean)).toHaveLength(1);
+  const loser = saved.indexOf(false);
+  await expect(tabs[loser].locator('input[name="code"]')).toHaveValue(
+    "BH-" + loser,
+  );
+  const fresh = await context.newPage();
+  await fresh.goto("/");
+  await fresh.getByRole("button", { name: "Field mode" }).click();
+  await expect(fresh.getByText(/Draft limit reached/)).toBeVisible();
+  user = "other";
+  await fresh.reload();
+  await fresh.getByRole("button", { name: "Field mode" }).click();
+  await expect(fresh.getByText(/Pending drafts · 0\/100/)).toBeVisible();
 });

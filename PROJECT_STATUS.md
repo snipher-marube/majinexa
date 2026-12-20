@@ -2,11 +2,11 @@
 
 Phase 0 baseline documented. Phase 1 works locally. Foundation passed on main in run 50639759071, including Trivy SBOM generation and preview upload. No deployment or publication.
 
-PR #19 merged. Phase 5 now validates offline registrations and supports authorized rechecks on feat/draft-integrity.
+PR #20 merged. Phase 5 now limits pending drafts, handles storage errors and closes hidden reviews on feat/field-storage.
 
 ## Next work
 
-Local Django authentication and operator-verified onboarding were selected. No self-registration. Next address device storage limits and offline safeguards. Role, recovery, classification and location-sharing policies still need institutional review.
+Local Django authentication and operator-verified onboarding were selected. No self-registration. Next implement field inspections. Pilot storage and receipt policies remain open. Role, recovery, classification and location-sharing policies still need institutional review.
 
 ## Evidence
 

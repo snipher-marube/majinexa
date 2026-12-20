@@ -6,6 +6,7 @@ import {
   FieldMode,
   access,
   drafts,
+  draftLimit,
   readDrafts,
   store,
   type Capture,
@@ -15,6 +16,12 @@ import type { Language } from "./preferences";
 const labels = {
   en: {
     field: "Field mode",
+    pending: "Pending drafts",
+    full: "Draft limit reached. Send reviewed drafts online before saving more. Keep any unsaved form open.",
+    quota:
+      "Draft not saved. Free device space without clearing site data, then try again.",
+    failed:
+      "Draft not saved. Keep the form open and check browser storage access.",
     recheck: "Recheck drafts",
     check: "Check all fields. Names cannot be blank.",
     damaged:
@@ -40,6 +47,12 @@ const labels = {
   },
   sw: {
     field: "Hali ya kazi ya nje",
+    pending: "Rasimu zinazosubiri",
+    full: "Umefikia kikomo cha rasimu. Tuma rasimu zilizokaguliwa mtandaoni kabla ya kuhifadhi nyingine. Acha fomu ambayo haijahifadhiwa wazi.",
+    quota:
+      "Rasimu haijahifadhiwa. Ongeza nafasi kwenye kifaa bila kufuta data ya tovuti, kisha jaribu tena.",
+    failed:
+      "Rasimu haijahifadhiwa. Acha fomu wazi na ukague ruhusa za hifadhi ya kivinjari.",
     recheck: "Kagua rasimu tena",
     check: "Kagua sehemu zote. Majina hayawezi kuwa tupu.",
     damaged:
@@ -73,6 +86,7 @@ export function FieldForm({
 }) {
   const t = labels[lang],
     finish = useContext(FieldMode);
+  const [pending, setPending] = useState(capture.pending);
   const [dirty, setDirty] = useState(false);
   useEffect(() => {
     if (!dirty) return;
@@ -87,6 +101,9 @@ export function FieldForm({
     networkMode: "always",
     gcTime: 0,
     mutationFn: (data: FormData) => store(capture, data),
+    onError: (error) => {
+      if (error.message === "full") setPending(draftLimit);
+    },
   });
   return (
     <section className="workspace">
@@ -95,6 +112,10 @@ export function FieldForm({
       </h1>
       <p>{online ? t.online : t.offline}</p>
       <p>{t.hint}</p>
+      <p>
+        {t.pending} · {pending}/{draftLimit}
+      </p>
+      {pending >= draftLimit && <p role="alert">{t.full}</p>}
       <form
         autoComplete="off"
         onChange={() => {
@@ -105,7 +126,8 @@ export function FieldForm({
           e.preventDefault();
           const form = e.currentTarget;
           save.mutate(new FormData(form), {
-            onSuccess: () => {
+            onSuccess: (count) => {
+              setPending(count);
               form.reset();
               setDirty(false);
             },
@@ -113,9 +135,12 @@ export function FieldForm({
         }}
       >
         <fieldset className="assetform" disabled={save.isPending}>
-          <AssetFields t={copy[lang]} />
+          {(dirty || pending < draftLimit) && <AssetFields t={copy[lang]} />}
           <div className="actions">
-            <button className="primary focus-visible:underline">
+            <button
+              disabled={!dirty && pending >= draftLimit}
+              className="primary focus-visible:underline"
+            >
               {t.save}
             </button>
             <button
@@ -130,9 +155,13 @@ export function FieldForm({
         </fieldset>
       </form>
       {save.isSuccess && <p role="status">{t.saved}</p>}
-      {save.isError && (
+      {save.isError && save.error.message !== "full" && (
         <p role="alert">
-          {save.error.message === "invalid" ? t.check : t.error}
+          {save.error.message === "invalid"
+            ? t.check
+            : save.error.name === "QuotaExceededError"
+              ? t.quota
+              : t.failed}
         </p>
       )}
     </section>
@@ -157,7 +186,25 @@ export function DraftQueue({
   const [items, setItems] = useState<Item[] | null>(null);
   const upload = useRef<AbortController | null>(null);
   const [retrying, setRetrying] = useState(false);
-  useEffect(() => () => upload.current?.abort(), [scope]);
+  const reviewVersion = useRef(0);
+  useEffect(() => {
+    function closeReview() {
+      reviewVersion.current++;
+      setItems(null);
+      upload.current?.abort();
+    }
+    function onVisibility() {
+      if (document.hidden) closeReview();
+    }
+    document.addEventListener("visibilitychange", onVisibility);
+    window.addEventListener("pagehide", closeReview);
+    return () => {
+      document.removeEventListener("visibilitychange", onVisibility);
+      window.removeEventListener("pagehide", closeReview);
+      reviewVersion.current++;
+      upload.current?.abort();
+    };
+  }, [scope]);
   const action = useMutation({
     retry: false,
     onSettled: () => setRetrying(false),
@@ -168,15 +215,19 @@ export function DraftQueue({
     ) => {
       if (op === "capture") {
         const key = await access(user, org.id, "encrypt");
-        await drafts.where({ scope }).count();
-        return () => start({ scope, key, name: org.name });
+        const pending = await drafts.where({ scope }).count();
+        if (pending >= draftLimit) throw Error("full");
+        return () => start({ scope, key, name: org.name, pending });
       }
       if (op === "review") {
+        const version = reviewVersion.current;
         const rows = await readDrafts(
           scope,
           await access(user, org.id, "decrypt"),
         );
-        return () => setItems(rows);
+        if (version === reviewVersion.current && !document.hidden)
+          setItems(rows);
+        return;
       }
       const { item, send } = op;
       if (!item.fields) throw Error();
@@ -207,7 +258,7 @@ export function DraftQueue({
         if (send) refresh();
       };
     },
-    onSuccess: (apply) => apply(),
+    onSuccess: (apply) => apply?.(),
   });
   return (
     <fieldset disabled={action.isPending}>
@@ -230,7 +281,11 @@ export function DraftQueue({
       {retrying && <p role="status">{t.retry}</p>}
       {action.isError && (
         <p role="alert">
-          {action.error.message === "invalid" ? t.invalid : t.error}
+          {action.error.message === "invalid"
+            ? t.invalid
+            : action.error.message === "full"
+              ? t.full
+              : t.error}
         </p>
       )}
       {items?.length === 0 && <p role="status">{t.empty}</p>}

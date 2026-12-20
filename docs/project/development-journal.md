@@ -138,3 +138,10 @@ Plan after PR #19 — validate registration fields before encryption and after a
 Added draftFields and tests, updated AssetFields, drafts, DraftQueue, production draft browser checks, offline architecture, README and planning records. No new dependency or storage migration. Previously a decoded JSON object was trusted. Both write and review now validate the registration shape. pnpm build, tsc, lint, Vitest (26 tests) and production Playwright (3 tests) passed. Simulated wrong-key recovery restored only the valid record. Existing lazy map bundle warning remains. Permanent key loss and browser eviction remain unrecoverable. Next address device storage limits and offline safeguards.
 
 Suggested commit — feat: validate offline registrations and recheck unreadable drafts
+
+### 2026-12-20 • Phase 5 field storage safeguards
+Plan after PR #20 — enforce a provisional 100-row limit per user and organization in the save transaction, show pending counts, preserve input on storage failure, and close decrypted review on tab hide. Verify quota recovery, scope isolation and fresh review access.
+
+Updated drafts, DraftQueue, production browser tests, README, offline architecture, threat model and project trackers. No new dependencies or migrations. The competing tab initially retained a stale count. Updated the counter on limit errors while preserving dirty fields. pnpm build, lint, Prettier, Vitest (26) and production Playwright (4) passed. Browser tests simulated API access, quota denial, page hiding, and two concurrent saves at 99 rows. Existing lazy map size warning remains. The cap is provisional and browser eviction and retention policy still need review. Next implement Phase 6 field inspections.
+
+Suggested commit — feat: limit pending field drafts and close hidden reviews

@@ -37,3 +37,9 @@ Review requires an online authorized manager for the original account and organi
 The form and validator share asset kinds and status choices. Before encryption and after authenticated decryption, require the eight registration fields as strings, enforce code and text limits, and check coordinate ranges. Review also checks the operation UUID, initialization vector, ciphertext type and UTF-8 decoding. Existing valid records use the same storage format. Server validation and duplicate checks still apply.
 
 Unverified rows in the current scope contribute to a warning count. Their contents stay hidden and the queue offers neither submission nor deletion for those rows. Recheck drafts clears the displayed list, requests fresh authorization and rereads the scoped records. A temporary key mismatch can resolve when the original key becomes available. This cannot repair corrupted ciphertext, recover evicted data or replace a permanently lost key. An operator should reconcile the register before any manual re-entry.
+
+## Device limits
+
+The provisional cap is 100 pending rows per account and organization in one browser profile and origin. Unreadable records count too. Existing records above the cap remain reviewable. Count and insert share one IndexedDB write transaction so simultaneous tabs cannot both claim the final slot. The counter is a snapshot on entry and save, not a live monitor. Browser quotas can interrupt collection earlier.
+
+The form clears only after commit. On quota failure, keep the tab open and free space without deleting site data. If a second tab filled the queue, send reviewed drafts from another tab under the same account, return to the unsaved form and retry. Unsaved form data exists only in memory.
