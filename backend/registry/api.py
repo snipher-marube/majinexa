@@ -4,6 +4,7 @@ from accounts.members import Page
 from accounts.models import Organization
 from accounts.services import _lock_managed_org
 from django.contrib.gis.geos import Point
+from django.core.exceptions import PermissionDenied
 from django.db import transaction
 from django.shortcuts import get_object_or_404
 from django.urls import path
@@ -14,6 +15,7 @@ from rest_framework import generics, serializers
 from rest_framework.views import APIView
 
 from .boundaries import Boundaries, BoundaryFile, scoped
+from .drafts import DraftKey
 from .models import Asset, Status, StatusEvent
 from .receipts import KEY_HEADER, write_once
 from .spatial import within_bounds
@@ -77,7 +79,13 @@ def visible_assets(request, organization_id):
 
 @method_decorator(never_cache, name="dispatch")
 @extend_schema_view(
-    post=extend_schema(parameters=[KEY_HEADER], responses={201: AssetData, 409: dict}),
+    post=extend_schema(
+        parameters=[
+            KEY_HEADER,
+            OpenApiParameter("X-Draft-Owner", str, location=OpenApiParameter.HEADER),
+        ],
+        responses={201: AssetData, 409: dict},
+    ),
     get=extend_schema(
         parameters=[
             OpenApiParameter("unit", str, description="Administrative boundary UUID"),
@@ -109,6 +117,9 @@ class Register(generics.ListCreateAPIView):
 
     @transaction.atomic
     def create(self, request, *args, **kwargs):
+        owner = request.headers.get("X-Draft-Owner")
+        if owner is not None and owner != str(request.user.pk):
+            raise PermissionDenied
         org = _lock_managed_org(request.user, kwargs["organization_id"])
         data = self.get_serializer(data=request.data)
         data.is_valid(raise_exception=True)
@@ -168,6 +179,7 @@ class UpdateStatus(APIView):
 
 
 urlpatterns = [
+    path("draft-key/", DraftKey.as_view()),
     path("boundaries/", Boundaries.as_view()),
     path("boundaries/<uuid:unit_id>/", BoundaryFile.as_view()),
     path("", Register.as_view()),

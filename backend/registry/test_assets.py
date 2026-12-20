@@ -261,3 +261,32 @@ def test_idempotent_operations(client, team):
     assert post(data).status_code == 400
     Membership.objects.create(user=viewer, organization=other, role="manager")
     assert client.post(url(other), data, HTTP_IDEMPOTENCY_KEY=key).status_code == 201
+
+
+def test_draft_key_and_account_switch(client, team):
+    org, other, viewer = team
+    path = url(org) + "draft-key/"
+    original = client.get(path)
+    assert "no-store" in original.headers["Cache-Control"]
+    assert client.get(path).json() == original.json()
+    assert client.get(url(other) + "draft-key/").status_code == 404
+    client.force_login(viewer)
+    assert client.get(path).status_code == 404
+    membership = Membership.objects.get(user=viewer, organization=org)
+    membership.role = "manager"
+    membership.save()
+    Membership.objects.create(user=viewer, organization=other, role="manager")
+    key = client.get(path).json()["key"]
+    assert key != original.json()["key"]
+    assert client.get(url(other) + "draft-key/").json()["key"] != key
+    assert (
+        client.post(
+            url(org), data, HTTP_X_DRAFT_OWNER=original.json()["user_id"]
+        ).status_code
+        == 403
+    )
+    assert not Asset.objects.exists()
+    membership.delete()
+    assert client.get(path).status_code == 404
+    client.logout()
+    assert client.get(path).status_code == 403

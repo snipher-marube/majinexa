@@ -22,6 +22,12 @@ Start offline work with a cached application shell and a coordinate-only view. D
 
 ## Session boundary
 
-The browser offline event clears the in-memory query client and unmounts account forms and records. Reconnection mounts a new session query. A disconnected browser cannot terminate a server session. Browser connectivity signals are hints, and an unreachable server can still produce an ordinary request error. Do not treat this shell as an offline identity provider.
+The browser offline event clears the in-memory query client and unmounts the ordinary account forms and records. Reconnection mounts a new session query. A disconnected browser cannot terminate a server session. Browser connectivity signals are hints, and an unreachable server can still produce an ordinary request error. Do not treat this shell as an offline identity provider.
 
-Dexie database majinexa-device version 1 stores only the selected language in preferences. The choice is shared across users of that browser profile. If storage is denied the tab can still switch languages. No background sync, draft storage, local account directory or protected map cache is enabled.
+Dexie database majinexa-device version 2 retains the language preference and adds a drafts table. The choice is shared across users of that browser profile. If storage is denied the tab can still switch languages. No background sync, local account directory or protected map cache is enabled.
+
+## Field mode
+
+Only an online manager may start field mode. The open tab retains an encryption-only Web Crypto key, the organization name and a blank registration form. It stays mounted across connectivity changes. Saved entries are encrypted before the IndexedDB write. The form resets only after a successful write. Unsaved input can be lost if the browser terminates. Finish collection before sharing the device.
+
+Review requires an online authorized manager for the original account and organization. A separate key import allows decryption in memory. A failed integrity check leaves the damaged record on the device and does not prevent other records from being reviewed. Private records already displayed cannot be recalled remotely. Browser profiles, hostnames and ports use separate stores.

@@ -8,7 +8,7 @@ import {
   LngLatBounds,
 } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
-import type { Asset } from "./Register";
+import type { Asset } from "./AssetFields";
 
 const tiles = import.meta.env.VITE_TILE_URL as string | undefined;
 const text = {

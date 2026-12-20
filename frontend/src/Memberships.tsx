@@ -126,7 +126,7 @@ export default function Memberships({
         )}
         {controls(t)}
       </div>
-      {org && <Register key={org.id} org={org} lang={lang} />}
+      {org && <Register user={user} key={org.id} org={org} lang={lang} />}
       <details className="members">
         <summary>{t.members}</summary>
         <p>

@@ -30,3 +30,5 @@ Planning and discovery started.
 - Added GeoJSON boundary import and download, mapped administrative filters and a network-free raster tile estimator.
 
 - Added a bilingual PWA shell and IndexedDB language preference. Added replay protection for keyed asset registrations and status updates.
+
+- Added bilingual field mode, encrypted local registration drafts and manager-reviewed submission with durable retry IDs.

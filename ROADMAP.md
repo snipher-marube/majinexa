@@ -152,3 +152,5 @@ Phase 4 spatial register implemented. Administrative boundary management, GeoJSO
 Phase 4 boundary exchange and synthetic tile estimates implemented. Phase 5 starts with the application shell. Offline map packs require field validation and permission from the data provider.
 
 Phase 5 now has a static offline shell and transactional replay for asset writes. Next add protected draft storage and queue recovery.
+
+Phase 5 supports offline capture of new assets in a prepared field session. Incremental pulls, stale-write detection and automated retries are pending.
