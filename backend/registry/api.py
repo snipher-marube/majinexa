@@ -1,4 +1,5 @@
 import math
+from decimal import Decimal
 
 from accounts.members import Page
 from accounts.models import Organization
@@ -233,7 +234,25 @@ class Changes(APIView):
         )
 
 
+EVIDENCE_FIELDS = ("flow_lpm", "pressure_kpa", "evidence_ref")
+
+
 class ObservationData(serializers.ModelSerializer):
+    flow_lpm = serializers.DecimalField(
+        max_digits=10, decimal_places=3, min_value=Decimal("0"), required=False
+    )
+    pressure_kpa = serializers.DecimalField(
+        max_digits=10, decimal_places=3, min_value=Decimal("0"), required=False
+    )
+    evidence_ref = serializers.RegexField(
+        r"^[A-Za-z0-9][A-Za-z0-9_-]*\Z", max_length=48, required=False
+    )
+
+    def validate(self, attrs):
+        if self.context["request"].FILES:
+            raise serializers.ValidationError("File uploads are not supported.")
+        return attrs
+
     def validate_observed_at(self, value):
         if value > timezone.now():
             raise serializers.ValidationError("Observation cannot be in the future.")
@@ -243,7 +262,14 @@ class ObservationData(serializers.ModelSerializer):
 class InspectionData(ObservationData):
     class Meta:
         model = Inspection
-        fields = ("id", "observed_at", "condition", "findings", "recorded_at")
+        fields = (
+            "id",
+            "observed_at",
+            "condition",
+            "findings",
+            "recorded_at",
+            *EVIDENCE_FIELDS,
+        )
 
 
 class IncidentData(ObservationData):
@@ -257,6 +283,7 @@ class IncidentData(ObservationData):
             "recorded_at",
             "status",
             "revision",
+            *EVIDENCE_FIELDS,
         )
         read_only_fields = ("status", "revision")
 
@@ -288,6 +315,10 @@ class Observations(generics.ListCreateAPIView):
             **data.validated_data,
             "observed_at": data.validated_data["observed_at"].isoformat(),
         }
+
+        for field in ("flow_lpm", "pressure_kpa"):
+            if field in payload:
+                payload[field] = str(payload[field])
 
         def apply():
             data.save(asset=asset, **{self.actor_field: request.user})

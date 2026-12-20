@@ -72,7 +72,20 @@ class WriteReceipt(models.Model):
         ]
 
 
-class Inspection(models.Model):
+class ObservationEvidence(models.Model):
+    flow_lpm = models.DecimalField(
+        max_digits=10, decimal_places=3, null=True, blank=True
+    )
+    pressure_kpa = models.DecimalField(
+        max_digits=10, decimal_places=3, null=True, blank=True
+    )
+    evidence_ref = models.CharField(max_length=48, blank=True)
+
+    class Meta:
+        abstract = True
+
+
+class Inspection(ObservationEvidence):
     class Condition(models.TextChoices):
         GOOD = "good"
         FAIR = "fair"
@@ -94,7 +107,7 @@ class Inspection(models.Model):
         ]
 
 
-class Incident(models.Model):
+class Incident(ObservationEvidence):
     class State(models.TextChoices):
         REPORTED = "reported"
         IN_PROGRESS = "in_progress"

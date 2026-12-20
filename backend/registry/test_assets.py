@@ -527,3 +527,61 @@ def test_incident_progress(client, team):
     assert client.post(foreign, body).status_code == 404
     Membership.objects.filter(organization=org, user=viewer).delete()
     assert client.get(path).status_code == 404
+
+
+@pytest.mark.parametrize(
+    ("resource", "classification"),
+    [("inspections", {"condition": "fair"}), ("incidents", {"category": "leak"})],
+)
+def test_observation_evidence(client, team, resource, classification):
+    from uuid import uuid4
+
+    from django.core.files.uploadedfile import SimpleUploadedFile
+
+    org, other, viewer = team
+    asset = client.post(url(org), data).json()
+    suffix = f"{asset['id']}/{resource}/"
+    path = url(org) + suffix
+    body = {
+        **classification,
+        "observed_at": "2025-01-01T00:00:00Z",
+        "findings": "Meter check",
+        "flow_lpm": "0",
+        "pressure_kpa": "125.125",
+        "evidence_ref": "LOG-42",
+    }
+    for bad in [
+        {"flow_lpm": "-1"},
+        {"flow_lpm": "NaN"},
+        {"pressure_kpa": "1.1234"},
+        {"pressure_kpa": "10000000"},
+        {"evidence_ref": "https://example.com"},
+        {"evidence_ref": "a" * 49},
+    ]:
+        assert client.post(path, {**body, **bad}).status_code == 400
+    assert (
+        client.post(
+            path, {**body, "file": SimpleUploadedFile("test.txt", b"test")}
+        ).status_code
+        == 400
+    )
+    headers = {"HTTP_IDEMPOTENCY_KEY": str(uuid4())}
+    first = client.post(path, body, content_type="application/json", **headers)
+    assert first.status_code == 201
+    assert first.json()["flow_lpm"] == "0.000"
+    assert first.json()["pressure_kpa"] == "125.125"
+    assert (
+        client.post(path, {**body, "flow_lpm": "0.0"}, **headers)[
+            "Idempotency-Replayed"
+        ]
+        == "true"
+    )
+    assert (
+        client.post(path, {**body, "evidence_ref": "LOG-43"}, **headers).status_code
+        == 409
+    )
+    client.force_login(viewer)
+    assert client.get(path).json()["results"] == [first.json()]
+    assert first.json()["evidence_ref"] == "LOG-42"
+    assert client.post(path, body).status_code == 403
+    assert client.get(url(other) + suffix).status_code == 404

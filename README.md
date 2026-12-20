@@ -71,3 +71,9 @@ Reporting leaves the operational status unchanged. Update it separately when app
 Run `make backend` to apply registry migration 0006. Open **Breakdown reports** on an asset and expand **Status updates** under a report. Members can read the timeline. Managers can select **In progress** or **Resolved**, explain the change without personal details and select **Update incident**. To reopen a resolved report, choose **In progress** and explain why.
 
 If another manager has updated the incident, review the refreshed history and choose the next status again. The asset’s operating status is managed separately.
+
+## Add supporting evidence
+
+Run `make backend` to apply registry migration 0007. As a manager, expand **Supporting evidence (optional)** when recording an inspection or breakdown. Enter measured flow in litres per minute and pressure in kilopascals. Leave unmeasured values blank. Zero records a measured zero.
+
+You can also enter an internal record code such as `LOG-42`. Keep the original record with the operator. Avoid personal identifiers and links. Members of the organization can read these entries in report history. The forms accept evidence at creation only and do not upload files.

@@ -112,3 +112,15 @@ Incident listings now include read-only status and revision. A new report starts
 ```
 
 Managers may submit in_progress or resolved with a nonblank note of up to 1,000 characters. Unchanged or invalid targets return 400. A stale expected_revision returns 409. Refresh the report and review history before choosing again. Reusing the same Idempotency-Key UUID for an unchanged successful operation returns its original revision, status, note and recorded_at. Fetch the listing for current status.
+
+### Optional evidence on inspections and incidents
+
+Add any of these fields to the creation request. Omit unknown readings. Zero is meaningful. Both report histories include these fields. Existing reports have null readings and an empty reference code.
+
+| Field | Input |
+| --- | --- |
+| flow_lpm | Litres per minute, 0 to 9999999.999, up to three decimal places |
+| pressure_kpa | Kilopascals, same range and precision |
+| evidence_ref | 1–48 ASCII letters, digits, underscores or hyphens, starting with a letter or digit |
+
+The API returns readings as decimal strings. An unchanged retry with equivalent decimal precision replays the receipt. Changing evidence under the same operation key returns 409. Uploads are rejected. Codes are plain text and cannot contain URLs.

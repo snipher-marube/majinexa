@@ -2,7 +2,29 @@ import { useRef, useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { copy } from "./AssetFields";
 
+const evidenceLabels = {
+  en: {
+    title: "Supporting evidence (optional)",
+    flow_lpm: "Flow (L/min)",
+    pressure_kpa: "Pressure (kPa)",
+    evidence_ref: "Record code",
+    hint: "Use an internal code with letters, numbers, hyphens or underscores. Leave out personal details and links. Leave unmeasured readings blank.",
+    invalid: "Check the readings and record code.",
+  },
+  sw: {
+    title: "Ushahidi (si lazima)",
+    flow_lpm: "Mtiririko (L/min)",
+    pressure_kpa: "Shinikizo (kPa)",
+    evidence_ref: "Msimbo wa rekodi",
+    hint: "Tumia msimbo wa ndani wenye herufi, nambari, vistari au mistari ya chini. Usiweke taarifa binafsi wala viungo. Acha nafasi wazi ikiwa hukupima.",
+    invalid: "Kagua vipimo na msimbo wa rekodi.",
+  },
+};
+const evidenceFields = ["flow_lpm", "pressure_kpa", "evidence_ref"] as const;
 type Entry = {
+  flow_lpm?: string | null;
+  pressure_kpa?: string | null;
+  evidence_ref?: string;
   status?: IncidentState;
   revision?: number;
   recorded_at: string;
@@ -92,6 +114,7 @@ export default function AssetReports({
   lang: keyof typeof copy;
   manager: boolean;
 }) {
+  const evidence = evidenceLabels[lang];
   const t = kind === "inspections" ? inspections[lang] : incidents[lang],
     field = kind === "inspections" ? "condition" : "category",
     choices: Record<string, string> = t.choices,
@@ -130,6 +153,8 @@ export default function AssetReports({
             e.preventDefault();
             const form = e.currentTarget;
             const fields = new FormData(form);
+            for (const name of evidenceFields)
+              if (!fields.get(name)) fields.delete(name);
             const observed = new Date(String(fields.get("observed_at")));
             if (!Number.isFinite(observed.valueOf())) return;
             const body = JSON.stringify({
@@ -183,12 +208,41 @@ export default function AssetReports({
             />
             <small>{t.hint}</small>
           </label>
+          <details className="workspace-body">
+            <summary>{evidence.title}</summary>
+            <small>{evidence.hint}</small>
+            <fieldset className="assetform" disabled={save.isPending}>
+              {(["flow_lpm", "pressure_kpa"] as const).map((name) => (
+                <label key={name}>
+                  {evidence[name]}
+                  <input
+                    type="number"
+                    min="0"
+                    max="9999999.999"
+                    step="0.001"
+                    name={name}
+                  />
+                </label>
+              ))}
+              <label>
+                {evidence.evidence_ref}
+                <input
+                  name="evidence_ref"
+                  autoComplete="off"
+                  maxLength={48}
+                  pattern="[A-Za-z0-9][A-Za-z0-9_\-]*"
+                />
+              </label>
+            </fieldset>
+          </details>
           <button className="primary" disabled={save.isPending}>
             {t.save}
           </button>
           {save.isError && (
             <p role="alert">
-              {save.error.message === "400" ? t.invalid : common.error}
+              {save.error.message === "400"
+                ? t.invalid + " " + evidence.invalid
+                : common.error}
             </p>
           )}
           {save.isSuccess && <p role="status">{common.saved}</p>}
@@ -210,6 +264,14 @@ export default function AssetReports({
               <strong>{choices[row[field] ?? ""]}</strong> ·{" "}
               {new Date(row.observed_at).toLocaleString(lang)}
               <p>{row.findings}</p>
+              {evidenceFields.map(
+                (name) =>
+                  row[name] && (
+                    <p key={name}>
+                      {evidence[name]} · <strong>{row[name]}</strong>
+                    </p>
+                  ),
+              )}
               {kind === "incidents" &&
                 row.status &&
                 row.revision !== undefined && (
