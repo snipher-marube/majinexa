@@ -1,3 +1,4 @@
+import Memberships from "./Memberships";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
 
@@ -14,6 +15,7 @@ const copy = {
     "Check your username and password.",
     "Try again",
     "Too many attempts. Wait a minute.",
+    "Sign-in request blocked. Refresh the page and try again.",
   ],
   sw: [
     "Akaunti ya taasisi",
@@ -26,6 +28,7 @@ const copy = {
     "Kagua jina la mtumiaji na nenosiri.",
     "Jaribu tena",
     "Majaribio mengi. Subiri dakika moja.",
+    "Ombi la kuingia limezuiwa. Pakia ukurasa upya na ujaribu tena.",
   ],
 };
 async function current() {
@@ -34,8 +37,10 @@ async function current() {
     signal: AbortSignal.timeout(8000),
   });
   if (response.status === 403) return false;
-  if (!response.ok || !(await response.json()).user_id) throw Error();
-  return true;
+  if (!response.ok) throw Error();
+  const id: string = (await response.json()).user_id;
+  if (!id) throw Error();
+  return id;
 }
 export default function Session({ lang }: { lang: "en" | "sw" }) {
   const labels = copy[lang];
@@ -78,7 +83,11 @@ export default function Session({ lang }: { lang: "en" | "sw" }) {
           response.status === 429
             ? 9
             : !signed && response.status === 403
-              ? 7
+              ? response.headers
+                  .get("content-type")
+                  ?.includes("application/json")
+                ? 7
+                : 10
               : 6,
         );
     } catch {
@@ -138,6 +147,9 @@ export default function Session({ lang }: { lang: "en" | "sw" }) {
             {labels[session.data ? 4 : 3]}
           </button>
         </form>
+      )}
+      {session.data && !session.isError && (
+        <Memberships key={session.data} user={session.data} lang={lang} />
       )}
     </section>
   );

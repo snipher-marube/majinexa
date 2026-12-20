@@ -82,3 +82,25 @@ def create_unit(
     unit.full_clean()
     unit.save()
     return unit
+
+
+@transaction.atomic
+def update_membership(
+    actor: User,
+    organization_id: UUID,
+    membership_id: int,
+    role: Membership.Role | None = None,
+) -> Membership | None:
+    """Replace the grant atomically, or revoke it when no role is supplied."""
+    org = _lock_managed_org(actor, organization_id)
+    current = Membership.objects.select_related("user").get(
+        pk=membership_id, organization=org
+    )
+    if actor.pk == current.user_id:
+        raise PermissionDenied
+    if current.role == role:
+        return current
+    revoke_membership(actor, organization_id, current.user)
+    if role is None:
+        return None
+    return grant_membership(actor, organization_id, current.user, role)

@@ -53,3 +53,17 @@ Updated settings.py, test_settings.py, pyproject.toml, uv.lock, setup and tracki
 Add separate and combined Make targets, preserve .env and existing data, verify Vite proxy readiness and shutdown, and document prerequisites and troubleshooting. pnpm is available in .tools/bin only on this checkout.
 
 Updated Makefile, scripts/dev.sh, frontend/vite.config.ts, READMEs, setup, troubleshooting and tracking files. make dev started both targets and curl through port 5173 returned ready. A port collision stopped the companion process. Added a second termination signal for the Django reloader after Ctrl+C left a process alive. An existing Vite lock prompted isolated testing with BACKEND_PORT=8010 and FRONTEND_PORT=5183. Proxy readiness and shutdown passed. Linux Bash and setsid required. Suggested commit — feat: simplify local development with Make targets.
+
+### 2026-12-20 • Phase 2 membership administration
+PR #9 merged. Add manager-only roster, grant, role changes and revocation for existing accounts by UUID, with no global directory. Test cross-tenant denial, CSRF, audit rollback, protection against self-removal and bilingual browser controls. Use existing grant and revoke events for atomic role replacement.
+
+Changed backend/accounts API, members, services and tests, frontend Session, Memberships and browser tests, setup, domain and API guides, status, backlog, roadmap and changelog. No new dependencies or migrations. Use existing account UUIDs and default to viewer. Role replacement rolls back on failure. uv run pytest -q passed 13 cases on PostGIS. Ruff, mypy, spectacular --validate --fail-on-warn, pnpm lint, build and Vitest passed. Three mocked Playwright tests passed on isolated port 5196 to avoid interfering with development. Remaining risks include shared-device access and unvalidated institutional authority. Next review audit coverage and confirm policy with owners.
+
+Suggested commit — feat: manage organization memberships with audited role changes
+
+### 2026-12-20 • Demo login investigation
+Reproduce real browser login via Vite with both local accounts, verify cookies and role boundaries, and add regression coverage without storing passwords. Push completed work and open PRs per standing instruction.
+
+Reproduced HTML 403 for both roles. Explicit changeOrigin false in frontend/vite.config.ts restored login through port 5173 with manager controls restricted to managers. Updated Session errors, Playwright config and browser coverage, workflow, troubleshooting and tracking docs. Documented standing PR authorization in AGENTS.md and PROJECT_PLAN.md. First proxy test reached Django but Chromium discarded the response body. Assert the JSON content type and displayed error to distinguish HTML CSRF rejection. ESLint, build and Vitest passed. Suggested commit — fix: preserve browser host for Django session authentication.
+
+All four Chromium checks passed on isolated ports with TEST_DJANGO_PROXY=1. Strict MkDocs passed.

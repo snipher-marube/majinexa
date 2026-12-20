@@ -100,7 +100,9 @@ def test_api_sessions(client):
     assert client.post(units, data).status_code == 201
     assert client.post(units, data).status_code == 400
     client.force_login(viewer)
-    assert client.get(url).json()["results"] == [{"id": str(a.pk), "name": "A"}]
+    assert client.get(url).json()["results"] == [
+        {"id": str(a.pk), "name": "A", "role": "viewer"}
+    ]
     assert client.get(units).json()["count"] == 1
     assert client.get(f"{url}{b.pk}/units/").status_code == 404
     assert client.post(units, data).status_code == 403

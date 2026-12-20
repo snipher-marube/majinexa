@@ -41,7 +41,7 @@
 - [x] Audit grants and revocations and record unit creators.
 - [x] Enforce scoped organization and geography reads and manager-only creation.
 - [x] Implement session inspection, sign-in, logout, initial provisioning and manager history.
-- [ ] Add membership administration for existing organizations.
+- [x] Add membership administration for existing organizations.
 - [x] Configurable administrative geography.
 
 ### Phase 3 — Water infrastructure registry
@@ -145,3 +145,5 @@ Actual institutional engagements require human participation and approval. Do no
 
 
 - [x] Provide documented Make targets for combined and separate development servers.
+
+- [x] Verify browser login through Vite against Django with CSRF protection.
