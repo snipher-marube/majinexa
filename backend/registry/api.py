@@ -12,6 +12,8 @@ from django.utils.decorators import method_decorator
 from django.views.decorators.cache import never_cache
 from drf_spectacular.utils import OpenApiParameter, extend_schema, extend_schema_view
 from rest_framework import generics, serializers
+from rest_framework.exceptions import APIException
+from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from .boundaries import Boundaries, BoundaryFile, scoped
@@ -21,7 +23,13 @@ from .receipts import KEY_HEADER, write_once
 from .spatial import within_bounds
 
 
+class StaleStatus(APIException):
+    status_code = 409
+    default_detail = "Asset changed. Refresh and review the current status."
+
+
 class StatusInput(serializers.Serializer):
+    expected_updated_at = serializers.CharField(max_length=64, trim_whitespace=False)
     status = serializers.ChoiceField(choices=Status.choices)
 
 
@@ -164,6 +172,11 @@ class UpdateStatus(APIView):
         data.is_valid(raise_exception=True)
 
         def apply():
+            if (
+                data.validated_data["expected_updated_at"]
+                != AssetData(asset).data["updated_at"]
+            ):
+                raise StaleStatus
             status = data.validated_data["status"]
             if asset.status != status:
                 asset.status = status
@@ -178,7 +191,48 @@ class UpdateStatus(APIView):
         )
 
 
+class ChangePage(serializers.Serializer):
+    results = AssetData(many=True)
+    cursor = serializers.IntegerField()
+    has_more = serializers.BooleanField()
+
+
+@method_decorator(never_cache, name="dispatch")
+class Changes(APIView):
+    @extend_schema(
+        parameters=[
+            OpenApiParameter(
+                "after",
+                int,
+                description="Last processed event cursor for this organization",
+            )
+        ],
+        responses=ChangePage,
+    )
+    def get(self, request, organization_id):
+        assets = visible_assets(request, organization_id)
+        after = serializers.IntegerField(
+            min_value=0, max_value=2147483647
+        ).run_validation(request.query_params.get("after", "0"))
+        events = list(
+            StatusEvent.objects.filter(asset__in=assets, pk__gt=after)
+            .select_related("asset")
+            .order_by("pk")[:101]
+        )
+        page = events[:100]
+        # Only the latest snapshot per asset is needed within this page.
+        rows = {event.asset_id: event.asset for event in page}
+        return Response(
+            {
+                "results": AssetData(list(rows.values()), many=True).data,
+                "cursor": page[-1].pk if page else after,
+                "has_more": len(events) > len(page),
+            }
+        )
+
+
 urlpatterns = [
+    path("changes/", Changes.as_view()),
     path("draft-key/", DraftKey.as_view()),
     path("boundaries/", Boundaries.as_view()),
     path("boundaries/<uuid:unit_id>/", BoundaryFile.as_view()),

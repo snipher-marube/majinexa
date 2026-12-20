@@ -117,3 +117,10 @@ PR #16 merged. Reuse the asset form, Dexie and transactional receipts. Explicitl
 
 Added the manager-only key endpoint, owner check, Dexie version 2, field mode, shared asset fields and registration review UI. Updated backend and production browser tests, README, architecture, threat model, API and tracking files. No new dependency or server migration. The first UI refactor had a JSX syntax error in nested fields, fixed before verification. uv run pytest passed 34 cases. Ruff, mypy, schema checks, frontend build, lint and Vitest passed. Three production PWA tests and ten regular Chromium tests passed including tamper isolation, reload, account changes, revoked key access and failed upload retry. Browser tests use simulated responses. Existing large lazy map bundle warning remains. Review secret rotation and storage eviction before deployment. Next handle incremental synchronization and conflicts.
 Suggested commit — feat: collect encrypted asset drafts offline and retry reviewed submissions
+
+### 2026-12-20 • Phase 5 register synchronization
+Plan after PR #17 — page organization changes by committed event ID under existing serialized writes. Verify isolation and resume, reject stale status writes without breaking receipt replay, and require explicit review in the bilingual register.
+
+Updated registry API and asset tests, Register, AssetFields and register browser test, synchronization and API docs and planning files. No new dependencies, model or configuration changes. Status PATCH clients must now copy updated_at into expected_updated_at. Existing receipt replay runs before the revision check. Ruff flagged calls in test defaults, resolved with local variables. Port 5173 was busy so Playwright ran on 5273 with Django on 8093. uv run pytest passed 36 tests. Ruff, mypy, spectacular, pnpm lint, Prettier, Vitest, build and Playwright passed (10 regular and 3 PWA tests, simulated register API). Existing lazy map bundle warning remains. Browser feed consumption awaits storage policy review. Next add bounded retries for reviewed uploads.
+
+Suggested commit — feat: page register changes and reject stale status edits

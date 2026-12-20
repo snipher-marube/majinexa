@@ -47,9 +47,13 @@ def test_register(client, team):
     assert client.post(base, {**data, "code": "BH-01"}).status_code == 400
     endpoint = base + str(asset.pk) + "/"
 
-    def update():
+    original = response.json()["updated_at"]
+
+    def update(version=original):
         return client.patch(
-            endpoint + "status/", {"status": "down"}, content_type="application/json"
+            endpoint + "status/",
+            {"status": "down", "expected_updated_at": version},
+            content_type="application/json",
         )
 
     with (
@@ -59,8 +63,9 @@ def test_register(client, team):
         update()
     asset.refresh_from_db()
     assert asset.status == "working"
-    assert update().status_code == 200
-    assert update().status_code == 200
+    changed = update()
+    assert changed.status_code == 200
+    assert update(changed.json()["updated_at"]).status_code == 200
     client.force_login(viewer)
     assert [
         row["status"] for row in client.get(endpoint + "history/").json()["results"]
@@ -232,10 +237,12 @@ def test_idempotent_operations(client, team):
     assert post({**data, "name": "Different"}).status_code == 409
     path = base + first.json()["id"] + "/status/"
 
-    def update(state, operation):
+    original = first.json()["updated_at"]
+
+    def update(state, operation, version=original):
         return client.patch(
             path,
-            {"status": state},
+            {"status": state, "expected_updated_at": version},
             content_type="application/json",
             HTTP_IDEMPOTENCY_KEY=operation,
         )
@@ -244,7 +251,9 @@ def test_idempotent_operations(client, team):
     second = str(uuid4())
     changed = update("down", second)
     assert changed.status_code == 200
-    assert update("limited", str(uuid4())).status_code == 200
+    assert (
+        update("limited", str(uuid4()), changed.json()["updated_at"]).status_code == 200
+    )
     replay = post(data)
     assert replay.status_code == 201 and replay["Idempotency-Replayed"] == "true"
     assert replay.json() == first.json()
@@ -290,3 +299,60 @@ def test_draft_key_and_account_switch(client, team):
     assert client.get(path).status_code == 404
     client.logout()
     assert client.get(path).status_code == 403
+
+
+def test_changes_and_conflict(client, team):
+    org, other, viewer = team
+    base = url(org)
+    feed = base + "changes/"
+    assert client.get(feed, {"after": -1}).status_code == 400
+    assert client.get(url(other) + "changes/").status_code == 404
+    initial = client.post(base, data).json()
+    first = client.get(feed).json()
+    assert first["results"] == [initial]
+    path = base + initial["id"] + "/status/"
+
+    def send(**values):
+        return client.patch(
+            path, {"status": "down", **values}, content_type="application/json"
+        )
+
+    assert send().status_code == 400
+    updated = send(expected_updated_at=initial["updated_at"]).json()
+    stale = client.patch(
+        path,
+        {"status": "limited", "expected_updated_at": initial["updated_at"]},
+        content_type="application/json",
+    )
+    assert stale.status_code == 409
+    assert StatusEvent.objects.count() == 2
+    assert Asset.objects.get().status == "down"
+    Membership.objects.create(user=viewer, organization=other, role="manager")
+    client.force_login(viewer)
+    client.post(url(other), data)
+    delta = client.get(feed, {"after": first["cursor"]}).json()
+    assert delta["results"] == [updated]
+    assert client.get(feed, {"after": delta["cursor"]}).json() == {
+        "cursor": delta["cursor"],
+        "has_more": False,
+        "results": [],
+    }
+    Membership.objects.filter(user=viewer, organization=org).delete()
+    assert client.get(feed).status_code == 404
+
+
+def test_changes_page(client, team):
+    base = url(team[0])
+    asset = client.post(base, data).json()
+    actor = User.objects.get(username="lead")
+    StatusEvent.objects.bulk_create(
+        [
+            StatusEvent(asset_id=asset["id"], actor=actor, status="working")
+            for _ in range(100)
+        ]
+    )
+    page = client.get(base + "changes/").json()
+    assert page["has_more"] and page["results"] == [asset]
+    last = client.get(base + "changes/", {"after": page["cursor"]}).json()
+    assert not last["has_more"] and last["cursor"] > page["cursor"]
+    assert last["results"] == [asset]

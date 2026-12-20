@@ -153,4 +153,4 @@ Phase 4 boundary exchange and synthetic tile estimates implemented. Phase 5 star
 
 Phase 5 now has a static offline shell and transactional replay for asset writes. Next add protected draft storage and queue recovery.
 
-Phase 5 supports offline capture of new assets in a prepared field session. Incremental pulls, stale-write detection and automated retries are pending.
+Phase 5 supports offline capture of new assets in a prepared field session. The incremental pull API and status conflict review are implemented. Bounded retries and browser integration of the feed remain pending.

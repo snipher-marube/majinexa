@@ -6,8 +6,14 @@ Persist an operation UUID before sending. Atomically record the result and mutat
 
 Asset creation and status updates accept optional UUID operation keys. The API checks current manager authority, serializes writes per organization and stores the response alongside the change in one transaction. The original response describes the committed write, so refresh before relying on current status. Different operations cannot share a key under the same actor and organization.
 
-The browser keeps one key and its form values in memory while a submission is unresolved. An unchanged manual retry after a transport failure or 5xx reuses that key. Edited input starts a new operation. Dismissing the form, losing connectivity or reloading can discard the key. Stale-write protection remains future work. Field mode uses the separate persistent flow below.
+The browser keeps one key and its form values in memory while a submission is unresolved. An unchanged manual retry after a transport failure or 5xx reuses that key. Edited input starts a new operation. Dismissing the form, losing connectivity or reloading can discard the key. Field mode uses the separate persistent flow below.
 
 ## Manual registration queue
 
-The UUID assigned before local encryption stays with the draft until successful submission or confirmed discard. A manual send supplies the original UUID and account identity. The API checks active manager access and current account before receipt lookup. A 201 response, including a replay, permits local deletion. If the browser closes after server commit but before deletion, retry the saved draft. Failed writes remain available for review. Check the register before discarding a duplicate. No automatic upload, offline status editing or incremental pull is active.
+The UUID assigned before local encryption stays with the draft until successful submission or confirmed discard. A manual send supplies the original UUID and account identity. The API checks active manager access and current account before receipt lookup. A 201 response, including a replay, permits local deletion. If the browser closes after server commit but before deletion, retry the saved draft. Failed writes remain available for review. Check the register before discarding a duplicate. The browser still reloads register pages. Offline status editing and automatic uploads are disabled.
+
+## Incremental pulls and conflicts
+
+The server scans up to 100 status events per page in ascending ID order. Registration writes the first event. The organization lock serializes event creation through commit. Keep this invariant for future writers. Results collapse repeated assets within a page and reflect current state, which may already include a later event. Upsert by asset ID and advance the cursor only after applying the page. Never infer deletions from missing assets. Deletion, boundary updates and direct database edits are outside this feed.
+
+The browser sends the original updated_at string unchanged. After authorization and receipt lookup, compare it under the row lock. A stale write creates neither history nor receipt. On conflict the register closes the editor and refreshes so the manager can reopen the record and choose again.
