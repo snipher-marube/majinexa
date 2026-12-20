@@ -585,3 +585,70 @@ def test_observation_evidence(client, team, resource, classification):
     assert first.json()["evidence_ref"] == "LOG-42"
     assert client.post(path, body).status_code == 403
     assert client.get(url(other) + suffix).status_code == 404
+
+
+def test_work_orders(client, team):
+    from uuid import uuid4
+
+    from .models import Incident, WorkOrder
+
+    org, other, viewer = team
+    asset = client.post(url(org), data).json()
+    base = url(org) + asset["id"] + "/"
+    path = base + "work-orders/"
+    incident = client.post(
+        base + "incidents/",
+        {"category": "leak", "observed_at": "2025-01-01T00:00:00Z", "findings": "Leak"},
+    ).json()
+    body = {
+        "priority": "urgent",
+        "instructions": "Replace outlet seal",
+        "incident_id": incident["id"],
+        "created_by": str(viewer.pk),
+    }
+    headers = {"HTTP_IDEMPOTENCY_KEY": str(uuid4())}
+    first = client.post(path, body, **headers)
+    assert first.status_code == 201
+    assert first.json()["incident_id"] == incident["id"]
+    assert WorkOrder.objects.get().created_by.username == "lead"
+    assert "created_by" not in first.json()
+    assert client.post(path, body, **headers)["Idempotency-Replayed"] == "true"
+    assert (
+        client.post(path, {**body, "priority": "routine"}, **headers).status_code == 409
+    )
+    for bad in [
+        {"priority": "invalid"},
+        {"instructions": " "},
+        {"instructions": "x" * 1001},
+        {"incident_id": "0"},
+    ]:
+        assert client.post(path, {**body, **bad}).status_code == 400
+    standalone = client.post(
+        path, {"priority": "routine", "instructions": "Inspect pump"}
+    )
+    assert standalone.status_code == 201 and standalone.json()["incident_id"] is None
+    assert client.get(url(org)).json()["results"] == [asset]
+    assert Incident.objects.get().revision == 0
+    second = client.post(url(org), {**data, "code": "BH-02"}).json()
+    assert (
+        client.post(url(org) + second["id"] + "/work-orders/", body).status_code == 404
+    )
+    Membership.objects.create(user=viewer, organization=other, role="manager")
+    client.force_login(viewer)
+    response = client.get(path)
+    assert "no-store" in response["Cache-Control"]
+    assert response.json()["results"] == [standalone.json(), first.json()]
+    assert client.post(path, body).status_code == 403
+    foreign = url(other) + asset["id"] + "/work-orders/"
+    assert client.get(foreign).status_code == 404
+    assert client.post(foreign, body).status_code == 404
+    foreign_asset = client.post(url(other), data).json()
+    assert (
+        client.post(
+            url(other) + foreign_asset["id"] + "/work-orders/", body
+        ).status_code
+        == 404
+    )
+    Membership.objects.filter(organization=org, user=viewer).delete()
+    assert client.get(path).status_code == 404
+    assert WorkOrder.objects.count() == 2

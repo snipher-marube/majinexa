@@ -96,7 +96,7 @@
 
 ### Phase 7 — Maintenance management
 
-- [ ] Work orders.
+- [x] Online asset work orders with optional breakdown links.
 - [ ] Maintenance assignment.
 - [ ] Repair tracking.
 - [ ] Maintenance history.

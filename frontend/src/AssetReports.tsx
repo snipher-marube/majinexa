@@ -1,5 +1,6 @@
-import { useRef, useState } from "react";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useReportPost } from "./useReportPost";
+import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { copy } from "./AssetFields";
 
 const evidenceLabels = {
@@ -105,10 +106,12 @@ const incidents = {
 };
 export default function AssetReports({
   kind,
+  onOrder,
   url,
   lang,
   manager,
 }: {
+  onOrder?: (id: number) => void;
   kind: "inspections" | "incidents";
   url: string;
   lang: keyof typeof copy;
@@ -261,6 +264,7 @@ export default function AssetReports({
         <ol>
           {history.data.results.map((row) => (
             <li key={row.id}>
+              {kind === "incidents" && <code>#{row.id} </code>}
               <strong>{choices[row[field] ?? ""]}</strong> ·{" "}
               {new Date(row.observed_at).toLocaleString(lang)}
               <p>{row.findings}</p>
@@ -285,6 +289,13 @@ export default function AssetReports({
                     refresh={() => history.refetch()}
                   />
                 )}
+              {manager && onOrder && (
+                <button type="button" onClick={() => onOrder(row.id)}>
+                  {lang === "en"
+                    ? "Plan work for this report"
+                    : "Panga kazi kwa ripoti hii"}
+                </button>
+              )}
             </li>
           ))}
         </ol>
@@ -299,36 +310,6 @@ export default function AssetReports({
       )}
     </details>
   );
-}
-
-function useReportPost(url: string) {
-  const pending = useRef<{ body: string; key: string } | null>(null);
-  return useMutation({
-    networkMode: "always",
-    gcTime: 0,
-    retry: false,
-    mutationFn: async (body: string) => {
-      const token = document.cookie
-        .split("; ")
-        .find((c) => c.startsWith("csrftoken="))
-        ?.split("=")[1];
-      if (!token) throw Error();
-      if (pending.current?.body !== body)
-        pending.current = { body, key: crypto.randomUUID() };
-      const response = await fetch(url, {
-        method: "POST",
-        headers: {
-          "X-CSRFToken": token,
-          "Idempotency-Key": pending.current.key,
-          "Content-Type": "application/json",
-        },
-        body,
-        signal: AbortSignal.timeout(15000),
-      });
-      if (response.status !== 201) throw Error(String(response.status));
-      pending.current = null;
-    },
-  });
 }
 
 type IncidentState = "reported" | "in_progress" | "resolved";

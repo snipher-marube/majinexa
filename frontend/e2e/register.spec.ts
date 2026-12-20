@@ -17,6 +17,7 @@ test("mobile registration and status history in both languages", async ({
     longitude: 36.8,
   };
   const updates: object[] = [];
+  const orders: object[] = [];
   const incidents: object[] = [];
   const inspections: object[] = [];
   let created = false;
@@ -55,6 +56,22 @@ test("mobile registration and status history in both languages", async ({
       updates.push(update);
       Object.assign(incidents[0], { status: update.status, revision: 1 });
       return route.fulfill({ status: 201, json: update });
+    }
+    if (path.endsWith("/work-orders/")) {
+      if (request.method() === "GET")
+        return send({ results: orders, next: null });
+      const body = request.postDataJSON();
+      expect(request.headers()["idempotency-key"]).toMatch(/^[a-f0-9-]{36}$/);
+      expect(request.headers()["x-csrftoken"]).toBe("test");
+      expect(body.incident_id).toBe(orders.length ? null : 1);
+      expect(body.priority).toBe(orders.length ? "routine" : "urgent");
+      const order = {
+        id: orders.length + 1,
+        created_at: "2025-02-04T00:00:00Z",
+        ...body,
+      };
+      orders.unshift(order);
+      return route.fulfill({ status: 201, json: order });
     }
     if (path.endsWith("/incidents/")) {
       if (request.method() === "GET")
@@ -182,7 +199,19 @@ test("mobile registration and status history in both languages", async ({
   await page.getByRole("button", { name: "Update incident" }).click();
   await expect(page.getByText("Status updates · Resolved")).toBeVisible();
   await expect(page.getByText("Pipe replaced", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Plan work for this report" }).click();
+  const work = page.locator(".work-orders");
+  await expect(work.getByText("No work orders yet.")).toBeVisible();
+  await work.getByLabel("Priority").selectOption("urgent");
+  await work.getByLabel("Work requested").fill("Check repaired pipe");
+  await work.getByRole("button", { name: "Create work order" }).click();
+  await expect(work.locator("li")).toContainText("Breakdown report #1");
+  await work.getByLabel("Work requested").fill("Service pump");
+  await work.getByRole("button", { name: "Create work order" }).click();
+  await expect(work.locator("li")).toHaveCount(2);
+  await expect(work.locator("li").first()).toContainText("Service pump");
   await page.getByText("Kiswahili").click();
+  await expect(work.locator("li").last()).toContainText("Dharura");
   await expect(page.locator(".incident-progress summary")).toContainText(
     "Imetatuliwa",
   );

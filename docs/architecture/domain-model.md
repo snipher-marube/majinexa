@@ -27,3 +27,9 @@ The provisional workflow allows a reported incident to enter progress or be reso
 ## Observation evidence
 
 Inspections and incidents share optional flow_lpm and pressure_kpa decimal columns and a 48-character evidence_ref. Missing readings remain null. The record code is a reference to an operator-held record. Its existence and the accuracy of readings are not verified by the application. The fixed units and numeric bounds are provisional storage choices. Evidence shares the parent observation time, permissions and lifecycle.
+
+## Maintenance work orders
+
+An order belongs to one asset and may reference an incident on that same asset. Multiple orders may address a report, including follow-up work after resolution. A manager creates the order and the server records the creator and creation time. Organization members can view instructions and priority without creator identity. The API checks the incident against the authorized asset during the write transaction. Work orders have a separate list and do not appear in the registration and status feed.
+
+Routine and urgent are provisional planning priorities. Assignment, notifications, repair progress and completion are separate decisions.

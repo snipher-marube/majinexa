@@ -155,3 +155,21 @@ class IncidentUpdate(models.Model):
                 fields=["incident", "revision"], name="incident_revision"
             )
         ]
+
+
+class WorkOrder(models.Model):
+    class Priority(models.TextChoices):
+        ROUTINE = "routine"
+        URGENT = "urgent"
+
+    asset = models.ForeignKey(Asset, on_delete=models.PROTECT)
+    incident = models.ForeignKey(
+        Incident, null=True, blank=True, on_delete=models.PROTECT
+    )
+    created_by = models.ForeignKey(User, on_delete=models.PROTECT)
+    priority = models.CharField(max_length=12, choices=Priority.choices)
+    instructions = models.CharField(max_length=1000)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        indexes = [models.Index(fields=["asset", "-id"], name="asset_work_orders")]

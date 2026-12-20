@@ -21,7 +21,7 @@ from rest_framework.views import APIView
 from .boundaries import Boundaries, BoundaryFile, scoped
 from .drafts import DraftKey
 from .incident_updates import IncidentUpdates
-from .models import Asset, Incident, Inspection, Status, StatusEvent
+from .models import Asset, Incident, Inspection, Status, StatusEvent, WorkOrder
 from .receipts import KEY_HEADER, write_once
 from .spatial import within_bounds
 
@@ -351,7 +351,54 @@ class Incidents(Observations):
     actor_field = "reporter"
 
 
+class WorkOrderData(serializers.ModelSerializer):
+    incident_id = serializers.IntegerField(
+        required=False, allow_null=True, min_value=1, max_value=2147483647
+    )
+
+    class Meta:
+        model = WorkOrder
+        fields = ("id", "priority", "instructions", "incident_id", "created_at")
+
+
+@method_decorator(never_cache, name="dispatch")
+@extend_schema_view(
+    post=extend_schema(
+        parameters=[KEY_HEADER], responses={201: WorkOrderData, 409: dict}
+    )
+)
+class WorkOrders(generics.ListCreateAPIView):
+    serializer_class = WorkOrderData
+    pagination_class = Page
+
+    def get_queryset(self):
+        asset = get_object_or_404(
+            visible_assets(self.request, self.kwargs["organization_id"]),
+            pk=self.kwargs["asset_id"],
+        )
+        return WorkOrder.objects.filter(asset=asset).order_by("-pk")
+
+    @transaction.atomic
+    def create(self, request, *args, **kwargs):
+        org = _lock_managed_org(request.user, kwargs["organization_id"])
+        asset = get_object_or_404(Asset, organization=org, pk=kwargs["asset_id"])
+        data = self.get_serializer(data=request.data)
+        data.is_valid(raise_exception=True)
+        incident_id = data.validated_data.get("incident_id")
+        if incident_id is not None:
+            get_object_or_404(Incident, asset=asset, pk=incident_id)
+
+        def apply():
+            data.save(asset=asset, created_by=request.user)
+            return data.data
+
+        return write_once(
+            request, org, f"work-order:{asset.pk}", data.validated_data, apply, 201
+        )
+
+
 urlpatterns = [
+    path("<uuid:asset_id>/work-orders/", WorkOrders.as_view()),
     path(
         "<uuid:asset_id>/incidents/<int:incident_id>/updates/",
         IncidentUpdates.as_view(),

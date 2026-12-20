@@ -1,4 +1,4 @@
-import AssetReports from "./AssetReports";
+import Maintenance from "./Maintenance";
 import {
   AssetFields,
   copy,
@@ -367,15 +367,11 @@ export default function Register({
                           </button>
                         </form>
                       )}
-                      {(["inspections", "incidents"] as const).map((kind) => (
-                        <AssetReports
-                          key={kind}
-                          kind={kind}
-                          url={base + a.id + "/" + kind + "/"}
-                          lang={lang}
-                          manager={manager}
-                        />
-                      ))}
+                      <Maintenance
+                        base={base + a.id + "/"}
+                        lang={lang}
+                        manager={manager}
+                      />
                     </div>
                   )}
                 </div>

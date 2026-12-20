@@ -162,3 +162,5 @@ Phase 6 now includes categorized breakdown reports. Next add incident status tra
 Phase 6 now tracks incident progress and resolutions. Review evidence types, privacy and retention next.
 
 Phase 6 supports structured observations and internal reference codes. Media retention and permissions remain open for institutional review. Phase 7 begins with work orders.
+
+Phase 7 supports standalone and incident-linked work orders. Next add maintenance assignment, then repair tracking.

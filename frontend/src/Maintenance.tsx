@@ -1,0 +1,220 @@
+import { useRef, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { copy } from "./AssetFields";
+import AssetReports from "./AssetReports";
+import { useReportPost } from "./useReportPost";
+
+type Order = {
+  id: number;
+  priority: "routine" | "urgent";
+  instructions: string;
+  incident_id: number | null;
+  created_at: string;
+};
+const labels = {
+  en: {
+    title: "Work orders",
+    priority: "Priority",
+    routine: "Routine",
+    urgent: "Urgent",
+    instructions: "Work requested",
+    hint: "Describe the task without personal details.",
+    source: "Breakdown report",
+    unlink: "Remove link",
+    save: "Create work order",
+    empty: "No work orders yet.",
+    invalid: "Select a priority and describe the work.",
+    missing: "Report unavailable. Check the linked report.",
+  },
+  sw: {
+    title: "Maagizo ya kazi",
+    priority: "Kipaumbele",
+    routine: "Kawaida",
+    urgent: "Dharura",
+    instructions: "Kazi inayohitajika",
+    hint: "Eleza kazi bila taarifa binafsi.",
+    source: "Ripoti ya hitilafu",
+    unlink: "Ondoa kiungo",
+    save: "Unda agizo la kazi",
+    empty: "Hakuna maagizo ya kazi bado.",
+    invalid: "Chagua kipaumbele na ueleze kazi.",
+    missing: "Ripoti haipatikani. Kagua ripoti iliyounganishwa.",
+  },
+};
+export default function Maintenance({
+  base,
+  lang,
+  manager,
+}: {
+  base: string;
+  lang: keyof typeof copy;
+  manager: boolean;
+}) {
+  const t = labels[lang],
+    common = copy[lang],
+    url = base + "work-orders/";
+  const [incident, setIncident] = useState<number | null>(null);
+  const [page, setPage] = useState(1);
+  const [open, setOpen] = useState(false);
+  const panel = useRef<HTMLDetailsElement>(null);
+  const save = useReportPost(url);
+  const orders = useQuery({
+    queryKey: [url, page],
+    enabled: open,
+    gcTime: 0,
+    retry: false,
+    queryFn: async ({ signal }) => {
+      const response = await fetch(url + "?page=" + page, {
+        signal,
+        cache: "no-store",
+      });
+      if (!response.ok) throw Error();
+      return response.json() as Promise<{
+        results: Order[];
+        next: string | null;
+      }>;
+    },
+  });
+  function link(id: number) {
+    if (save.isPending) return;
+    save.reset();
+    setIncident(id);
+    if (panel.current) {
+      panel.current.open = true;
+      panel.current.querySelector("select")?.focus();
+    }
+  }
+  return (
+    <>
+      <AssetReports
+        kind="inspections"
+        url={base + "inspections/"}
+        lang={lang}
+        manager={manager}
+      />
+      <AssetReports
+        kind="incidents"
+        url={base + "incidents/"}
+        lang={lang}
+        manager={manager}
+        onOrder={link}
+      />
+      <details
+        ref={panel}
+        className="asset-reports work-orders"
+        onToggle={(e) => setOpen(e.currentTarget.open)}
+      >
+        <summary>{t.title}</summary>
+        {manager && (
+          <form
+            className="assetform"
+            onChange={() => save.reset()}
+            onSubmit={(e) => {
+              e.preventDefault();
+              const form = e.currentTarget;
+              const body = JSON.stringify({
+                ...Object.fromEntries(new FormData(form)),
+                incident_id: incident,
+              });
+              save.mutate(body, {
+                onSuccess: () => {
+                  form.reset();
+                  setIncident(null);
+                  if (page === 1) void orders.refetch();
+                  else setPage(1);
+                },
+              });
+            }}
+          >
+            {incident !== null && (
+              <div className="workspace-body">
+                {t.source} #{incident}{" "}
+                <button
+                  type="button"
+                  disabled={save.isPending}
+                  onClick={() => {
+                    setIncident(null);
+                    save.reset();
+                  }}
+                >
+                  {t.unlink}
+                </button>
+              </div>
+            )}
+            <label>
+              {t.priority}
+              <select
+                name="priority"
+                required
+                disabled={save.isPending}
+                defaultValue="routine"
+              >
+                <option value="routine">{t.routine}</option>
+                <option value="urgent">{t.urgent}</option>
+              </select>
+            </label>
+            <label>
+              {t.instructions}
+              <textarea
+                name="instructions"
+                maxLength={1000}
+                rows={3}
+                required
+                disabled={save.isPending}
+              />
+              <small>{t.hint}</small>
+            </label>
+            <button className="primary" disabled={save.isPending}>
+              {t.save}
+            </button>
+            {save.isError && (
+              <p role="alert">
+                {save.error.message === "400"
+                  ? t.invalid
+                  : save.error.message === "404"
+                    ? t.missing
+                    : common.error}
+              </p>
+            )}
+            {save.isSuccess && <p role="status">{common.saved}</p>}
+          </form>
+        )}
+        {orders.isError ? (
+          <p role="alert">
+            {common.error}{" "}
+            <button onClick={() => void orders.refetch()}>
+              {common.refresh}
+            </button>
+          </p>
+        ) : orders.isPending ? (
+          <p>{common.wait}</p>
+        ) : orders.data.results.length ? (
+          <ol>
+            {orders.data.results.map((order) => (
+              <li key={order.id}>
+                <strong>
+                  #{order.id} · {t[order.priority]}
+                </strong>{" "}
+                · {new Date(order.created_at).toLocaleString(lang)}
+                {order.incident_id !== null && (
+                  <p>
+                    {t.source} #{order.incident_id}
+                  </p>
+                )}
+                <p>{order.instructions}</p>
+              </li>
+            ))}
+          </ol>
+        ) : (
+          <p>{t.empty}</p>
+        )}
+        {page > 1 && (
+          <button onClick={() => setPage(page - 1)}>{common.previous}</button>
+        )}
+        {orders.data?.next && (
+          <button onClick={() => setPage(page + 1)}>{common.next}</button>
+        )}
+      </details>
+    </>
+  );
+}
