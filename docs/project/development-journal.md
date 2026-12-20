@@ -17,3 +17,6 @@ A tooling install displaced the local pnpm executable and its worker failed. Res
 - Hosted CI, artifact generation, security scans and deployment remain unverified. Next agree the first manager verification process and identity authority. Continue with revocation, audit coverage and configurable administrative geography. No institutional contact occurred.
 
 Suggested commit — feat: establish MajiNexa foundation and organization membership controls
+
+### 2026-12-20 • Phase 1 CI repair
+Goal — restore Foundation on main before phase work. Inspect gh run view and GitHub action tags, pin a resolvable release and require a successful hosted run including artifact upload. Run 50639598266 failed at job setup resolving Trivy 0.33.1.
