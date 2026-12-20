@@ -59,12 +59,12 @@
 
 ### Phase 4 — Geospatial services
 
-- [ ] MapLibre integration.
-- [ ] Water infrastructure mapping.
-- [ ] Spatial queries.
+- [x] MapLibre integration.
+- [x] Water infrastructure mapping.
+- [x] Spatial queries.
 - [ ] Administrative boundaries.
 - [ ] GeoJSON import and export.
-- [ ] Accessible non-map alternatives.
+- [x] Accessible non-map alternatives.
 - [ ] Offline mapping feasibility.
 
 ### Phase 5 — Offline synchronization

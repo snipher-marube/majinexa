@@ -52,3 +52,11 @@ uv run backend/manage.py recover_account ACCOUNT_UUID --verified
 ```
 
 Have the owner enter a new password twice at the hidden prompts. Avoid passing secrets on the command line or recording them in support tickets. Recovery applies to active non-staff, non-superuser accounts with usable local passwords. It affects all organizations linked to that account and preserves membership roles. Prior sessions lose access on their next authenticated request. Ask the owner to sign in again and check Account activity. Escalate identity disputes to the institution before any change.
+
+## Map background
+
+Run make setup after switching to this branch. The map uses MapLibre GL JS 5 and loads on demand. It starts with coordinates and a distance scale. No outside tile service is contacted by default.
+
+For an approved OSM-compatible raster source, set VITE_TILE_URL to a 256-pixel XYZ template such as https://tiles.example.org/{z}/{x}/{y}. Set VITE_TILE_ATTRIBUTION to the source's required credit. Configure these public build values in frontend/.env.local or the frontend build environment. Restart Vite or rebuild after changes. Never include private tokens. Use trusted attribution content only. Check licensing and location disclosure before enabling a provider. The example host is illustrative.
+
+Web Mercator markers cover latitudes within ±85.05112878 degrees. Other points are accessible from the register. Nearby markers can overlap. Zoom or select rows to inspect individual records.

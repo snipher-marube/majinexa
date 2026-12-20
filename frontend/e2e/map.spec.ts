@@ -1,0 +1,103 @@
+import { expect, test, type Page } from "@playwright/test";
+
+async function register(page: Page) {
+  await page.route("**/api/v1/**", (route) => {
+    const url = new URL(route.request().url());
+    const send = (json: object) => route.fulfill({ json });
+    if (url.pathname.endsWith("/ready/")) return send({ status: "ready" });
+    if (url.pathname.endsWith("/session/")) return send({ user_id: "demo" });
+    if (url.pathname.endsWith("/organizations/"))
+      return send({
+        results: [{ id: "team", name: "Field team", role: "viewer" }],
+      });
+    if (url.pathname.endsWith("/history/")) return send({ results: [] });
+    const empty = url.searchParams.get("bbox") === "1,1,2,2";
+    const assets = [
+      {
+        id: "id1",
+        name: "West well",
+        code: "W-1",
+        kind: "well",
+        longitude: 36.8,
+        latitude: -1.3,
+        status: "working",
+        owner: "County",
+        operator: "Team",
+      },
+      {
+        id: "id2",
+        name: "North spring",
+        code: "S-2",
+        kind: "spring",
+        longitude: 36.82,
+        latitude: -1.29,
+        status: "limited",
+        owner: "County",
+        operator: "Team",
+      },
+    ];
+    return send({ results: empty ? [] : assets, count: empty ? 0 : 2 });
+  });
+  await page.goto("/");
+  await expect(page.getByText("West well")).toBeVisible();
+}
+
+test("viewer can search by coordinates without loading a map", async ({
+  page,
+}) => {
+  await register(page);
+  await page.getByText("Filter by coordinates").click();
+  await page.locator('input[name="bbox"]').fill("1,1,2,2");
+  await page.getByText("Apply area").click();
+  await expect(page.getByText("No assets in this area")).toBeVisible();
+  await page.getByText("Clear area").click();
+  await expect(page.getByText("West well")).toBeVisible();
+  await expect(page.locator("canvas")).toHaveCount(0);
+});
+
+test("interactive markers open the corresponding record", async ({ page }) => {
+  await register(page);
+  await page.getByText("Show map").click();
+  const marker = page.locator(".map-code").filter({ hasText: "W-1" });
+  await expect(marker).toBeVisible();
+  await expect(page.locator(".map-grid .lon").first()).toBeVisible();
+  await marker.click();
+  await expect(page.getByText("Status history")).toBeVisible();
+  const request = page.waitForRequest((r) =>
+    new URL(r.url()).searchParams.has("bbox"),
+  );
+  await page.getByText("Search this area").click();
+  const bounds = new URL((await request).url()).searchParams
+    .get("bbox")!
+    .split(",")
+    .map(Number);
+  expect(bounds[0]).toBeLessThan(36.8);
+  expect(bounds[2]).toBeGreaterThan(36.82);
+  await page.getByText("Kiswahili").click();
+  await expect(page.getByText("Ficha ramani")).toBeVisible();
+  for (const width of [1280, 768, 420]) {
+    await page.setViewportSize({ width, height: 900 });
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBeLessThanOrEqual(width);
+  }
+});
+
+test("without WebGL, the list and coordinates remain accessible", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const original = HTMLCanvasElement.prototype.getContext;
+    Object.defineProperty(HTMLCanvasElement.prototype, "getContext", {
+      value: function (kind: string, ...args: unknown[]) {
+        if (kind.includes("webgl")) return null;
+        return Reflect.apply(original, this, [kind, ...args]);
+      },
+    });
+  });
+  await register(page);
+  await page.getByText("Show map").click();
+  await expect(page.getByText(/Map unavailable/)).toBeVisible();
+  await page.getByText("West well").click();
+  await expect(page.getByText("-1.3, 36.8")).toBeVisible();
+});

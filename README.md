@@ -26,3 +26,7 @@ Development only. See [testing](docs/development/testing.md) and [Apache 2.0 lic
 ## Try the field register
 
 Sign in as a manager, choose an organization and select **Register asset**. Enter a unique code, classification, institutional owner and operator, reported condition and decimal coordinates. Open a row to review its history or change its status. Viewers can inspect assets and history. Changes require a connection. Use synthetic records in development.
+
+### Find assets by location
+
+Select **Show map** to see markers for the current register page. Pan or zoom, then choose **Search this area** to search all assets in the active organization within that window. Select a marker to open its record. Use **Clear area** to remove the filter. **Filter by coordinates** works without a map. The default view uses a geographic grid. See [map configuration](docs/development/setup.md#map-background) for optional background tiles.

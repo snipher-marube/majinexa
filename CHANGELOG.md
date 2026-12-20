@@ -24,3 +24,5 @@ Planning and discovery started.
 - Added operator-assisted password recovery, prior session invalidation and bilingual private account activity.
 
 - Introduced the bilingual water asset registry with scoped creation, operational status history and PostGIS coordinates. Redesigned sign-in and moved membership administration below the register.
+
+- Added optional MapLibre markers and organization-scoped area filtering with keyboard-accessible coordinate entry.

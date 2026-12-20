@@ -95,3 +95,40 @@ def test_register(client, team):
 def test_invalid(client, team, invalid):
     assert client.post(url(team[0]), {**data, **invalid}).status_code == 400
     assert not Asset.objects.exists()
+
+
+def test_spatial_scope_and_edges(client, team):
+    org, other, viewer = team
+    for code, lng in [("west", -179), ("east", 179), ("center", 0)]:
+        assert (
+            client.post(
+                url(org), {**data, "code": code, "longitude": lng, "latitude": 0}
+            ).status_code
+            == 201
+        )
+    Membership.objects.create(user=viewer, organization=other, role="manager")
+    client.force_login(viewer)
+    assert (
+        client.post(url(other), {**data, "longitude": 179, "latitude": 0}).status_code
+        == 201
+    )
+    for box, expected in [
+        ("179,0,-179,2", {"WEST", "EAST"}),
+        ("-1,-1,1,1", {"CENTER"}),
+        ("1,1,2,2", set()),
+        ("-180,-90,180,90", {"WEST", "EAST", "CENTER"}),
+    ]:
+        result = client.get(url(org), {"bbox": box}).json()
+        assert {a["code"] for a in result["results"]} == expected
+        assert result["count"] == len(expected)
+    for invalid in [
+        "",
+        "1,2,3",
+        "0,0,0,1",
+        "NaN,0,1,2",
+        "0,5,1,2",
+        "-181,0,1,2",
+        "0,0,1,91",
+        "0,0,1,2,3",
+    ]:
+        assert client.get(url(org), {"bbox": invalid}).status_code == 400

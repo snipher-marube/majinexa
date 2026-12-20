@@ -51,3 +51,7 @@ Synthetic registration example
 ```
 
 Codes start with an ASCII letter or digit and may include periods, hyphens and underscores. Codes are uppercased and limited to 48 characters. Types are borehole, well, spring, tap, tank and other. Status accepts working, limited, down and unknown. Coordinates must be finite decimal degrees within latitude ±90 and longitude ±180. Reject invalid fields and duplicate codes with 400. Foreign reads return 404 and unauthorized writes return 403.
+
+### Geographic search
+
+GET the asset collection with an optional bbox query parameter in west,south,east,north order. For example, bbox=36.7,-1.4,36.9,-1.2 filters by decimal longitude and latitude. Edges count as matches. West greater than east crosses the antimeridian, e.g. bbox=170,-10,-170,10. Use -180 for a west edge on the date line and 180 for an east edge there. Invalid or zero-area windows return 400. Pagination and counts apply after filtering by membership and position.
