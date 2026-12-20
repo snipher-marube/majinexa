@@ -77,3 +77,11 @@ If another manager has updated the incident, review the refreshed history and ch
 Run `make backend` to apply registry migration 0007. As a manager, expand **Supporting evidence (optional)** when recording an inspection or breakdown. Enter measured flow in litres per minute and pressure in kilopascals. Leave unmeasured values blank. Zero records a measured zero.
 
 You can also enter an internal record code such as `LOG-42`. Keep the original record with the operator. Avoid personal identifiers and links. Members of the organization can read these entries in report history. The forms accept evidence at creation only and do not upload files.
+
+## Create a work order
+
+Run `make backend` to apply registry migration 0008. While online, open an asset and expand **Work orders**. Managers can select **Routine** or **Urgent**, describe the work without personal details, and choose **Create work order**. Members can review the list, newest first.
+
+To link a specific breakdown, open **Breakdown reports** and select **Plan work for this report**. Confirm the report number above the form. **Remove link** keeps the request standalone. Creating an order leaves both the incident and asset status unchanged. Priority does not send an alert or assign a worker.
+
+After a connection failure, retry the unchanged form in the same panel. If you left the asset, check its order list before submitting again.

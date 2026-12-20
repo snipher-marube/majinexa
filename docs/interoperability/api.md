@@ -44,6 +44,8 @@ The base path is /api/v1/organizations/{organization_id}/assets/. All endpoints 
 | PATCH | {asset_id}/status/ | Set status with expected_updated_at, returning the updated asset |
 | GET | changes/?after=0 | Current asset snapshots since a cursor |
 | GET | {asset_id}/history/ | Status and recorded time, newest first |
+| GET | {asset_id}/work-orders/ | Paginated work orders, newest first |
+| POST | {asset_id}/work-orders/ | Create an order, returning 201 |
 | GET | {asset_id}/inspections/ | Paginated observations, newest observation first |
 | POST | {asset_id}/inspections/ | Record a condition assessment, returning 201 |
 | GET | {asset_id}/incidents/ | Paginated breakdown history, newest observation first |
@@ -124,3 +126,13 @@ Add any of these fields to the creation request. Omit unknown readings. Zero is 
 | evidence_ref | 1–48 ASCII letters, digits, underscores or hyphens, starting with a letter or digit |
 
 The API returns readings as decimal strings. An unchanged retry with equivalent decimal precision replays the receipt. Changing evidence under the same operation key returns 409. Uploads are rejected. Codes are plain text and cannot contain URLs.
+
+### Create a work order
+
+```json
+{"priority":"urgent","instructions":"Replace the outlet seal and check for leaks.","incident_id":42}
+```
+
+Specify routine or urgent and 1–1,000 nonblank characters of instructions. Omit incident_id or send null for standalone work. A supplied report must belong to the asset in the URL. Missing and unrelated reports return 404. Responses include the order id, priority, instructions, incident_id and created_at.
+
+Send an Idempotency-Key UUID to retry the same input under current manager access. Changed input under a reused key returns 409. Members can read the order list. Creation does not change incident or asset status.

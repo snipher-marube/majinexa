@@ -48,3 +48,5 @@ Planning and discovery started.
 - Added manager incident updates with required notes, stale-write protection, reopening and bilingual history. Migration registry.0006 starts prior reports at reported.
 
 - Added optional flow and pressure readings and internal record codes for inspections and breakdowns. Apply registry migration 0007.
+
+- Added bilingual work orders with routine and urgent priorities, optional same-asset incident links and migration registry.0008_work_order.

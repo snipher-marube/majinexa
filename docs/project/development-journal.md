@@ -173,3 +173,10 @@ Plan after PR #24 — accept optional flow and pressure readings with fixed unit
 Added registry migration 0007, shared evidence fields and validation in models and API, registry tests, AssetReports and Chromium coverage, README, API and domain notes, threat model and project trackers. No new dependencies or file store. Converted decimals to canonical strings for receipt fingerprints. Applied migration locally. uv run pytest passed 41 cases. Django check, migration drift, OpenAPI, Ruff, mypy, frontend build, lint, Prettier, 26 Vitest and 10 Chromium checks passed. Browser report responses were simulated. Existing lazy map size warning remains. Storage bounds and evidence retention need institutional review. Next implement Phase 7 work orders.
 
 Suggested commit — feat: record optional measurements and references on asset reports
+
+### 2026-12-20 • Phase 7 work orders
+Plan after PR #25 — managers create asset work orders with optional same-asset incident links. Members read paginated history. Test scope, replay, input validation, bilingual display and unchanged asset and incident states.
+
+Added registry WorkOrder, migration 0008, API and tests. Added Maintenance and shared useReportPost, updated Register, AssetReports and the mobile browser test, guides and trackers. No new dependency. Used the existing organization lock and receipt flow. Applied the migration locally. uv run pytest passed 42 cases. Django check, drift, OpenAPI, Ruff, mypy, pnpm build, lint, Prettier, 26 Vitest and 10 Chromium tests passed. The browser simulated API responses and verified the report link resets between orders. Existing lazy map size warning remains. Priority labels are provisional. Next add maintenance assignment.
+
+Suggested commit — feat: create asset work orders with optional breakdown links
