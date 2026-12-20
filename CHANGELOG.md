@@ -16,3 +16,5 @@ Planning and discovery started.
 - Django uses python-decouple to read the root .env for direct management commands and identifies missing configuration by name.
 
 - Added Make commands for separate and combined development servers with configurable ports.
+
+- Added manager-only membership administration, transactional role changes and bilingual controls for existing accounts.

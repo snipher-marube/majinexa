@@ -1,24 +1,23 @@
+from django.db.models import F
 from django.shortcuts import get_object_or_404
 from django.urls import path
 from django.utils.decorators import method_decorator
 from django.views.decorators.cache import never_cache
 from django.views.decorators.csrf import ensure_csrf_cookie
 from rest_framework import generics, serializers
-from rest_framework.pagination import PageNumberPagination
 
+from .members import MemberDetail, Members, Page, managed_org
 from .models import AdministrativeUnit, Membership, MembershipEvent, Organization
 from .services import create_unit
 from .sessions import CsrfToken, CurrentSession, SignIn
 
 
-class Page(PageNumberPagination):
-    page_size = 50
-
-
 class OrganizationSerializer(serializers.ModelSerializer):
+    role = serializers.ChoiceField(choices=Membership.Role.choices, read_only=True)
+
     class Meta:
         model = Organization
-        fields = ("id", "name")
+        fields = ("id", "name", "role")
 
 
 class UnitSerializer(serializers.ModelSerializer):
@@ -36,7 +35,11 @@ class Organizations(generics.ListAPIView):
     pagination_class = Page
 
     def get_queryset(self):
-        return Organization.visible_to(self.request.user).order_by("name", "pk")
+        return (
+            Organization.visible_to(self.request.user)
+            .annotate(role=F("membership__role"))
+            .order_by("name", "pk")
+        )
 
 
 @method_decorator(never_cache, name="dispatch")
@@ -79,20 +82,18 @@ class MembershipHistory(generics.ListAPIView):
     pagination_class = Page
 
     def get_queryset(self):
-        org = get_object_or_404(
-            Organization.objects.filter(
-                membership__user=self.request.user,
-                membership__user__is_active=True,
-                membership__role=Membership.Role.MANAGER,
-            ),
-            pk=self.kwargs["organization_id"],
-        )
+        org = managed_org(self.request.user, self.kwargs["organization_id"])
         return MembershipEvent.objects.filter(organization=org).order_by(
             "-created_at", "-pk"
         )
 
 
 urlpatterns = [
+    path("organizations/<uuid:organization_id>/memberships/", Members.as_view()),
+    path(
+        "organizations/<uuid:organization_id>/memberships/<int:membership_id>/",
+        MemberDetail.as_view(),
+    ),
     path("session/", CurrentSession.as_view()),
     path("session/csrf/", CsrfToken.as_view()),
     path("session/login/", SignIn.as_view()),

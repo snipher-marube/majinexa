@@ -1,3 +1,4 @@
+import Memberships from "./Memberships";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
 
@@ -34,8 +35,10 @@ async function current() {
     signal: AbortSignal.timeout(8000),
   });
   if (response.status === 403) return false;
-  if (!response.ok || !(await response.json()).user_id) throw Error();
-  return true;
+  if (!response.ok) throw Error();
+  const id: string = (await response.json()).user_id;
+  if (!id) throw Error();
+  return id;
 }
 export default function Session({ lang }: { lang: "en" | "sw" }) {
   const labels = copy[lang];
@@ -138,6 +141,9 @@ export default function Session({ lang }: { lang: "en" | "sw" }) {
             {labels[session.data ? 4 : 3]}
           </button>
         </form>
+      )}
+      {session.data && !session.isError && (
+        <Memberships key={session.data} user={session.data} lang={lang} />
       )}
     </section>
   );

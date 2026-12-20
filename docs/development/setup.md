@@ -36,3 +36,7 @@ The flag records the operator's decision. It cannot verify a person's identity. 
 ## Running from backend
 
 After uv sync and database startup, activate the project virtual environment. From backend run `python manage.py runserver`. Django uses python-decouple to read the repository root .env automatically without modifying the process environment. Exported values take precedence. Keep .env out of Git and preserve existing secrets when updating a checkout.
+
+## Manage existing accounts
+
+Sign in as a manager and select an organization. Ask the intended recipient to share the account ID shown after sign-in through a verified channel. Confirm their identity and check the organization before granting access. The default role is viewer. Managers may also grant management rights. Use the roster to change or revoke another person's access. Revocation affects that organization only. The account remains usable elsewhere. No global account directory is exposed.

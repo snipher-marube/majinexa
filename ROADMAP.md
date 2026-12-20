@@ -138,3 +138,5 @@ Actual institutional engagements require human participation and approval. Do no
 Development setup supports direct Django startup from backend using python-decouple.
 
 Local development commands are available through make help.
+
+Managers can now administer existing accounts locally. Institutional policy review remains open.
