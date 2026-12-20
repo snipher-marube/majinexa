@@ -134,3 +134,7 @@ Discovery baseline documented. Local foundation validated, hosted CI verified on
 
 Actual institutional engagements require human participation and approval. Do not fabricate interviews, partnerships, field findings or endorsements.
 
+
+Development setup supports direct Django startup from backend using python-decouple.
+
+Local development commands are available through make help.

@@ -1,6 +1,24 @@
-import os
+from pathlib import Path
 
-SECRET_KEY = os.environ["DJANGO_SECRET_KEY"]
+from decouple import Config, RepositoryEmpty, RepositoryEnv  # type: ignore[import-untyped]
+from django.core.exceptions import ImproperlyConfigured
+
+ENV_FILE = Path(__file__).resolve().parents[2] / ".env"
+config = Config(
+    RepositoryEnv(str(ENV_FILE)) if ENV_FILE.is_file() else RepositoryEmpty()
+)
+
+
+def required_env(name: str) -> str:
+    value = config(name, default=None)
+    if not value:
+        raise ImproperlyConfigured(
+            f"Set {name} in the environment or repository root .env. See docs/development/setup.md."
+        )
+    return value
+
+
+SECRET_KEY = required_env("DJANGO_SECRET_KEY")
 ALLOWED_HOSTS = ["localhost", "127.0.0.1"]
 ROOT_URLCONF = "config.urls"
 INSTALLED_APPS = [
@@ -26,9 +44,9 @@ DATABASES = {
         "ENGINE": "django.contrib.gis.db.backends.postgis",
         "NAME": "majinexa",
         "USER": "majinexa",
-        "PASSWORD": os.environ["POSTGRES_PASSWORD"],
-        "HOST": os.getenv("DB_HOST", "127.0.0.1"),
-        "PORT": os.getenv("DB_PORT", "5432"),
+        "PASSWORD": required_env("POSTGRES_PASSWORD"),
+        "HOST": config("DB_HOST", default="127.0.0.1"),
+        "PORT": config("DB_PORT", default="5432"),
         "OPTIONS": {"connect_timeout": 3},
     }
 }

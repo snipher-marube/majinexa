@@ -1,32 +1,38 @@
 # Local setup
 
-Use uv with Python 3.14, GDAL and GEOS shared libraries, Docker Compose, Node 26 and pnpm 10.34.10. From a fresh checkout with no existing .env, generate local secrets once in a POSIX shell.
+Use Linux with GNU Make, Bash 4.3+, setsid, OpenSSL, uv, Python 3.14 managed by uv, GDAL and GEOS shared libraries, Docker Compose, Node.js 26 and pnpm 10.34.10. Run commands from the repository root. Make prefers a local .tools/bin/pnpm when present. Fresh clones need pnpm on PATH.
+
+## First run
+
+Generate secrets only on a new checkout. Keep the original .env for an existing database volume.
 
 ```sh
-umask 077
-printf 'DJANGO_SECRET_KEY=%s\nPOSTGRES_PASSWORD=%s\nDB_PORT=55437\n' "$(openssl rand -hex 48)" "$(openssl rand -hex 24)" > .env
-uv sync --locked
-docker compose up -d --wait
-uv run --env-file .env backend/manage.py migrate
-uv run --env-file .env backend/manage.py runserver
+if [ ! -e .env ]; then
+  (umask 077
+   printf 'DJANGO_SECRET_KEY=%s\nPOSTGRES_PASSWORD=%s\nDB_PORT=55437\n' "$(openssl rand -hex 48)" "$(openssl rand -hex 24)" > .env)
+fi
+make setup
+make dev
 ```
 
-In another terminal run the client.
+Open http://127.0.0.1:5173. Vite forwards /api/ to Django. Wait for migrations to finish, then check http://127.0.0.1:5173/api/v1/ready/ for a ready response. If the page loads first, select Check again.
 
-```sh
-cd frontend
-pnpm install --frozen-lockfile
-pnpm dev
-```
+## Daily development
 
-Open http://localhost:5173. For docs run uv run mkdocs serve -a 127.0.0.1:8001 at the repository root.
+Use `make dev` or run `make backend` and `make frontend` in separate terminals. The backend starts the Compose database and applies migrations each time. Ctrl+C stops the selected servers. With make dev, either process exiting also stops the other. Run `make stop-db` to stop the database while preserving data. Rerun make setup after dependency lockfile changes.
+
+For alternate ports run `make dev BACKEND_PORT=8010 FRONTEND_PORT=5183`. Open http://127.0.0.1:5183. For separate terminals supply the same BACKEND_PORT to both commands. For documentation run `uv run mkdocs serve -a 127.0.0.1:8001`.
 
 ## First manager
 
 Use a trusted Linux terminal under a named operator account. Verify the institution, the manager's identity and their authority through an independent channel. Check for existing institutions first. Run one provisioning operation at a time. For synthetic development only, an example is
 
 ```sh
-uv run --env-file .env backend/manage.py provision_manager "Example Water" example-manager --verified
+uv run backend/manage.py provision_manager "Example Water" example-manager --verified
 ```
 
 The flag records the operator's decision. It cannot verify a person's identity. Have the manager enter and confirm a private password at the hidden prompts. The command creates a new organization, ordinary Django account, manager membership and provisioning event together. It cannot add managers to existing organizations. Sign in using the same browser host as the web app. There is no public registration. Use Django changepassword from the trusted terminal for verified recovery.
+
+## Running from backend
+
+After uv sync and database startup, activate the project virtual environment. From backend run `python manage.py runserver`. Django uses python-decouple to read the repository root .env automatically without modifying the process environment. Exported values take precedence. Keep .env out of Git and preserve existing secrets when updating a checkout.

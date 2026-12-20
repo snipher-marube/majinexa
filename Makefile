@@ -1,0 +1,31 @@
+.PHONY: help setup db backend frontend dev stop-db
+export BACKEND_PORT ?= 8000
+FRONTEND_PORT ?= 5173
+export PATH := $(CURDIR)/.tools/bin:$(PATH)
+
+help:
+	@echo "make setup     Install locked dependencies"
+	@echo "make backend   Start PostGIS, migrate and serve Django on port $(BACKEND_PORT)"
+	@echo "make frontend  Serve Vite on port $(FRONTEND_PORT)"
+	@echo "make dev       Run both applications"
+	@echo "make stop-db   Stop PostGIS without deleting data"
+
+setup:
+	uv sync --locked
+	pnpm --dir frontend install --frozen-lockfile
+
+db:
+	docker compose up -d --wait db
+
+backend: db
+	uv run --locked backend/manage.py migrate
+	uv run --locked backend/manage.py runserver 127.0.0.1:$(BACKEND_PORT)
+
+frontend:
+	pnpm --dir frontend dev --host 127.0.0.1 --port $(FRONTEND_PORT) --strictPort
+
+dev:
+	@bash scripts/dev.sh
+
+stop-db:
+	docker compose stop db

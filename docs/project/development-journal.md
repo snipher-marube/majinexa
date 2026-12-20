@@ -38,3 +38,18 @@ Verified merge of PR #8 at 8f39941. Implement provider-independent current-sessi
 User selected local Django accounts, operator verification and no registration. Updated accounts sessions, API, models, tests, command and migration 0005, Django settings, React Session and App, browser tests, setup, API, data and threat docs and project tracking. No new libraries. Migration applied locally and makemigrations --check clean. Moved NUM_PROXIES into the REST configuration literal to resolve mypy inference. Stubbed the language test session request after a proxy connection warning. uv run --env-file .env pytest -q passed 10 tests. Ruff, mypy, spectacular --validate --fail-on-warn, mkdocs build --strict, pnpm lint, build, Vitest and two mocked Chromium tests passed. Process-local throttling and operator attribution require production review. Next implement existing-organization membership administration.
 
 Suggested commit — feat: provision verified managers and support local sessions and audit review
+
+### 2026-12-20 • Phase 2 development startup
+Reproduced DJANGO_SECRET_KEY KeyError with uv run --no-sync backend/manage.py check. Load the root .env by absolute path, preserve exported values, test direct startup and verify readiness without exposing secrets.
+
+Added python-dotenv via uv add, updated pyproject.toml and uv.lock, backend/config/settings.py, backend/test_settings.py, README, setup and tracking files. uv run --locked pytest -q passed 11 tests. Activated the project environment and ran python manage.py runserver on temporary loopback port 18453 from backend. Readiness returned HTTP 200 and the test server stopped. Existing .env unchanged. Keep real deployments on injected secrets. Suggested commit — fix: load root environment for Django management commands.
+
+### 2026-12-20 • Phase 2 configuration
+Replace python-dotenv with python-decouple. Require root-only file lookup, exported value precedence, environment-only operation and direct backend startup.
+
+Updated settings.py, test_settings.py, pyproject.toml, uv.lock, setup and tracking files. uv add python-decouple and uv remove python-dotenv succeeded. Explicit Config repositories prevent parent directory discovery. uv run --locked pytest -q passed all 11 tests, mypy and Django checks passed, direct runserver returned ready on temporary port 18453. No configuration changes needed. Suggested commit — fix: read Django settings with python-decouple.
+
+### 2026-12-20 • Local development commands
+Add separate and combined Make targets, preserve .env and existing data, verify Vite proxy readiness and shutdown, and document prerequisites and troubleshooting. pnpm is available in .tools/bin only on this checkout.
+
+Updated Makefile, scripts/dev.sh, frontend/vite.config.ts, READMEs, setup, troubleshooting and tracking files. make dev started both targets and curl through port 5173 returned ready. A port collision stopped the companion process. Added a second termination signal for the Django reloader after Ctrl+C left a process alive. An existing Vite lock prompted isolated testing with BACKEND_PORT=8010 and FRONTEND_PORT=5183. Proxy readiness and shutdown passed. Linux Bash and setsid required. Suggested commit — feat: simplify local development with Make targets.

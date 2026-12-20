@@ -12,6 +12,7 @@
 - [x] Establish the DPG readiness framework.
 
 ### Phase 1 — Engineering foundation
+- [x] Verify direct Django startup from backend with python-decouple and root .env.
 
 - [x] Initialize the uv-managed Python project.
 - [x] Configure the monorepo.
@@ -114,6 +115,7 @@
 - [ ] Institutional identity federation assessment.
 
 ### Phase 10 — Security and DPG readiness
+- [x] Verify direct Django startup from backend with python-decouple and root .env.
 
 - [x] Threat modelling.
 - [x] Privacy impact assessment requirements.
@@ -127,6 +129,7 @@
 - [x] Production readiness review.
 
 ### Phase 11 — Pilot and institutional co-design
+- [x] Verify direct Django startup from backend with python-decouple and root .env.
 
 - [x] Pilot deployment architecture.
 - [x] Institutional onboarding.
@@ -140,3 +143,5 @@
 
 Actual institutional engagements require human participation and approval. Do not fabricate interviews, partnerships, field findings or endorsements.
 
+
+- [x] Provide documented Make targets for combined and separate development servers.
