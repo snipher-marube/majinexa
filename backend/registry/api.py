@@ -19,7 +19,7 @@ from rest_framework.views import APIView
 
 from .boundaries import Boundaries, BoundaryFile, scoped
 from .drafts import DraftKey
-from .models import Asset, Inspection, Status, StatusEvent
+from .models import Asset, Incident, Inspection, Status, StatusEvent
 from .receipts import KEY_HEADER, write_once
 from .spatial import within_bounds
 
@@ -232,25 +232,29 @@ class Changes(APIView):
         )
 
 
-class InspectionData(serializers.ModelSerializer):
-    class Meta:
-        model = Inspection
-        fields = ("id", "observed_at", "condition", "findings", "recorded_at")
-
+class ObservationData(serializers.ModelSerializer):
     def validate_observed_at(self, value):
         if value > timezone.now():
             raise serializers.ValidationError("Observation cannot be in the future.")
         return value
 
 
+class InspectionData(ObservationData):
+    class Meta:
+        model = Inspection
+        fields = ("id", "observed_at", "condition", "findings", "recorded_at")
+
+
+class IncidentData(ObservationData):
+    class Meta:
+        model = Incident
+        fields = ("id", "observed_at", "category", "findings", "recorded_at")
+
+
 @method_decorator(never_cache, name="dispatch")
-@extend_schema_view(
-    post=extend_schema(
-        parameters=[KEY_HEADER], responses={201: InspectionData, 409: dict}
-    )
-)
-class Inspections(generics.ListCreateAPIView):
-    serializer_class = InspectionData
+class Observations(generics.ListCreateAPIView):
+    operation: str
+    actor_field: str
     pagination_class = Page
 
     def get_queryset(self):
@@ -258,7 +262,11 @@ class Inspections(generics.ListCreateAPIView):
             visible_assets(self.request, self.kwargs["organization_id"]),
             pk=self.kwargs["asset_id"],
         )
-        return Inspection.objects.filter(asset=asset).order_by("-observed_at", "-pk")
+        return (
+            self.get_serializer_class()
+            .Meta.model.objects.filter(asset=asset)
+            .order_by("-observed_at", "-pk")
+        )
 
     @transaction.atomic
     def create(self, request, *args, **kwargs):
@@ -272,13 +280,38 @@ class Inspections(generics.ListCreateAPIView):
         }
 
         def apply():
-            data.save(asset=asset, inspector=request.user)
+            data.save(asset=asset, **{self.actor_field: request.user})
             return data.data
 
-        return write_once(request, org, f"inspect:{asset.pk}", payload, apply, 201)
+        return write_once(
+            request, org, f"{self.operation}:{asset.pk}", payload, apply, 201
+        )
+
+
+@extend_schema_view(
+    post=extend_schema(
+        parameters=[KEY_HEADER], responses={201: InspectionData, 409: dict}
+    )
+)
+class Inspections(Observations):
+    serializer_class = InspectionData
+    operation = "inspect"
+    actor_field = "inspector"
+
+
+@extend_schema_view(
+    post=extend_schema(
+        parameters=[KEY_HEADER], responses={201: IncidentData, 409: dict}
+    )
+)
+class Incidents(Observations):
+    serializer_class = IncidentData
+    operation = "incident"
+    actor_field = "reporter"
 
 
 urlpatterns = [
+    path("<uuid:asset_id>/incidents/", Incidents.as_view()),
     path("<uuid:asset_id>/inspections/", Inspections.as_view()),
     path("changes/", Changes.as_view()),
     path("draft-key/", DraftKey.as_view()),

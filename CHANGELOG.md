@@ -42,3 +42,5 @@ Planning and discovery started.
 - Field mode limits pending drafts to 100 per account and organization, preserves input on quota failures and closes draft review when the page is hidden.
 
 - Added online field inspections with bilingual condition history, manager-only recording and migration registry.0004_inspection.
+
+- Added categorized breakdown reports in English and Kiswahili with a separate per-asset history and migration registry.0005_incident.

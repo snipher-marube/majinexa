@@ -444,21 +444,21 @@ footer span:before,
 .boundaries label {
   max-width: 100%;
 }
-.inspections {
+.asset-reports {
   grid-column: 1 / -1;
   border-top: 1px solid var(--line);
   padding-top: 12px;
   min-width: 0;
   overflow-wrap: anywhere;
 }
-.inspections .assetform {
+.asset-reports .assetform {
   padding: 14px 0 0;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 245px), 1fr));
 }
-.inspections li {
+.asset-reports li {
   padding: 12px 0;
   border-bottom: 1px solid var(--line);
 }
-.inspections li p {
+.asset-reports li p {
   white-space: pre-wrap;
 }

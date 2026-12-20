@@ -16,6 +16,7 @@ test("mobile registration and status history in both languages", async ({
     latitude: -1.2,
     longitude: 36.8,
   };
+  const incidents: object[] = [];
   const inspections: object[] = [];
   let created = false;
   let operation = "";
@@ -34,6 +35,17 @@ test("mobile registration and status history in both languages", async ({
         results: [{ id: "org", role: "manager", name: "Field group" }],
       });
     if (path.endsWith("/memberships/")) return send({ results: [] });
+    if (path.endsWith("/incidents/")) {
+      if (request.method() === "GET")
+        return send({ results: incidents, next: null });
+      expect(request.headers()["x-csrftoken"]).toBe("test");
+      expect(request.headers()["idempotency-key"]).toMatch(/^[a-f0-9-]{36}$/);
+      const report = { id: 1, ...request.postDataJSON() };
+      expect(report.category).toBe("leak");
+      expect(report.observed_at).toMatch(/Z$/);
+      incidents.push(report);
+      return route.fulfill({ status: 201, json: report });
+    }
     if (path.endsWith("/inspections/")) {
       if (request.method() === "GET")
         return send({ results: inspections, next: null });
@@ -108,13 +120,25 @@ test("mobile registration and status history in both languages", async ({
   await row.click();
   await page.getByText("Field inspections").click();
   await expect(page.getByText("No inspections recorded.")).toBeVisible();
-  await page.getByLabel("Observed at").fill("2025-01-01T10:30");
+  await page
+    .locator(".inspections")
+    .getByLabel("Observed at")
+    .fill("2025-01-01T10:30");
   await page.getByLabel("Physical condition").selectOption("poor");
   await page.getByLabel("Findings").fill("Cracked apron");
   await page.getByRole("button", { name: "Record inspection" }).click();
   await expect(page.locator(".inspections li")).toContainText("Cracked apron");
   await expect(row).toContainText("Operational");
+  await page.getByText("Breakdown reports").click();
+  await expect(page.getByText("No breakdowns reported.")).toBeVisible();
+  await page.getByLabel("Breakdown observed at").fill("2025-02-01T12:30");
+  await page.getByLabel("Incident category").selectOption("leak");
+  await page.getByLabel("Breakdown description").fill("Split pipe");
+  await page.getByRole("button", { name: "Report breakdown" }).click();
+  await expect(page.locator(".incidents li")).toContainText("Split pipe");
+  await expect(row).toContainText("Operational");
   await page.getByText("Kiswahili").click();
+  await expect(page.locator(".incidents li")).toContainText("Uvujaji");
   await expect(page.locator(".inspections li")).toContainText("Mbaya");
   await expect(row).toContainText("Inafanya kazi");
   for (const width of [390, 420, 768, 1280]) {

@@ -46,6 +46,8 @@ The base path is /api/v1/organizations/{organization_id}/assets/. All endpoints 
 | GET | {asset_id}/history/ | Status and recorded time, newest first |
 | GET | {asset_id}/inspections/ | Paginated observations, newest observation first |
 | POST | {asset_id}/inspections/ | Record a condition assessment, returning 201 |
+| GET | {asset_id}/incidents/ | Paginated breakdown history, newest observation first |
+| POST | {asset_id}/incidents/ | Record a categorized breakdown, returning 201 |
 
 Synthetic registration example
 
@@ -90,3 +92,11 @@ Send the observation timestamp with a timezone offset. The browser converts loca
 ```
 
 The response adds id and recorded_at. Current managers may send an Idempotency-Key UUID for replay. Reusing it for another asset or changed input returns 409. GET requires active organization membership. Edit and delete routes are unavailable.
+
+### Breakdown report example
+
+```json
+{"observed_at":"2026-01-20T09:30:00+03:00","category":"leak","findings":"Split pipe at the outlet. Flow reduced."}
+```
+
+Category accepts mechanical, electrical, leak, blockage, structural or other. Supply a timestamp with a timezone offset and up to 1,000 characters of findings. Blank findings and future observations return 400. The response adds id and recorded_at. An optional Idempotency-Key UUID supports retries under current manager access. Changed input or a different operation under the same key returns 409. Reports are online only and separate from the asset changes feed.

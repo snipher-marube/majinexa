@@ -2,22 +2,19 @@ import { useRef, useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { copy } from "./AssetFields";
 
-const conditions = ["good", "fair", "poor", "critical"] as const;
 type Entry = {
   id: number;
   observed_at: string;
-  condition: (typeof conditions)[number];
+  condition?: string;
+  category?: string;
   findings: string;
 };
-const labels = {
+const inspections = {
   en: {
     title: "Field inspections",
     date: "Observed at (local time)",
-    condition: "Physical condition",
-    good: "Good",
-    fair: "Fair",
-    poor: "Poor",
-    critical: "Critical",
+    classification: "Physical condition",
+    choices: { good: "Good", fair: "Fair", poor: "Poor", critical: "Critical" },
     notes: "Findings",
     save: "Record inspection",
     empty: "No inspections recorded.",
@@ -28,11 +25,13 @@ const labels = {
   sw: {
     title: "Ukaguzi wa miundombinu",
     date: "Muda wa ukaguzi (saa za eneo lako)",
-    condition: "Hali ya kifaa",
-    good: "Nzuri",
-    fair: "Wastani",
-    poor: "Mbaya",
-    critical: "Mahututi",
+    classification: "Hali ya kifaa",
+    choices: {
+      good: "Nzuri",
+      fair: "Wastani",
+      poor: "Mbaya",
+      critical: "Mahututi",
+    },
     notes: "Matokeo",
     save: "Hifadhi ukaguzi",
     empty: "Hakuna ukaguzi uliorekodiwa.",
@@ -40,16 +39,59 @@ const labels = {
     hint: "Eleza kifaa pekee. Usiweke taarifa binafsi.",
   },
 };
-export default function Inspections({
+const incidents = {
+  en: {
+    title: "Breakdown reports",
+    date: "Breakdown observed at (local time)",
+    classification: "Incident category",
+    choices: {
+      mechanical: "Mechanical failure",
+      electrical: "Electrical failure",
+      leak: "Leak or burst",
+      blockage: "Blockage",
+      structural: "Structural damage",
+      other: "Other",
+    },
+    notes: "Breakdown description",
+    save: "Report breakdown",
+    empty: "No breakdowns reported.",
+    invalid:
+      "Check the category, description and observation time. Future times are invalid.",
+    hint: "Describe what failed and how service was affected. Leave out personal information.",
+  },
+  sw: {
+    title: "Ripoti za hitilafu",
+    date: "Muda wa kuona hitilafu (saa za eneo lako)",
+    classification: "Aina ya hitilafu",
+    choices: {
+      mechanical: "Hitilafu ya mitambo",
+      electrical: "Hitilafu ya umeme",
+      leak: "Uvujaji au kupasuka",
+      blockage: "Kuziba",
+      structural: "Uharibifu wa muundo",
+      other: "Nyingine",
+    },
+    notes: "Maelezo ya hitilafu",
+    save: "Ripoti hitilafu",
+    empty: "Hakuna hitilafu zilizoripotiwa.",
+    invalid: "Kagua aina ya hitilafu, maelezo na muda. Usitumie muda ujao.",
+    hint: "Eleza hitilafu na athari zake kwa huduma. Usiweke taarifa binafsi.",
+  },
+};
+export default function AssetReports({
+  kind,
   url,
   lang,
   manager,
 }: {
+  kind: "inspections" | "incidents";
   url: string;
   lang: keyof typeof copy;
   manager: boolean;
 }) {
-  const t = labels[lang],
+  const t = kind === "inspections" ? inspections[lang] : incidents[lang],
+    field = kind === "inspections" ? "condition" : "category",
+    choices: Record<string, string> = t.choices,
     common = copy[lang];
   const [open, setOpen] = useState(false);
   const [page, setPage] = useState(1);
@@ -99,7 +141,7 @@ export default function Inspections({
   });
   return (
     <details
-      className="inspections"
+      className={"asset-reports " + kind}
       onToggle={(e) => setOpen(e.currentTarget.open)}
     >
       <summary>{t.title}</summary>
@@ -136,9 +178,9 @@ export default function Inspections({
             />
           </label>
           <label>
-            {t.condition}
+            {t.classification}
             <select
-              name="condition"
+              name={field}
               required
               defaultValue=""
               disabled={save.isPending}
@@ -146,9 +188,9 @@ export default function Inspections({
               <option disabled value="">
                 —
               </option>
-              {conditions.map((c) => (
+              {Object.keys(choices).map((c) => (
                 <option value={c} key={c}>
-                  {t[c]}
+                  {choices[c]}
                 </option>
               ))}
             </select>
@@ -188,7 +230,7 @@ export default function Inspections({
         <ol>
           {history.data.results.map((row) => (
             <li key={row.id}>
-              <strong>{t[row.condition]}</strong> ·{" "}
+              <strong>{choices[row[field] ?? ""]}</strong> ·{" "}
               {new Date(row.observed_at).toLocaleString(lang)}
               <p>{row.findings}</p>
             </li>
