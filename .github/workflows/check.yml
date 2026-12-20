@@ -26,7 +26,7 @@ jobs:
           uv run backend/manage.py spectacular --validate --fail-on-warn --file /tmp/schema.yml
           uv run pytest
           uv run mkdocs build --strict
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 26
       - uses: pnpm/action-setup@v4
