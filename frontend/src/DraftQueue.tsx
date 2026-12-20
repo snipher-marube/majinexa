@@ -15,7 +15,10 @@ import type { Language } from "./preferences";
 const labels = {
   en: {
     field: "Field mode",
-    damaged: "Draft cannot be decrypted. Keep it for operator review.",
+    recheck: "Recheck drafts",
+    check: "Check all fields. Names cannot be blank.",
+    damaged:
+      "Draft could not be verified. It remains on this device. Contact your operator if rechecking fails.",
     save: "Save on device",
     done: "Finish collection",
     saved: "Draft saved on this device.",
@@ -37,7 +40,10 @@ const labels = {
   },
   sw: {
     field: "Hali ya kazi ya nje",
-    damaged: "Rasimu haifunguki. Ihifadhi kwa ukaguzi wa msimamizi.",
+    recheck: "Kagua rasimu tena",
+    check: "Kagua sehemu zote. Majina hayawezi kuwa tupu.",
+    damaged:
+      "Rasimu haijathibitishwa. Bado iko kwenye kifaa hiki. Wasiliana na msimamizi ikiwa ukaguzi utashindwa tena.",
     save: "Hifadhi kwenye kifaa",
     done: "Maliza ukusanyaji",
     saved: "Rasimu imehifadhiwa kwenye kifaa hiki.",
@@ -124,7 +130,11 @@ export function FieldForm({
         </fieldset>
       </form>
       {save.isSuccess && <p role="status">{t.saved}</p>}
-      {save.isError && <p role="alert">{t.error}</p>}
+      {save.isError && (
+        <p role="alert">
+          {save.error.message === "invalid" ? t.check : t.error}
+        </p>
+      )}
     </section>
   );
 }
@@ -224,6 +234,21 @@ export function DraftQueue({
         </p>
       )}
       {items?.length === 0 && <p role="status">{t.empty}</p>}
+      {items?.some((item) => !item.fields) && (
+        <>
+          <p role="alert">
+            {t.damaged} ({items.filter((item) => !item.fields).length})
+          </p>
+          <button
+            onClick={() => {
+              setItems(null);
+              action.mutate("review");
+            }}
+          >
+            {t.recheck}
+          </button>
+        </>
+      )}
       {items?.map(({ id, fields }) =>
         fields ? (
           <div key={id} className="detail">
@@ -257,11 +282,7 @@ export function DraftQueue({
               </button>
             </div>
           </div>
-        ) : (
-          <p key={id} role="alert">
-            {t.damaged}
-          </p>
-        ),
+        ) : null,
       )}
     </fieldset>
   );

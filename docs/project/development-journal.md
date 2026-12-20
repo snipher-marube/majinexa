@@ -131,3 +131,10 @@ Plan after PR #18 — retry only a reviewed POST with the same UUID and body. Ve
 Added sendDraft and its Vitest suite, updated DraftQueue, the production draft browser test, README, synchronization notes and project trackers. No dependency, API or schema changes. pnpm build, lint, tsc, Vitest (9) and production Playwright (3) passed. Simulated connection loss exhausted three attempts, reload preserved the UUID, 403 stopped immediately and a subsequent retry succeeded. Existing lazy map size warning remains. Cancellation cannot undo a committed request. Next validate draft integrity and recovery.
 
 Suggested commit — feat: retry reviewed draft uploads with bounded backoff
+
+### 2026-12-20 • Phase 5 draft integrity and recovery
+Plan after PR #19 — validate registration fields before encryption and after authenticated decryption, isolate unreadable rows without deletion, and verify recovery with fresh manager authorization after a temporary key mismatch. Preserve existing valid drafts.
+
+Added draftFields and tests, updated AssetFields, drafts, DraftQueue, production draft browser checks, offline architecture, README and planning records. No new dependency or storage migration. Previously a decoded JSON object was trusted. Both write and review now validate the registration shape. pnpm build, tsc, lint, Vitest (26 tests) and production Playwright (3 tests) passed. Simulated wrong-key recovery restored only the valid record. Existing lazy map bundle warning remains. Permanent key loss and browser eviction remain unrecoverable. Next address device storage limits and offline safeguards.
+
+Suggested commit — feat: validate offline registrations and recheck unreadable drafts

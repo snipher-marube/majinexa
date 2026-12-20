@@ -6,6 +6,7 @@ test("offline drafts survive reload and are isolated by account", async ({
 }) => {
   let user = "manager";
   let allowed = true;
+  let keyByte = "a";
   const keys: string[] = [];
   await page.route("**/api/v1/**", (route) => {
     const req = route.request();
@@ -21,7 +22,7 @@ test("offline drafts survive reload and are isolated by account", async ({
       return json({ results: [{ id: "one", name: "Team", role: "manager" }] });
     if (path.endsWith("/draft-key/"))
       return allowed
-        ? json({ user_id: user, key: btoa("a".repeat(32)) })
+        ? json({ user_id: user, key: btoa(keyByte.repeat(32)) })
         : route.fulfill({ status: 403 });
     if (req.method() === "POST") {
       expect(req.headers()["x-draft-owner"]).toBe("manager");
@@ -54,6 +55,10 @@ test("offline drafts survive reload and are isolated by account", async ({
     longitude: "36",
   }))
     await page.locator('input[name="' + name + '"]').fill(value);
+  await page.locator('input[name="owner"]').fill("   ");
+  await button("Save on device").click();
+  await expect(page.getByText(/Names cannot be blank/)).toBeVisible();
+  await page.locator('input[name="owner"]').fill("County");
   await button("Save on device").click();
   await expect(page.getByText("Draft saved on this device.")).toBeVisible();
   const metadata = await page.evaluate(async () => {
@@ -91,7 +96,17 @@ test("offline drafts survive reload and are isolated by account", async ({
   await expect(page.getByRole("alert")).toBeVisible();
   await expect(page.getByText(/Private water point/)).toHaveCount(0);
   allowed = true;
+  keyByte = "b";
   await button("Review drafts").click();
+  await expect(page.getByText(/Draft could not be verified/)).toContainText(
+    "(2)",
+  );
+  await expect(button("Send to register")).toHaveCount(0);
+  keyByte = "a";
+  await button("Recheck drafts").click();
+  await expect(page.getByText(/Draft could not be verified/)).toContainText(
+    "(1)",
+  );
   await expect(page.getByText(/Private water point/)).toBeVisible();
   await button("Send to register").click();
   await expect(page.getByText(/Retrying this draft/)).toBeVisible();
@@ -105,7 +120,7 @@ test("offline drafts survive reload and are isolated by account", async ({
   await expect(page.getByText(/Could not complete/)).toBeVisible();
   expect(keys).toHaveLength(4);
   await button("Send to register").click();
-  await expect(page.getByText(/Draft cannot be decrypted/)).toBeVisible();
+  await expect(page.getByText(/Draft could not be verified/)).toBeVisible();
   await expect(button("Send to register")).toHaveCount(0);
   expect(keys).toHaveLength(6);
   expect(keys[0]).toMatch(/^[a-f0-9-]{36}$/);

@@ -82,7 +82,7 @@
 - [ ] Integrate pulls into the browser after local storage policy review.
 - [x] Reject stale status updates and require manager review.
 - [x] Bounded retries for reviewed registration uploads.
-- [ ] Data integrity validation.
+- [x] Validate offline registration drafts before saving and after decryption. Allow authorized rechecks.
 - [ ] Offline security and storage limitations.
 
 ### Phase 6 — Inspections and incident reporting

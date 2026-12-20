@@ -1,3 +1,4 @@
+import { validFields } from "./draftFields";
 import { createContext } from "react";
 import { db } from "./preferences";
 
@@ -42,7 +43,9 @@ export async function store(capture: Capture, form: FormData) {
     scope: capture.scope,
     iv: crypto.getRandomValues(new Uint8Array(12)),
   };
-  const plain = encoder.encode(JSON.stringify(Object.fromEntries(form)));
+  const fields = Object.fromEntries(form);
+  if (!validFields(fields)) throw Error("invalid");
+  const plain = encoder.encode(JSON.stringify(fields));
   const ciphertext = await crypto.subtle.encrypt(
     params(record),
     capture.key,
@@ -55,18 +58,25 @@ export async function readDrafts(scope: string, key: CryptoKey) {
   return Promise.all(
     rows.map(async (row) => {
       try {
+        if (
+          typeof row.id !== "string" ||
+          !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
+            row.id,
+          ) ||
+          !(row.iv instanceof Uint8Array) ||
+          row.iv.length !== 12 ||
+          !(row.ciphertext instanceof ArrayBuffer)
+        )
+          throw Error();
         const plain = await crypto.subtle.decrypt(
           params(row),
           key,
           row.ciphertext,
         );
-        return {
-          id: row.id,
-          fields: JSON.parse(new TextDecoder().decode(plain)) as Record<
-            string,
-            string
-          >,
-        };
+        const fields: unknown = JSON.parse(
+          new TextDecoder("utf-8", { fatal: true }).decode(plain),
+        );
+        return { id: row.id, fields: validFields(fields) ? fields : null };
       } catch {
         return { id: row.id, fields: null };
       }

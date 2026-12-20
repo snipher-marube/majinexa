@@ -48,4 +48,6 @@ The shell and language preference are available offline. The register requires a
 3. Select **Finish collection**. Reconnect and sign in with the same account and organization.
 4. Select **Review drafts** and **Send to register** for each verified record. Temporary failures trigger up to two retries. If sending still fails, review access and connectivity and retry from that same draft.
 
+If the queue reports unverified drafts, stay on the same browser profile and origin. Select **Recheck drafts** online after access or the original key has been restored. If the warning persists, contact your operator before re-entering records. Keep site data intact to avoid losing unsent work.
+
 A saved draft survives a reload on the same browser profile and origin. Starting another field session or opening saved data requires a connection. Clearing site data can destroy pending drafts. Use synthetic records until institutional device policies have been approved.

@@ -36,3 +36,5 @@ Planning and discovery started.
 - Added an organization change feed. Status PATCH now requires expected_updated_at from the register. Managers review refreshed records after a conflict.
 
 - Reviewed draft uploads retry temporary failures twice with the original operation ID. Leaving the queue cancels pending retries.
+
+- Validate registration drafts before saving and after decryption. Recheck unreadable drafts with fresh manager access while retaining them on the device.
