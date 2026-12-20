@@ -470,3 +470,31 @@ footer span:before,
   padding-left: 12px;
   margin: 12px 0;
 }
+.asset-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 12px;
+  background: var(--ground);
+  margin-bottom: 14px;
+}
+.asset-tools select {
+  flex: 1 1 260px;
+  margin: 0;
+}
+.asset-tools button {
+  background: white;
+  border: 1px solid var(--line);
+  flex: 1 0 auto;
+}
+.asset-tools button:hover:not(:disabled) {
+  border-color: var(--blue);
+}
+.asset-tools p {
+  flex-basis: 100%;
+  color: var(--muted);
+}
+.asset-reports {
+  scroll-margin-top: 16px;
+}

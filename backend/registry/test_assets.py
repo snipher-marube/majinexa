@@ -629,7 +629,18 @@ def test_work_orders(client, team):
     assert standalone.status_code == 201 and standalone.json()["incident_id"] is None
     assert client.get(url(org)).json()["results"] == [asset]
     assert Incident.objects.get().revision == 0
+    reports = base + "incidents/"
+    assert client.get(reports, {"incident_id": incident["id"]}).json()["results"] == [
+        incident
+    ]
+    assert client.get(reports, {"incident_id": 0}).status_code == 400
     second = client.post(url(org), {**data, "code": "BH-02"}).json()
+    assert (
+        client.get(
+            url(org) + second["id"] + "/incidents/", {"incident_id": incident["id"]}
+        ).json()["results"]
+        == []
+    )
     assert (
         client.post(url(org) + second["id"] + "/work-orders/", body).status_code == 404
     )

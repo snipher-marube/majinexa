@@ -10,6 +10,8 @@ async function register(page: Page) {
       return send({
         results: [{ id: "team", name: "Field team", role: "viewer" }],
       });
+    if (url.pathname.endsWith("/work-orders/"))
+      return send({ results: [], next: null });
     if (url.pathname.endsWith("/history/")) return send({ results: [] });
     const empty = url.searchParams.get("bbox") === "1,1,2,2";
     const assets = [
@@ -39,7 +41,9 @@ async function register(page: Page) {
     return send({ results: empty ? [] : assets, count: empty ? 0 : 2 });
   });
   await page.goto("/");
-  await expect(page.getByText("West well")).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: /West well W-1/ }),
+  ).toBeVisible();
 }
 
 test("viewer can search by coordinates without loading a map", async ({
@@ -51,7 +55,9 @@ test("viewer can search by coordinates without loading a map", async ({
   await page.getByText("Apply area").click();
   await expect(page.getByText("No assets in this area")).toBeVisible();
   await page.getByText("Clear area").click();
-  await expect(page.getByText("West well")).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: /West well W-1/ }),
+  ).toBeVisible();
   await expect(page.locator("canvas")).toHaveCount(0);
 });
 
@@ -98,6 +104,22 @@ test("without WebGL, the list and coordinates remain accessible", async ({
   await register(page);
   await page.getByText("Show map").click();
   await expect(page.getByText(/Map unavailable/)).toBeVisible();
-  await page.getByText("West well").click();
+  await page.getByRole("button", { name: /West well W-1/ }).click();
   await expect(page.getByText("-1.3, 36.8")).toBeVisible();
+});
+
+test("viewer shortcuts open the selected asset without manager actions", async ({
+  page,
+}) => {
+  await register(page);
+  await page.getByLabel("Choose an asset on this page").selectOption("id2");
+  const request = page.waitForRequest((r) =>
+    r.url().includes("/id2/work-orders/"),
+  );
+  await page.getByRole("button", { name: "Work orders" }).click();
+  await request;
+  await expect(page.getByText("No work orders yet.")).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Create work order" }),
+  ).toHaveCount(0);
 });

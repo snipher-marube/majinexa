@@ -53,6 +53,7 @@ export default function Maintenance({
   const t = labels[lang],
     common = copy[lang],
     url = base + "work-orders/";
+  const [source, setSource] = useState<number | null>(null);
   const [incident, setIncident] = useState<number | null>(null);
   const [page, setPage] = useState(1);
   const [open, setOpen] = useState(false);
@@ -98,6 +99,8 @@ export default function Maintenance({
         lang={lang}
         manager={manager}
         onOrder={link}
+        source={source}
+        clearSource={() => setSource(null)}
       />
       <details
         ref={panel}
@@ -198,7 +201,29 @@ export default function Maintenance({
                 · {new Date(order.created_at).toLocaleString(lang)}
                 {order.incident_id !== null && (
                   <p>
-                    {t.source} #{order.incident_id}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSource(order.incident_id);
+                        const reports =
+                          panel.current?.parentElement?.querySelector<HTMLDetailsElement>(
+                            "details.incidents",
+                          );
+                        if (reports) {
+                          reports.open = true;
+                          requestAnimationFrame(() => {
+                            const target =
+                              reports.querySelector<HTMLButtonElement>(
+                                ".all-reports",
+                              );
+                            target?.focus();
+                            target?.scrollIntoView({ block: "center" });
+                          });
+                        }
+                      }}
+                    >
+                      {t.source} #{order.incident_id}
+                    </button>
                   </p>
                 )}
                 <p>{order.instructions}</p>

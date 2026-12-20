@@ -180,3 +180,10 @@ Plan after PR #25 — managers create asset work orders with optional same-asset
 Added registry WorkOrder, migration 0008, API and tests. Added Maintenance and shared useReportPost, updated Register, AssetReports and the mobile browser test, guides and trackers. No new dependency. Used the existing organization lock and receipt flow. Applied the migration locally. uv run pytest passed 42 cases. Django check, drift, OpenAPI, Ruff, mypy, pnpm build, lint, Prettier, 26 Vitest and 10 Chromium tests passed. The browser simulated API responses and verified the report link resets between orders. Existing lazy map size warning remains. Priority labels are provisional. Next add maintenance assignment.
 
 Suggested commit — feat: create asset work orders with optional breakdown links
+
+### 2026-12-21 • Phase 6 and 7 manager navigation
+PR #26 merged. Local database has one organization and zero assets with all registry migrations applied. Plan — visible register shortcuts, first-registration continuation, current-page asset selection, and a scoped link from each work order to its source report and status history. Verify English, Kiswahili, empty state and viewer permissions with no local data changes.
+
+Changed Register, Maintenance, AssetReports, styles, registry API, browser and Django tests, guides and trackers. No migration or dependency. The map tests initially matched the new picker and row. Scoped them to the register button. uv run pytest passed 42 cases, Chromium passed 11, Vitest passed 26. OpenAPI, lint, mypy, TypeScript, formatting and build passed. A separate temporary Chromium test used a Django live server with a test-only static URL and isolated PostGIS database. Confirmed real manager login, first registration, breakdown, linked work order, source report and inspection navigation. Existing development data and login were untouched. The picker follows the current register page. Next add assignment.
+
+Suggested commit — fix: connect register activities and work orders to source reports
