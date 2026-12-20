@@ -3,3 +3,7 @@
 Use PostgreSQL with PostGIS. Scope uniqueness by organization and use UUIDs for offline records. Check parent tenancy on writes and restrict exports to authorized rows.
 
 accounts.0001_initial creates the custom UUID user with Django permission relationships. Apply before adding application tables. No existing user data is assumed. The local Compose role is for development and test database creation only.
+
+Phase 2 uses accounts.0003 to rename the grant model in place and accounts.0004 to label existing entries as grants and create administrative units. Apply with uv run --env-file .env backend/manage.py migrate, including sessions.0001. Back up before upgrade. Reversing 0004 would discard geography and revocation semantics.
+
+Membership changes and unit creation lock the managing organization in a transaction. Grant and revoke events retain actor, recipient, role and time. Units retain creator and time. Unit codes are unique per organization. A unit can reference an existing parent in that organization. The creation service enforces that boundary and no reparent operation is exposed. Direct ORM writes remain trusted.

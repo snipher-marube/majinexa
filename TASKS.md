@@ -36,7 +36,10 @@
 - [ ] Role-based access control.
 - [ ] Organizational data isolation.
 - [ ] Audit logging.
-- [ ] Configurable administrative geography.
+- [x] Audit grants and revocations and record unit creators.
+- [x] Enforce scoped organization and geography reads and manager-only creation.
+- [ ] Complete session lifecycle, provisioning and operator audit review.
+- [x] Configurable administrative geography.
 
 ### Phase 3 — Water infrastructure registry
 
