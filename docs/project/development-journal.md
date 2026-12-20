@@ -22,3 +22,12 @@ Suggested commit — feat: establish MajiNexa foundation and organization member
 Goal — restore Foundation on main before phase work. Inspect gh run view and GitHub action tags, pin a resolvable release and require a successful hosted run including artifact upload. Run 50639598266 failed at job setup resolving Trivy 0.33.1.
 
 Run 50639506536 confirmed the same failure on main. Updated .github/workflows/check.yml to the GitHub API verified commit for v0.36.0. YAML parsing and git diff --check passed. Pushed d0497c0 with approval. gh run watch 50639759071 showed all steps passed in 74 seconds including the CycloneDX and preview steps. Updated PROJECT_STATUS.md, TASKS.md, ROADMAP.md and CHANGELOG.md. Track the Node 20 action runtime warning separately. Older branch runs retain their original workflow until updated. No deployment. Suggested commit — docs: record successful Foundation verification.
+
+### 2026-12-20 • Phase 2 institutional access
+Plan — serialize membership changes per organization, preserve grant history, add audited revocation and scoped administrative units. Require denial for stale users and foreign parents, atomic rollback on audit failure, and PostGIS, schema and documentation checks. Keep onboarding gated on identity choice.
+
+Changed backend/accounts models, services, API, tests and migrations 0003–0004, config settings and routes, architecture and API docs, roadmap, status, backlog and changelog. No new packages. Enabled Django sessions with eight-hour expiry and browser-close policy. The sandbox blocked the initial migration history check. Reran with database access and applied migrations successfully. uv run --env-file .env backend/manage.py makemigrations --check found no drift. pytest -q passed seven cases on PostGIS including CSRF and revocation. mypy passed. No external account provisioning. Next confirm identity policy and implement session lifecycle.
+
+Suggested commit — feat: scope administrative geography and audit membership revocation
+
+Ruff check and format, spectacular --validate --fail-on-warn, mkdocs build --strict and git diff --check passed.

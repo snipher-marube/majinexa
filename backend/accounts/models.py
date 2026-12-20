@@ -16,7 +16,9 @@ class Organization(models.Model):
     def visible_to(cls, user: User):
         if not user.is_active:
             return cls.objects.none()
-        return cls.objects.filter(membership__user=user)
+        return cls.objects.filter(
+            membership__user=user, membership__user__is_active=True
+        )
 
 
 class Membership(models.Model):
@@ -39,9 +41,38 @@ class Membership(models.Model):
         ]
 
 
-class MembershipGrant(models.Model):
+class MembershipEvent(models.Model):
+    class Action(models.TextChoices):
+        GRANT = "grant"
+        REVOKE = "revoke"
+
+    action = models.CharField(
+        max_length=12, choices=Action.choices, default=Action.GRANT
+    )
     organization = models.ForeignKey(Organization, on_delete=models.PROTECT)
     actor = models.ForeignKey(User, on_delete=models.PROTECT, related_name="+")
     recipient = models.ForeignKey(User, on_delete=models.PROTECT, related_name="+")
     role = models.CharField(max_length=20)
     created_at = models.DateTimeField(auto_now_add=True)
+
+
+class AdministrativeUnit(models.Model):
+    created_by = models.ForeignKey(User, on_delete=models.PROTECT)
+    created_at = models.DateTimeField(auto_now_add=True)
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    organization = models.ForeignKey(Organization, on_delete=models.PROTECT)
+    parent = models.ForeignKey("self", null=True, blank=True, on_delete=models.PROTECT)
+    code = models.CharField(max_length=64)
+    name = models.CharField(max_length=150)
+    level = models.CharField(max_length=80)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["organization", "code"], name="unit_code_per_org"
+            )
+        ]
+
+    @classmethod
+    def visible_to(cls, user: User):
+        return cls.objects.filter(organization__in=Organization.visible_to(user))

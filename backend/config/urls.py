@@ -1,5 +1,5 @@
 from django.db import DatabaseError, connection
-from django.urls import path
+from django.urls import include, path
 from drf_spectacular.utils import extend_schema
 from rest_framework import serializers
 from rest_framework.decorators import api_view, permission_classes
@@ -31,4 +31,8 @@ def ready(request):
     return Response({"status": "ready"})
 
 
-urlpatterns = [path("api/v1/health/", health), path("api/v1/ready/", ready)]
+urlpatterns = [
+    path("api/v1/", include("accounts.api")),
+    path("api/v1/health/", health),
+    path("api/v1/ready/", ready),
+]
