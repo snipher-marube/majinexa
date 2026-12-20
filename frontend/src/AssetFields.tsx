@@ -1,3 +1,4 @@
+import { states, kinds } from "./draftFields";
 export const copy = {
   en: {
     title: "Water assets",
@@ -97,8 +98,6 @@ export const copy = {
     details: "Maelezo",
   },
 };
-const states = ["unknown", "working", "limited", "down"] as const;
-const kinds = ["borehole", "well", "spring", "tap", "tank", "other"] as const;
 export type Status = (typeof states)[number];
 export type Asset = {
   updated_at: string;
