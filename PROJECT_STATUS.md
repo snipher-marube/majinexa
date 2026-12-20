@@ -2,17 +2,17 @@
 
 Phase 0 baseline documented. Phase 1 works locally. Foundation passed on main in run 50639759071, including Trivy SBOM generation and preview upload. No deployment or publication.
 
-PR #16 merged. Phase 5 encrypted registration drafts and a manual persistent queue implemented on feat/offline-drafts.
+PR #17 merged. Phase 5 now includes an incremental register API and stale status review on feat/register-sync.
 
 ## Next work
 
-Local Django authentication and operator-verified onboarding were selected. No self-registration. Next add incremental pulls and stale status detection before automated retry. Role, recovery, classification and location-sharing policies still need institutional review.
+Local Django authentication and operator-verified onboarding were selected. No self-registration. Next add bounded retry for reviewed uploads. Role, recovery, classification and location-sharing policies still need institutional review.
 
 ## Evidence
 
-PostGIS 3.5 on PostgreSQL 17 passed migrations and 34 pytest cases. Django readiness returned ready. Ruff, mypy, strict MkDocs, OpenAPI validation, frontend lint, Vitest, production build and Chromium language switching passed locally. The register browser test uses simulated data. Live local sign-in confirmed both demo roles. See the journal for scope and commands.
+PostGIS 3.5 on PostgreSQL 17 passed migrations and 36 pytest cases. Django readiness returned ready. Ruff, mypy, strict MkDocs, OpenAPI validation, frontend lint, Vitest, production build and Chromium language switching passed locally. The register browser test uses simulated data. Live local sign-in confirmed both demo roles. See the journal for scope and commands.
 
-Local startup with python-decouple verified from backend with the activated environment. The test suite now has 34 passing cases.
+Local startup with python-decouple verified from backend with the activated environment. The test suite now has 36 passing cases.
 
 Local entry points verified with make dev and the proxied readiness check.
 

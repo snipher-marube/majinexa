@@ -78,8 +78,9 @@
 - [ ] Review key rotation, local retention and device eviction before field use.
 - [x] Idempotent asset registration and status changes.
 - [ ] Set receipt retention and retry windows before pilot.
-- [ ] Incremental synchronization.
-- [ ] Conflict resolution.
+- [x] Incremental pull API for registration and status updates.
+- [ ] Integrate pulls into the browser after local storage policy review.
+- [x] Reject stale status updates and require manager review.
 - [ ] Retry mechanisms.
 - [ ] Data integrity validation.
 - [ ] Offline security and storage limitations.

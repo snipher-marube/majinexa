@@ -41,7 +41,8 @@ The base path is /api/v1/organizations/{organization_id}/assets/. All endpoints 
 | --- | --- | --- |
 | GET | collection | Most recently updated assets first |
 | POST | collection | Create an asset and initial event, returning 201 |
-| PATCH | {asset_id}/status/ | Set status, returning the updated asset |
+| PATCH | {asset_id}/status/ | Set status with expected_updated_at, returning the updated asset |
+| GET | changes/?after=0 | Current asset snapshots since a cursor |
 | GET | {asset_id}/history/ | Status and recorded time, newest first |
 
 Synthetic registration example
@@ -71,3 +72,9 @@ On the assets collection, unit={unit_id} limits results to points intersecting t
 For asset POST and status PATCH, send an Idempotency-Key header containing a UUID. Reuse the key only with the same validated input and target. The first success returns 201 or 200 respectively. A replay returns the original body and status with Idempotency-Replayed set to true. Invalid UUIDs return 400 and conflicting reuse returns 409. Current authorization is required even for replay. Omitting the header retains the original API behavior.
 
 GET /api/v1/organizations/{organization_id}/assets/draft-key/ returns user_id and base64 key material only to active managers. Require HTTPS outside loopback. Never log, share or persist this response. Asset POST accepts X-Draft-Owner alongside Idempotency-Key. An owner mismatch returns 403, including after a browser session changes account.
+
+### Incremental asset reads and status writes
+
+Start GET changes/ with after=0 per organization. The response contains results, cursor and has_more. Persist the returned cursor for the same organization and pass it as after on the next call. Drain pages while has_more is true. Apply results by asset ID even across repeated pages. Membership is checked on every request. This feed covers registration and status changes only.
+
+Status PATCH requires status and expected_updated_at copied exactly from the asset updated_at string. Missing input returns 400. On 409 refresh the record and resolve any differences before submitting a new operation. Older clients must upgrade before editing status.

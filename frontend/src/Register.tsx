@@ -128,6 +128,11 @@ export default function Register({
       });
       if (res.ok || (res.status >= 400 && res.status < 500))
         pending.current = null;
+      if (id && res.status === 409) {
+        open("");
+        await q.refetch();
+        throw Error(t.conflict);
+      }
       if (!res.ok) throw Error(res.status === 400 ? t.invalid : t.error);
     },
     onSuccess: async () => {
@@ -263,7 +268,11 @@ export default function Register({
       )}
       {save.isError && (
         <p role="alert">
-          {save.error.message === t.invalid ? t.invalid : t.error}
+          {save.error.message === t.conflict
+            ? t.conflict
+            : save.error.message === t.invalid
+              ? t.invalid
+              : t.error}
         </p>
       )}
       {save.isSuccess && <p role="status">{t.saved}</p>}
@@ -337,6 +346,7 @@ export default function Register({
                       />
                       {manager && (
                         <form
+                          key={a.updated_at}
                           onSubmit={(e) => {
                             e.preventDefault();
                             save.mutate({
@@ -345,6 +355,11 @@ export default function Register({
                             });
                           }}
                         >
+                          <input
+                            type="hidden"
+                            name="expected_updated_at"
+                            value={a.updated_at}
+                          />
                           {status(t, a.status)}
                           <button className="primary" disabled={save.isPending}>
                             {t.save}

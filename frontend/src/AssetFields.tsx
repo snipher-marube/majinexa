@@ -41,6 +41,8 @@ export const copy = {
       "Check the fields and use a unique code with letters, numbers, dots, hyphens or underscores.",
     next: "Next",
     previous: "Previous",
+    conflict:
+      "This asset changed. Reopen it and review the latest status before saving again.",
     refresh: "Refresh",
     saved: "Saved",
     count: "registered",
@@ -87,6 +89,8 @@ export const copy = {
       "Kagua taarifa na utumie msimbo wa kipekee wenye herufi, nambari, nukta au vistari.",
     next: "Endelea",
     previous: "Rudi",
+    conflict:
+      "Taarifa za mali hii zimebadilika. Fungua tena na uhakiki hali ya sasa kabla ya kuhifadhi.",
     refresh: "Pakia tena",
     saved: "Imehifadhiwa",
     count: "vilivyosajiliwa",
@@ -97,6 +101,7 @@ const states = ["unknown", "working", "limited", "down"] as const;
 const kinds = ["borehole", "well", "spring", "tap", "tank", "other"] as const;
 export type Status = (typeof states)[number];
 export type Asset = {
+  updated_at: string;
   id: string;
   name: string;
   code: string;
