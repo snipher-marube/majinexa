@@ -65,3 +65,9 @@ Inspection entries are append-only. An assessment leaves the operating status un
 Run `make backend` to apply migrations. While online, open an asset and expand **Breakdown reports**. Managers can enter the local observation time, select a category and describe the failure and service impact. Leave out personal details. Select **Report breakdown**. Members can review the history, newest observation first.
 
 Reporting leaves the operational status unchanged. Update it separately when appropriate. After a connection failure, retry the unchanged form in the same panel. If you closed the asset, check the history before submitting again.
+
+## Track a breakdown
+
+Run `make backend` to apply registry migration 0006. Open **Breakdown reports** on an asset and expand **Status updates** under a report. Members can read the timeline. Managers can select **In progress** or **Resolved**, explain the change without personal details and select **Update incident**. To reopen a resolved report, choose **In progress** and explain why.
+
+If another manager has updated the incident, review the refreshed history and choose the next status again. The asset’s operating status is managed separately.

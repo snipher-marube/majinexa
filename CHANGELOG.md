@@ -44,3 +44,5 @@ Planning and discovery started.
 - Added online field inspections with bilingual condition history, manager-only recording and migration registry.0004_inspection.
 
 - Added categorized breakdown reports in English and Kiswahili with a separate per-asset history and migration registry.0005_incident.
+
+- Added manager incident updates with required notes, stale-write protection, reopening and bilingual history. Migration registry.0006 starts prior reports at reported.

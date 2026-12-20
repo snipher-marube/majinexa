@@ -462,3 +462,11 @@ footer span:before,
 .asset-reports li p {
   white-space: pre-wrap;
 }
+.incident-progress {
+  margin-top: 10px;
+}
+.incident-progress > div {
+  border-left: 2px solid var(--blue);
+  padding-left: 12px;
+  margin: 12px 0;
+}

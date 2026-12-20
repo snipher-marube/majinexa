@@ -64,6 +64,11 @@ SPECTACULAR_SETTINGS = {
     "TITLE": "MajiNexa",
     "VERSION": "1.0",
     "SERVE_INCLUDE_SCHEMA": False,
+    "ENUM_NAME_OVERRIDES": {
+        "AssetStatus": "registry.models.Status",
+        "IncidentStatus": "registry.models.Incident.State",
+        "IncidentTarget": ["in_progress", "resolved"],
+    },
 }
 LANGUAGES = [("en", "English"), ("sw", "Kiswahili")]
 TIME_ZONE = "UTC"

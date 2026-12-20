@@ -2,17 +2,17 @@
 
 Phase 0 baseline documented. Phase 1 works locally. Foundation passed on main in run 50639759071, including Trivy SBOM generation and preview upload. No deployment or publication.
 
-PR #22 merged. Phase 6 includes categorized breakdown reports on feat/breakdown-reports.
+PR #23 merged. Phase 6 includes incident status and resolution history on feat/incident-history.
 
 ## Next work
 
-Local Django authentication and operator-verified onboarding were selected. No self-registration. Next add incident status tracking. Pilot storage and receipt policies remain open. Role, recovery, classification and location-sharing policies still need institutional review.
+Local Django authentication and operator-verified onboarding were selected. No self-registration. Next review supporting evidence requirements. Pilot storage and receipt policies remain open. Role, recovery, classification and location-sharing policies still need institutional review.
 
 ## Evidence
 
-PostGIS 3.5 on PostgreSQL 17 passed migrations and 38 pytest cases. Django readiness returned ready. Ruff, mypy, strict MkDocs, OpenAPI validation, frontend lint, Vitest, production build and Chromium language switching passed locally. The register browser test uses simulated data. Live local sign-in confirmed both demo roles. See the journal for scope and commands.
+PostGIS 3.5 on PostgreSQL 17 passed migrations and 39 pytest cases. Django readiness returned ready. Ruff, mypy, strict MkDocs, OpenAPI validation, frontend lint, Vitest, production build and Chromium language switching passed locally. The register browser test uses simulated data. Live local sign-in confirmed both demo roles. See the journal for scope and commands.
 
-Local startup with python-decouple verified from backend with the activated environment. The test suite now has 38 passing cases.
+Local startup with python-decouple verified from backend with the activated environment. The test suite now has 39 passing cases.
 
 Local entry points verified with make dev and the proxied readiness check.
 

@@ -19,6 +19,7 @@ from rest_framework.views import APIView
 
 from .boundaries import Boundaries, BoundaryFile, scoped
 from .drafts import DraftKey
+from .incident_updates import IncidentUpdates
 from .models import Asset, Incident, Inspection, Status, StatusEvent
 from .receipts import KEY_HEADER, write_once
 from .spatial import within_bounds
@@ -248,7 +249,16 @@ class InspectionData(ObservationData):
 class IncidentData(ObservationData):
     class Meta:
         model = Incident
-        fields = ("id", "observed_at", "category", "findings", "recorded_at")
+        fields = (
+            "id",
+            "observed_at",
+            "category",
+            "findings",
+            "recorded_at",
+            "status",
+            "revision",
+        )
+        read_only_fields = ("status", "revision")
 
 
 @method_decorator(never_cache, name="dispatch")
@@ -311,6 +321,10 @@ class Incidents(Observations):
 
 
 urlpatterns = [
+    path(
+        "<uuid:asset_id>/incidents/<int:incident_id>/updates/",
+        IncidentUpdates.as_view(),
+    ),
     path("<uuid:asset_id>/incidents/", Incidents.as_view()),
     path("<uuid:asset_id>/inspections/", Inspections.as_view()),
     path("changes/", Changes.as_view()),

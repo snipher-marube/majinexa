@@ -158,3 +158,5 @@ Phase 5 supports offline capture of new assets in a prepared field session. The 
 Phase 6 supports online inspections and condition history. Next add breakdown reporting and incident categories. Confirm condition definitions and field roles with operators before pilot use.
 
 Phase 6 now includes categorized breakdown reports. Next add incident status tracking and review evidence requirements.
+
+Phase 6 now tracks incident progress and resolutions. Review evidence types, privacy and retention next.

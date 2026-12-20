@@ -3,6 +3,9 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { copy } from "./AssetFields";
 
 type Entry = {
+  status?: IncidentState;
+  revision?: number;
+  recorded_at: string;
   id: number;
   observed_at: string;
   condition?: string;
@@ -112,33 +115,7 @@ export default function AssetReports({
       }>;
     },
   });
-  const pending = useRef<{ body: string; key: string } | null>(null);
-  const save = useMutation({
-    networkMode: "always",
-    gcTime: 0,
-    retry: false,
-    mutationFn: async (body: string) => {
-      const token = document.cookie
-        .split("; ")
-        .find((c) => c.startsWith("csrftoken="))
-        ?.split("=")[1];
-      if (!token) throw Error();
-      if (pending.current?.body !== body)
-        pending.current = { body, key: crypto.randomUUID() };
-      const response = await fetch(url, {
-        method: "POST",
-        headers: {
-          "X-CSRFToken": token,
-          "Idempotency-Key": pending.current.key,
-          "Content-Type": "application/json",
-        },
-        body,
-        signal: AbortSignal.timeout(15000),
-      });
-      if (response.status !== 201) throw Error(String(response.status));
-      pending.current = null;
-    },
-  });
+  const save = useReportPost(url);
   return (
     <details
       className={"asset-reports " + kind}
@@ -233,11 +210,235 @@ export default function AssetReports({
               <strong>{choices[row[field] ?? ""]}</strong> ·{" "}
               {new Date(row.observed_at).toLocaleString(lang)}
               <p>{row.findings}</p>
+              {kind === "incidents" &&
+                row.status &&
+                row.revision !== undefined && (
+                  <Progress
+                    url={url + row.id + "/updates/"}
+                    status={row.status}
+                    revision={row.revision}
+                    recorded={row.recorded_at}
+                    lang={lang}
+                    manager={manager}
+                    refresh={() => history.refetch()}
+                  />
+                )}
             </li>
           ))}
         </ol>
       ) : (
         <p>{t.empty}</p>
+      )}
+      {page > 1 && (
+        <button onClick={() => setPage(page - 1)}>{common.previous}</button>
+      )}
+      {history.data?.next && (
+        <button onClick={() => setPage(page + 1)}>{common.next}</button>
+      )}
+    </details>
+  );
+}
+
+function useReportPost(url: string) {
+  const pending = useRef<{ body: string; key: string } | null>(null);
+  return useMutation({
+    networkMode: "always",
+    gcTime: 0,
+    retry: false,
+    mutationFn: async (body: string) => {
+      const token = document.cookie
+        .split("; ")
+        .find((c) => c.startsWith("csrftoken="))
+        ?.split("=")[1];
+      if (!token) throw Error();
+      if (pending.current?.body !== body)
+        pending.current = { body, key: crypto.randomUUID() };
+      const response = await fetch(url, {
+        method: "POST",
+        headers: {
+          "X-CSRFToken": token,
+          "Idempotency-Key": pending.current.key,
+          "Content-Type": "application/json",
+        },
+        body,
+        signal: AbortSignal.timeout(15000),
+      });
+      if (response.status !== 201) throw Error(String(response.status));
+      pending.current = null;
+    },
+  });
+}
+
+type IncidentState = "reported" | "in_progress" | "resolved";
+type Update = {
+  status: IncidentState;
+  revision: number;
+  note: string;
+  recorded_at: string;
+};
+const progressLabels = {
+  en: {
+    reported: "Reported",
+    in_progress: "In progress",
+    resolved: "Resolved",
+    history: "Status updates",
+    change: "New incident status",
+    note: "Progress or resolution note",
+    save: "Update incident",
+    conflict: "Incident changed. Review the latest update before saving again.",
+    invalid: "Select a new status and enter a note.",
+  },
+  sw: {
+    reported: "Imeripotiwa",
+    in_progress: "Inashughulikiwa",
+    resolved: "Imetatuliwa",
+    history: "Historia ya hitilafu",
+    change: "Hali mpya ya hitilafu",
+    note: "Maelezo ya maendeleo au suluhisho",
+    save: "Sasisha hitilafu",
+    conflict: "Hali imebadilika. Kagua taarifa mpya kabla ya kuhifadhi tena.",
+    invalid: "Chagua hali mpya na uandike maelezo.",
+  },
+};
+function Progress({
+  url,
+  status,
+  revision,
+  recorded,
+  lang,
+  manager,
+  refresh,
+}: {
+  url: string;
+  status: IncidentState;
+  revision: number;
+  recorded: string;
+  lang: keyof typeof copy;
+  manager: boolean;
+  refresh: () => Promise<unknown>;
+}) {
+  const t = progressLabels[lang],
+    common = copy[lang];
+  const [open, setOpen] = useState(false);
+  const [page, setPage] = useState(1);
+  const save = useReportPost(url);
+  const history = useQuery({
+    queryKey: [url, page, revision],
+    enabled: open,
+    gcTime: 0,
+    retry: false,
+    queryFn: async ({ signal }) => {
+      const response = await fetch(url + "?page=" + page, {
+        signal,
+        cache: "no-store",
+      });
+      if (!response.ok) throw Error();
+      return response.json() as Promise<{
+        results: Update[];
+        next: string | null;
+      }>;
+    },
+  });
+  function reload() {
+    setPage(1);
+    void refresh();
+    if (page === 1) void history.refetch();
+  }
+  return (
+    <details
+      onToggle={(e) => setOpen(e.currentTarget.open)}
+      className="incident-progress"
+    >
+      <summary>
+        {t.history} · {t[status]}
+      </summary>
+      {manager && (
+        <form
+          className="assetform"
+          onChange={() => save.reset()}
+          onSubmit={(e) => {
+            e.preventDefault();
+            const form = e.currentTarget;
+            const body = JSON.stringify({
+              ...Object.fromEntries(new FormData(form)),
+              expected_revision: revision,
+            });
+            save.mutate(body, {
+              onSuccess: () => {
+                form.reset();
+                reload();
+              },
+              onError: (error) => {
+                if (error.message === "409") reload();
+              },
+            });
+          }}
+        >
+          <label>
+            {t.change}
+            <select
+              key={revision}
+              required
+              name="status"
+              defaultValue=""
+              disabled={save.isPending}
+            >
+              <option disabled value="">
+                —
+              </option>
+              {status !== "in_progress" && (
+                <option value="in_progress">{t.in_progress}</option>
+              )}
+              {status !== "resolved" && (
+                <option value="resolved">{t.resolved}</option>
+              )}
+            </select>
+          </label>
+          <label>
+            {t.note}
+            <textarea
+              required
+              name="note"
+              maxLength={1000}
+              disabled={save.isPending}
+            />
+          </label>
+          <button disabled={save.isPending} className="primary">
+            {t.save}
+          </button>
+          {save.isError && (
+            <p role="alert">
+              {save.error.message === "409"
+                ? t.conflict
+                : save.error.message === "400"
+                  ? t.invalid
+                  : common.error}
+            </p>
+          )}
+          {save.isSuccess && <p role="status">{common.saved}</p>}
+        </form>
+      )}
+      {history.isError ? (
+        <p role="alert">
+          {common.error} <button onClick={reload}>{common.refresh}</button>
+        </p>
+      ) : history.isPending ? (
+        <p>{common.wait}</p>
+      ) : (
+        <>
+          {history.data.results.map((item) => (
+            <div key={item.revision}>
+              <strong>{t[item.status]}</strong> ·{" "}
+              {new Date(item.recorded_at).toLocaleString(lang)}
+              <p>{item.note}</p>
+            </div>
+          ))}
+          {!history.data.next && (
+            <p>
+              {t.reported} · {new Date(recorded).toLocaleString(lang)}
+            </p>
+          )}
+        </>
       )}
       {page > 1 && (
         <button onClick={() => setPage(page - 1)}>{common.previous}</button>

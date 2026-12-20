@@ -48,6 +48,8 @@ The base path is /api/v1/organizations/{organization_id}/assets/. All endpoints 
 | POST | {asset_id}/inspections/ | Record a condition assessment, returning 201 |
 | GET | {asset_id}/incidents/ | Paginated breakdown history, newest observation first |
 | POST | {asset_id}/incidents/ | Record a categorized breakdown, returning 201 |
+| GET | {asset_id}/incidents/{incident_id}/updates/ | Paginated changes in descending revision order |
+| POST | {asset_id}/incidents/{incident_id}/updates/ | Record a status change and note, returning 201 |
 
 Synthetic registration example
 
@@ -100,3 +102,13 @@ The response adds id and recorded_at. Current managers may send an Idempotency-K
 ```
 
 Category accepts mechanical, electrical, leak, blockage, structural or other. Supply a timestamp with a timezone offset and up to 1,000 characters of findings. Blank findings and future observations return 400. The response adds id and recorded_at. An optional Idempotency-Key UUID supports retries under current manager access. Changed input or a different operation under the same key returns 409. Reports are online only and separate from the asset changes feed.
+
+### Incident updates
+
+Incident listings now include read-only status and revision. A new report starts as reported at revision zero. GET updates lists subsequent changes. Use the original report recorded_at for the initial timeline entry.
+
+```json
+{"expected_revision":0,"status":"in_progress","note":"Isolated the leaking section."}
+```
+
+Managers may submit in_progress or resolved with a nonblank note of up to 1,000 characters. Unchanged or invalid targets return 400. A stale expected_revision returns 409. Refresh the report and review history before choosing again. Reusing the same Idempotency-Key UUID for an unchanged successful operation returns its original revision, status, note and recorded_at. Fetch the listing for current status.
