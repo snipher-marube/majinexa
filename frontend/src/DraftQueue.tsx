@@ -1,4 +1,5 @@
-import { useContext, useState, useEffect } from "react";
+import { sendDraft } from "./sendDraft";
+import { useRef, useContext, useState, useEffect } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { AssetFields, copy } from "./AssetFields";
 import {
@@ -19,6 +20,7 @@ const labels = {
     done: "Finish collection",
     saved: "Draft saved on this device.",
     review: "Review drafts",
+    retry: "Upload interrupted. Retrying this draft…",
     send: "Send to register",
     remove: "Discard",
     confirm: "Permanently discard this draft?",
@@ -40,6 +42,7 @@ const labels = {
     done: "Maliza ukusanyaji",
     saved: "Rasimu imehifadhiwa kwenye kifaa hiki.",
     review: "Kagua rasimu",
+    retry: "Utumaji umekatizwa. Tunajaribu kutuma rasimu tena…",
     send: "Tuma kwenye rejista",
     remove: "Futa",
     confirm: "Futa rasimu hii kabisa?",
@@ -142,7 +145,12 @@ export function DraftQueue({
     start = useContext(FieldMode);
   const scope = user + "/" + org.id;
   const [items, setItems] = useState<Item[] | null>(null);
+  const upload = useRef<AbortController | null>(null);
+  const [retrying, setRetrying] = useState(false);
+  useEffect(() => () => upload.current?.abort(), [scope]);
   const action = useMutation({
+    retry: false,
+    onSettled: () => setRetrying(false),
     networkMode: "always",
     gcTime: 0,
     mutationFn: async (
@@ -168,22 +176,20 @@ export function DraftQueue({
           .find((v) => v.startsWith("csrftoken="))
           ?.split("=")[1];
         if (!token) throw Error();
-        const response = await fetch(
+        const controller = new AbortController();
+        upload.current = controller;
+        await sendDraft(
           "/api/v1/organizations/" + org.id + "/assets/",
           {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              "X-CSRFToken": token,
-              "X-Draft-Owner": user,
-              "Idempotency-Key": item.id,
-            },
-            body: JSON.stringify(item.fields),
-            signal: AbortSignal.timeout(15000),
+            "Content-Type": "application/json",
+            "X-CSRFToken": token,
+            "X-Draft-Owner": user,
+            "Idempotency-Key": item.id,
           },
+          JSON.stringify(item.fields),
+          controller.signal,
+          () => setRetrying(true),
         );
-        if (response.status !== 201)
-          throw Error(response.status === 400 ? "invalid" : "failed");
       }
       await drafts.delete(item.id);
       return () => {
@@ -211,6 +217,7 @@ export function DraftQueue({
       >
         {items ? t.close : t.review}
       </button>
+      {retrying && <p role="status">{t.retry}</p>}
       {action.isError && (
         <p role="alert">
           {action.error.message === "invalid" ? t.invalid : t.error}

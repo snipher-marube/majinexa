@@ -2,11 +2,11 @@
 
 Phase 0 baseline documented. Phase 1 works locally. Foundation passed on main in run 50639759071, including Trivy SBOM generation and preview upload. No deployment or publication.
 
-PR #17 merged. Phase 5 now includes an incremental register API and stale status review on feat/register-sync.
+PR #18 merged. Phase 5 now includes bounded retries for manager-reviewed uploads on feat/draft-retries.
 
 ## Next work
 
-Local Django authentication and operator-verified onboarding were selected. No self-registration. Next add bounded retry for reviewed uploads. Role, recovery, classification and location-sharing policies still need institutional review.
+Local Django authentication and operator-verified onboarding were selected. No self-registration. Next validate draft integrity and recovery. Role, recovery, classification and location-sharing policies still need institutional review.
 
 ## Evidence
 
