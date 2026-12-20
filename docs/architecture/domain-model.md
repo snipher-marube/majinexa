@@ -13,3 +13,7 @@ The registry now implements assets and status events. Classification, owner and 
 Each inspection belongs to one asset. The server records the authenticated manager as inspector and stamps the recording time separately from the observation time. Access follows the asset organization. The API returns the assessment without inspector identity. Inspection records are append-only through the API. A composite index orders each asset’s records by observation time and ID descending.
 
 Good, fair, poor and critical are provisional physical condition labels. They need local definitions before field use. An inspection neither changes operating status nor creates an incident or register change event. The form is online only.
+
+## Breakdown reports
+
+Each incident belongs to one asset. The server records the authenticated manager as reporter and stamps the recording time separately from the observation time. Members see categorized reports without reporter identity. Incident reports share observation validation, authorization and receipt handling with inspections. They use separate tables and operation names. Neither an inspection nor an operating status change follows automatically. The six category labels are provisional. Incident lifecycle and evidence handling remain open.

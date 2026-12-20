@@ -92,3 +92,27 @@ class Inspection(models.Model):
                 fields=["asset", "-observed_at", "-id"], name="inspection_history"
             )
         ]
+
+
+class Incident(models.Model):
+    class Category(models.TextChoices):
+        MECHANICAL = "mechanical"
+        ELECTRICAL = "electrical"
+        LEAK = "leak"
+        BLOCKAGE = "blockage"
+        STRUCTURAL = "structural"
+        OTHER = "other"
+
+    asset = models.ForeignKey(Asset, on_delete=models.PROTECT)
+    reporter = models.ForeignKey(User, on_delete=models.PROTECT)
+    observed_at = models.DateTimeField()
+    category = models.CharField(max_length=16, choices=Category.choices)
+    findings = models.CharField(max_length=1000)
+    recorded_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        indexes = [
+            models.Index(
+                fields=["asset", "-observed_at", "-id"], name="incident_history"
+            )
+        ]

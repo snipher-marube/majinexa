@@ -59,3 +59,9 @@ A saved draft survives a reload on the same browser profile and origin. Starting
 Run `make backend` to apply the inspection migration and `make frontend` in another terminal. While online, open a water asset and expand **Field inspections**. Managers enter the local observation time, select a physical condition and describe the findings. Keep personal details out of the notes. Select **Record inspection**. Members can read the history in observation order, newest first.
 
 Inspection entries are append-only. An assessment leaves the operating status unchanged. After an interrupted submission, retry the unchanged form in the same panel. If you closed it, check the history before submitting again.
+
+## Report a breakdown
+
+Run `make backend` to apply migrations. While online, open an asset and expand **Breakdown reports**. Managers can enter the local observation time, select a category and describe the failure and service impact. Leave out personal details. Select **Report breakdown**. Members can review the history, newest observation first.
+
+Reporting leaves the operational status unchanged. Update it separately when appropriate. After a connection failure, retry the unchanged form in the same panel. If you closed the asset, check the history before submitting again.

@@ -406,3 +406,58 @@ def test_inspection_history(client, team):
     assert client.post(url(other) + suffix, record).status_code == 404
     Membership.objects.filter(user=viewer, organization=org).delete()
     assert client.get(path).status_code == 404
+
+
+def test_breakdown_reports(client, team):
+    from uuid import uuid4
+
+    from .models import Incident, Inspection
+
+    org, other, viewer = team
+    asset = client.post(url(org), data).json()
+    suffix = asset["id"] + "/incidents/"
+    path = url(org) + suffix
+    body = {
+        "category": "leak",
+        "observed_at": "2025-02-01T12:00:00Z",
+        "findings": "Split pipe",
+        "reporter": str(viewer.pk),
+    }
+    headers = {"HTTP_IDEMPOTENCY_KEY": str(uuid4())}
+    first = client.post(path, body, **headers)
+    assert first.status_code == 201
+    assert "reporter" not in first.json()
+    assert Incident.objects.get().reporter.username == "lead"
+    assert client.post(path, body, **headers)["Idempotency-Replayed"] == "true"
+    assert (
+        client.post(path, {**body, "category": "other"}, **headers).status_code == 409
+    )
+    for bad in [
+        {"category": "unknown"},
+        {"observed_at": "2999-02-01T00:00:00Z"},
+        {"findings": " "},
+        {"findings": "x" * 1001},
+    ]:
+        assert client.post(path, {**body, **bad}).status_code == 400
+    assert (
+        client.post(
+            path,
+            {**body, "observed_at": "2024-01-01T00:00:00Z", "category": "mechanical"},
+        ).status_code
+        == 201
+    )
+    assert not Inspection.objects.exists()
+    assert client.get(url(org)).json()["results"] == [asset]
+    assert client.get(url(other) + suffix).status_code == 404
+    Membership.objects.create(user=viewer, organization=other, role="manager")
+    client.force_login(viewer)
+    response = client.get(path)
+    assert "no-store" in response["Cache-Control"]
+    assert [item["category"] for item in response.json()["results"]] == [
+        "leak",
+        "mechanical",
+    ]
+    assert client.post(path, body).status_code == 403
+    assert client.post(url(other) + suffix, body).status_code == 404
+    Membership.objects.filter(user=viewer, organization=org).delete()
+    assert client.get(path).status_code == 404

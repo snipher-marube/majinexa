@@ -152,3 +152,10 @@ Plan after PR #21 — add append-only condition observations to an asset, scoped
 Added Inspection and registry migration 0004, list and create API, backend coverage, Inspections component, register integration, styles, browser test, README, domain and API notes and project tracking. Reused authorization and write receipts. Converted the validated observation timestamp to ISO text for receipt comparison. No new dependencies. Applied the additive migration locally. uv run pytest passed 37 cases. Django check, migration drift, Ruff, mypy, spectacular, pnpm build, lint, Prettier, Vitest (26) and Playwright (10) passed. Register requests in Chromium used simulated responses. Existing lazy map size warning remains. Observation labels and roles need field validation. Offline inspection capture and incident reporting remain outside this change. Next add breakdown reporting and incident categories.
 
 Suggested commit — feat: record field inspections and asset condition history
+
+### 2026-12-20 • Phase 6 breakdown reports
+Plan after PR #22 — separate categorized incidents from inspection history, reuse scoped access and transactional replay, verify manager and viewer permissions, bilingual reporting, retry safety and unchanged operating status.
+
+Added Incident and migration 0005, shared observation API and AssetReports form, register styles and browser checks, registry tests, domain and API notes, README and trackers. Applied the additive migration locally. No new dependencies. The first browser run matched both timestamps. Scoped the selector to inspections and reran all 10 Chromium checks successfully with simulated register responses. uv run pytest passed 38 tests. Django check, migration drift, OpenAPI, Ruff, mypy, pnpm build, lint, Prettier and 26 Vitest tests passed. Existing lazy map size warning remains. Categories need field review. Next add incident status history and review evidence requirements.
+
+Suggested commit — feat: report categorized asset breakdowns

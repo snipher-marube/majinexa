@@ -89,8 +89,8 @@
 
 - [x] Online field inspections with paginated asset history.
 - [x] Infrastructure condition assessments and findings.
-- [ ] Breakdown reporting.
-- [ ] Incident categorization.
+- [x] Online breakdown reporting and asset history.
+- [x] Incident categorization.
 - [ ] Incident status tracking.
 - [ ] Appropriate supporting evidence.
 
