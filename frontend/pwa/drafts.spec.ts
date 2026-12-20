@@ -27,9 +27,11 @@ test("offline drafts survive reload and are isolated by account", async ({
       expect(req.headers()["x-draft-owner"]).toBe("manager");
       expect(req.postDataJSON().code).toBe("W-02");
       keys.push(req.headers()["idempotency-key"]);
-      return keys.length === 1
+      return keys.length <= 3 || keys.length === 5
         ? route.abort("failed")
-        : route.fulfill({ status: 201, json: { id: "created" } });
+        : keys.length === 4
+          ? route.fulfill({ status: 403 })
+          : route.fulfill({ status: 201, json: { id: "created" } });
     }
     return json({ count: 0, results: [] });
   });
@@ -92,13 +94,20 @@ test("offline drafts survive reload and are isolated by account", async ({
   await button("Review drafts").click();
   await expect(page.getByText(/Private water point/)).toBeVisible();
   await button("Send to register").click();
-  await expect(page.getByText(/Could not complete/)).toBeVisible();
+  await expect(page.getByText(/Retrying this draft/)).toBeVisible();
+  await expect(page.getByText(/Could not complete/)).toBeVisible({
+    timeout: 8000,
+  });
+  expect(keys).toHaveLength(3);
   await page.reload();
   await button("Review drafts").click();
   await button("Send to register").click();
+  await expect(page.getByText(/Could not complete/)).toBeVisible();
+  expect(keys).toHaveLength(4);
+  await button("Send to register").click();
   await expect(page.getByText(/Draft cannot be decrypted/)).toBeVisible();
   await expect(button("Send to register")).toHaveCount(0);
-  expect(keys).toHaveLength(2);
+  expect(keys).toHaveLength(6);
   expect(keys[0]).toMatch(/^[a-f0-9-]{36}$/);
-  expect(keys[1]).toBe(keys[0]);
+  expect(new Set(keys).size).toBe(1);
 });

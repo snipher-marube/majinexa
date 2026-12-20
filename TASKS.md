@@ -81,7 +81,7 @@
 - [x] Incremental pull API for registration and status updates.
 - [ ] Integrate pulls into the browser after local storage policy review.
 - [x] Reject stale status updates and require manager review.
-- [ ] Retry mechanisms.
+- [x] Bounded retries for reviewed registration uploads.
 - [ ] Data integrity validation.
 - [ ] Offline security and storage limitations.
 

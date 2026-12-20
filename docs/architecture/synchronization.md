@@ -17,3 +17,9 @@ The UUID assigned before local encryption stays with the draft until successful 
 The server scans up to 100 status events per page in ascending ID order. Registration writes the first event. The organization lock serializes event creation through commit. Keep this invariant for future writers. Results collapse repeated assets within a page and reflect current state, which may already include a later event. Upsert by asset ID and advance the cursor only after applying the page. Never infer deletions from missing assets. Deletion, boundary updates and direct database edits are outside this feed.
 
 The browser sends the original updated_at string unchanged. After authorization and receipt lookup, compare it under the row lock. A stale write creates neither history nor receipt. On conflict the register closes the editor and refreshes so the manager can reopen the record and choose again.
+
+## Reviewed upload retries
+
+Selecting Send starts at most three POST attempts, each with a 15-second timeout. Transport errors, timeouts and HTTP 408, 500, 502, 503 or 504 allow another attempt after one second and then two seconds. Retry-After stops automatic retries. Other responses including 400, 403, 409 and 429 require manual review. Only 201 removes the local draft after sending.
+
+Each attempt reuses the same request body, account, organization, CSRF token and operation UUID. Leaving the queue cancels further attempts. A cancelled request may already have committed, so retry from the same saved draft. Reloading or reconnecting never starts a send by itself.

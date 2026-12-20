@@ -124,3 +124,10 @@ Plan after PR #17 — page organization changes by committed event ID under exis
 Updated registry API and asset tests, Register, AssetFields and register browser test, synchronization and API docs and planning files. No new dependencies, model or configuration changes. Status PATCH clients must now copy updated_at into expected_updated_at. Existing receipt replay runs before the revision check. Ruff flagged calls in test defaults, resolved with local variables. Port 5173 was busy so Playwright ran on 5273 with Django on 8093. uv run pytest passed 36 tests. Ruff, mypy, spectacular, pnpm lint, Prettier, Vitest, build and Playwright passed (10 regular and 3 PWA tests, simulated register API). Existing lazy map bundle warning remains. Browser feed consumption awaits storage policy review. Next add bounded retries for reviewed uploads.
 
 Suggested commit — feat: page register changes and reject stale status edits
+
+### 2026-12-20 • Phase 5 reviewed upload retries
+Plan after PR #18 — retry only a reviewed POST with the same UUID and body. Verify bounded delays, cancellation, permanent failures and draft retention after exhaustion. Keep retry policy local to this queue.
+
+Added sendDraft and its Vitest suite, updated DraftQueue, the production draft browser test, README, synchronization notes and project trackers. No dependency, API or schema changes. pnpm build, lint, tsc, Vitest (9) and production Playwright (3) passed. Simulated connection loss exhausted three attempts, reload preserved the UUID, 403 stopped immediately and a subsequent retry succeeded. Existing lazy map size warning remains. Cancellation cannot undo a committed request. Next validate draft integrity and recovery.
+
+Suggested commit — feat: retry reviewed draft uploads with bounded backoff
