@@ -145,3 +145,10 @@ Plan after PR #20 — enforce a provisional 100-row limit per user and organizat
 Updated drafts, DraftQueue, production browser tests, README, offline architecture, threat model and project trackers. No new dependencies or migrations. The competing tab initially retained a stale count. Updated the counter on limit errors while preserving dirty fields. pnpm build, lint, Prettier, Vitest (26) and production Playwright (4) passed. Browser tests simulated API access, quota denial, page hiding, and two concurrent saves at 99 rows. Existing lazy map size warning remains. The cap is provisional and browser eviction and retention policy still need review. Next implement Phase 6 field inspections.
 
 Suggested commit — feat: limit pending field drafts and close hidden reviews
+
+### 2026-12-20 • Phase 6 field inspections
+Plan after PR #21 — add append-only condition observations to an asset, scoped reads and manager-only writes, receipt replay and bilingual history. Verify isolation, chronology, validation and unchanged operational status. Condition labels are provisional.
+
+Added Inspection and registry migration 0004, list and create API, backend coverage, Inspections component, register integration, styles, browser test, README, domain and API notes and project tracking. Reused authorization and write receipts. Converted the validated observation timestamp to ISO text for receipt comparison. No new dependencies. Applied the additive migration locally. uv run pytest passed 37 cases. Django check, migration drift, Ruff, mypy, spectacular, pnpm build, lint, Prettier, Vitest (26) and Playwright (10) passed. Register requests in Chromium used simulated responses. Existing lazy map size warning remains. Observation labels and roles need field validation. Offline inspection capture and incident reporting remain outside this change. Next add breakdown reporting and incident categories.
+
+Suggested commit — feat: record field inspections and asset condition history

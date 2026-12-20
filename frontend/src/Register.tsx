@@ -1,3 +1,4 @@
+import Inspections from "./Inspections";
 import {
   AssetFields,
   copy,
@@ -366,6 +367,11 @@ export default function Register({
                           </button>
                         </form>
                       )}
+                      <Inspections
+                        url={base + a.id + "/inspections/"}
+                        lang={lang}
+                        manager={manager}
+                      />
                     </div>
                   )}
                 </div>

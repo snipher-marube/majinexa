@@ -40,3 +40,5 @@ Planning and discovery started.
 - Validate registration drafts before saving and after decryption. Recheck unreadable drafts with fresh manager access while retaining them on the device.
 
 - Field mode limits pending drafts to 100 per account and organization, preserves input on quota failures and closes draft review when the page is hidden.
+
+- Added online field inspections with bilingual condition history, manager-only recording and migration registry.0004_inspection.

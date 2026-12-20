@@ -7,3 +7,9 @@ Migration accounts.0002 introduces organizations, unique memberships and grant h
 Role replacement locks the organization and atomically records revocation and a new grant. If either fails, the old membership and audit state survive. A changed role has a new membership ID, so a stale client cannot delete its replacement. Resubmitting an unchanged role preserves its ID and adds no audit events.
 
 The registry now implements assets and status events. Classification, owner and operator are recorded on creation. Use institutional names only. An asset has one current status and a sequence of recorded changes. These are reported conditions, not automated sensor measurements. See [field register decisions](../adr/0002-field-register.md).
+
+## Asset inspections
+
+Each inspection belongs to one asset. The server records the authenticated manager as inspector and stamps the recording time separately from the observation time. Access follows the asset organization. The API returns the assessment without inspector identity. Inspection records are append-only through the API. A composite index orders each asset’s records by observation time and ID descending.
+
+Good, fair, poor and critical are provisional physical condition labels. They need local definitions before field use. An inspection neither changes operating status nor creates an incident or register change event. The form is online only.

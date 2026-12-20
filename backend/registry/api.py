@@ -8,6 +8,7 @@ from django.core.exceptions import PermissionDenied
 from django.db import transaction
 from django.shortcuts import get_object_or_404
 from django.urls import path
+from django.utils import timezone
 from django.utils.decorators import method_decorator
 from django.views.decorators.cache import never_cache
 from drf_spectacular.utils import OpenApiParameter, extend_schema, extend_schema_view
@@ -18,7 +19,7 @@ from rest_framework.views import APIView
 
 from .boundaries import Boundaries, BoundaryFile, scoped
 from .drafts import DraftKey
-from .models import Asset, Status, StatusEvent
+from .models import Asset, Inspection, Status, StatusEvent
 from .receipts import KEY_HEADER, write_once
 from .spatial import within_bounds
 
@@ -231,7 +232,54 @@ class Changes(APIView):
         )
 
 
+class InspectionData(serializers.ModelSerializer):
+    class Meta:
+        model = Inspection
+        fields = ("id", "observed_at", "condition", "findings", "recorded_at")
+
+    def validate_observed_at(self, value):
+        if value > timezone.now():
+            raise serializers.ValidationError("Observation cannot be in the future.")
+        return value
+
+
+@method_decorator(never_cache, name="dispatch")
+@extend_schema_view(
+    post=extend_schema(
+        parameters=[KEY_HEADER], responses={201: InspectionData, 409: dict}
+    )
+)
+class Inspections(generics.ListCreateAPIView):
+    serializer_class = InspectionData
+    pagination_class = Page
+
+    def get_queryset(self):
+        asset = get_object_or_404(
+            visible_assets(self.request, self.kwargs["organization_id"]),
+            pk=self.kwargs["asset_id"],
+        )
+        return Inspection.objects.filter(asset=asset).order_by("-observed_at", "-pk")
+
+    @transaction.atomic
+    def create(self, request, *args, **kwargs):
+        org = _lock_managed_org(request.user, kwargs["organization_id"])
+        asset = get_object_or_404(Asset, organization=org, pk=kwargs["asset_id"])
+        data = self.get_serializer(data=request.data)
+        data.is_valid(raise_exception=True)
+        payload = {
+            **data.validated_data,
+            "observed_at": data.validated_data["observed_at"].isoformat(),
+        }
+
+        def apply():
+            data.save(asset=asset, inspector=request.user)
+            return data.data
+
+        return write_once(request, org, f"inspect:{asset.pk}", payload, apply, 201)
+
+
 urlpatterns = [
+    path("<uuid:asset_id>/inspections/", Inspections.as_view()),
     path("changes/", Changes.as_view()),
     path("draft-key/", DraftKey.as_view()),
     path("boundaries/", Boundaries.as_view()),
