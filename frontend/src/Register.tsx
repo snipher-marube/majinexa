@@ -1,3 +1,4 @@
+import Boundaries, { type Area } from "./Boundaries";
 import { lazy, Suspense, useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 
@@ -177,6 +178,7 @@ export default function Register({
   const [opened, open] = useState("");
   const [showMap, show] = useState(false);
   const [bbox, setBounds] = useState("");
+  const [area, setArea] = useState<Area | null>(null);
   function filter(value: string) {
     setBounds(value);
     setPage(1);
@@ -190,12 +192,13 @@ export default function Register({
     );
   }
   const q = useQuery({
-    queryKey: [base, page, bbox],
+    queryKey: [base, page, bbox, area?.unit_id],
     queryFn: ({ signal }) =>
       load<Asset>(
         base +
           "?page=" +
           page +
+          (area ? "&unit=" + area.unit_id : "") +
           (bbox ? "&bbox=" + encodeURIComponent(bbox) : ""),
         signal,
       ),
@@ -220,7 +223,10 @@ export default function Register({
       if (!res.ok) throw Error(res.status === 400 ? t.invalid : t.error);
     },
     onSuccess: async () => {
-      if (adding) setBounds("");
+      if (adding) {
+        setBounds("");
+        setArea(null);
+      }
       setAdding(false);
       open("");
       setPage(1);
@@ -293,6 +299,16 @@ export default function Register({
             </details>
             {bbox && <button onClick={() => filter("")}>{t.clear}</button>}
           </div>
+          <Boundaries
+            base={base}
+            manager={manager}
+            lang={lang}
+            area={area}
+            onChange={(next) => {
+              setArea(next);
+              filter("");
+            }}
+          />
           {bbox && (
             <p>
               {t.active} <code>{bbox}</code>
@@ -301,6 +317,7 @@ export default function Register({
           {showMap && (
             <Suspense fallback={<p>{t.wait}</p>}>
               <AssetMap
+                boundary={area?.geometry}
                 assets={q.isSuccess ? q.data.results : noAssets}
                 lang={lang}
                 select={select}
@@ -397,8 +414,8 @@ export default function Register({
               >
                 <path d="M9 48h46M19 48V22h10v26M13 22h32v8h-7v-3H29M24 22V11l-17 5M24 11l12-4M40 39q4-9 8 0a4 4 0 1 1-8 0Z" />
               </svg>
-              <h2>{bbox ? t.none : t.empty}</h2>
-              {manager && !bbox && <p>{t.first}</p>}
+              <h2>{bbox || area ? t.none : t.empty}</h2>
+              {manager && !bbox && !area && <p>{t.first}</p>}
             </div>
           )}
           {q.data.count > 0 && (

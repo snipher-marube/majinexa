@@ -62,10 +62,11 @@
 - [x] MapLibre integration.
 - [x] Water infrastructure mapping.
 - [x] Spatial queries.
-- [ ] Administrative boundaries.
-- [ ] GeoJSON import and export.
+- [x] Administrative boundaries.
+- [x] GeoJSON import and export for administrative boundaries.
 - [x] Accessible non-map alternatives.
-- [ ] Offline mapping feasibility.
+- [x] Estimate offline mapping feasibility with synthetic tile budgets.
+- [ ] Validate pack size and eviction on pilot hardware before enabling tile downloads.
 
 ### Phase 5 — Offline synchronization
 

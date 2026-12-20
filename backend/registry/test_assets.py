@@ -132,3 +132,76 @@ def test_spatial_scope_and_edges(client, team):
         "0,0,1,2,3",
     ]:
         assert client.get(url(org), {"bbox": invalid}).status_code == 400
+
+
+def area(code="A"):
+    return {
+        "type": "Feature",
+        "properties": {
+            "code": code,
+            "name": "North",
+            "level": "District",
+            "source": "Synthetic survey",
+        },
+        "geometry": {
+            "type": "Polygon",
+            "coordinates": [[[35, -2], [38, -2], [38, 0], [35, 0], [35, -2]]],
+        },
+    }
+
+
+def upload(client, path, *features):
+    return client.post(
+        path,
+        {"type": "FeatureCollection", "features": list(features)},
+        content_type="application/geo+json",
+    )
+
+
+def test_boundary_exchange(client, team):
+    org, other, viewer = team
+    path = url(org) + "boundaries/"
+    assert upload(client, path, area()).status_code == 201
+    entry = client.get(path).json()["results"][0]
+    unit = entry["unit_id"]
+    assert upload(client, path, area("B"), area()).status_code == 400
+    assert client.get(path).json()["count"] == 1
+    for code, x in [("inside", 36), ("edge", 35), ("outside", 34)]:
+        assert (
+            client.post(url(org), {**data, "code": code, "longitude": x}).status_code
+            == 201
+        )
+    client.force_login(viewer)
+    assert upload(client, path, area("C")).status_code == 404
+    assert client.get(url(org), {"unit": unit}).json()["count"] == 2
+    assert (
+        client.get(url(org), {"unit": unit, "bbox": "35.5,-2,37,0"}).json()["count"]
+        == 1
+    )
+    assert client.get(url(org), {"unit": "invalid"}).status_code == 400
+    response = client.get(path + unit + "/")
+    assert response["Content-Type"] == "application/geo+json"
+    assert response.json()["features"][0]["properties"] == area()["properties"]
+    Membership.objects.create(user=viewer, organization=other, role="manager")
+    other_path = url(other) + "boundaries/"
+    assert client.get(other_path + unit + "/").status_code == 404
+    assert client.get(url(other), {"unit": unit}).status_code == 404
+    assert upload(client, other_path, *response.json()["features"]).status_code == 201
+
+
+@pytest.mark.parametrize(
+    "ring",
+    [
+        [],
+        [[0, 0], [1, 0], [0, 1], [1, 1]],
+        [[0, 0], [1, 1], [0, 1], [1, 0], [0, 0]],
+        [[181, 0], [180, 1], [180, 0], [181, 0]],
+        [[0, 0, 0], [1, 0], [0, 1], [0, 0]],
+    ],
+)
+def test_bad_boundaries(client, team, ring):
+    feature = area()
+    feature["geometry"]["coordinates"] = [ring]
+    path = url(team[0]) + "boundaries/"
+    assert upload(client, path, feature).status_code == 400
+    assert not client.get(path).json()["count"]
