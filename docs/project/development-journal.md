@@ -159,3 +159,10 @@ Plan after PR #22 — separate categorized incidents from inspection history, re
 Added Incident and migration 0005, shared observation API and AssetReports form, register styles and browser checks, registry tests, domain and API notes, README and trackers. Applied the additive migration locally. No new dependencies. The first browser run matched both timestamps. Scoped the selector to inspections and reran all 10 Chromium checks successfully with simulated register responses. uv run pytest passed 38 tests. Django check, migration drift, OpenAPI, Ruff, mypy, pnpm build, lint, Prettier and 26 Vitest tests passed. Existing lazy map size warning remains. Categories need field review. Next add incident status history and review evidence requirements.
 
 Suggested commit — feat: report categorized asset breakdowns
+
+### 2026-12-20 • Phase 6 incident status tracking
+Plan after PR #23 — default existing reports to reported, record manager transitions with required notes and timestamps, support reopening, protect against stale revisions and duplicate requests, verify scoped reads and bilingual history. Asset status stays independent.
+
+Added registry migration 0006, incident revision and update model, incident_updates API and routes, registry and browser tests, AssetReports timeline and styling, OpenAPI settings, guides and tracking files. Applied the migration locally. No new dependencies. Fixed a mixed-type test fixture for mypy and resolved spectacular enum collisions by naming the three status choice sets. uv run pytest passed 39 cases including transactional rollback. Django checks, migration drift, schema validation, Ruff, mypy, pnpm build, lint, Prettier, 26 Vitest and 10 Chromium tests passed. Browser register responses were simulated. Existing large lazy map warning remains. Workflow labels and reopening rules need field review. Next assess evidence types, privacy and retention.
+
+Suggested commit — feat: track incident status and resolution history

@@ -16,6 +16,7 @@ test("mobile registration and status history in both languages", async ({
     latitude: -1.2,
     longitude: 36.8,
   };
+  const updates: object[] = [];
   const incidents: object[] = [];
   const inspections: object[] = [];
   let created = false;
@@ -35,12 +36,38 @@ test("mobile registration and status history in both languages", async ({
         results: [{ id: "org", role: "manager", name: "Field group" }],
       });
     if (path.endsWith("/memberships/")) return send({ results: [] });
+    if (path.endsWith("/incidents/1/updates/")) {
+      if (request.method() === "GET")
+        return send({ results: updates, next: null });
+      const body = request.postDataJSON();
+      expect(body).toEqual({
+        expected_revision: 0,
+        status: "resolved",
+        note: "Pipe replaced",
+      });
+      expect(request.headers()["idempotency-key"]).toMatch(/^[a-f0-9-]{36}$/);
+      const update = {
+        revision: 1,
+        status: body.status,
+        note: body.note,
+        recorded_at: "2025-02-03T00:00:00Z",
+      };
+      updates.push(update);
+      Object.assign(incidents[0], { status: update.status, revision: 1 });
+      return route.fulfill({ status: 201, json: update });
+    }
     if (path.endsWith("/incidents/")) {
       if (request.method() === "GET")
         return send({ results: incidents, next: null });
       expect(request.headers()["x-csrftoken"]).toBe("test");
       expect(request.headers()["idempotency-key"]).toMatch(/^[a-f0-9-]{36}$/);
-      const report = { id: 1, ...request.postDataJSON() };
+      const report = {
+        id: 1,
+        status: "reported",
+        revision: 0,
+        recorded_at: "2025-02-02T00:00:00Z",
+        ...request.postDataJSON(),
+      };
       expect(report.category).toBe("leak");
       expect(report.observed_at).toMatch(/Z$/);
       incidents.push(report);
@@ -137,7 +164,16 @@ test("mobile registration and status history in both languages", async ({
   await page.getByRole("button", { name: "Report breakdown" }).click();
   await expect(page.locator(".incidents li")).toContainText("Split pipe");
   await expect(row).toContainText("Operational");
+  await page.getByText("Status updates · Reported").click();
+  await page.getByLabel("New incident status").selectOption("resolved");
+  await page.getByLabel("Progress or resolution note").fill("Pipe replaced");
+  await page.getByRole("button", { name: "Update incident" }).click();
+  await expect(page.getByText("Status updates · Resolved")).toBeVisible();
+  await expect(page.getByText("Pipe replaced", { exact: true })).toBeVisible();
   await page.getByText("Kiswahili").click();
+  await expect(page.locator(".incident-progress summary")).toContainText(
+    "Imetatuliwa",
+  );
   await expect(page.locator(".incidents li")).toContainText("Uvujaji");
   await expect(page.locator(".inspections li")).toContainText("Mbaya");
   await expect(row).toContainText("Inafanya kazi");

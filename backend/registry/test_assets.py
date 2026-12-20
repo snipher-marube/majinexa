@@ -461,3 +461,69 @@ def test_breakdown_reports(client, team):
     assert client.post(url(other) + suffix, body).status_code == 404
     Membership.objects.filter(user=viewer, organization=org).delete()
     assert client.get(path).status_code == 404
+
+
+def test_incident_progress(client, team):
+    from uuid import uuid4
+
+    from .models import Incident, IncidentUpdate
+
+    org, other, viewer = team
+    asset = client.post(url(org), data).json()
+    base = url(org) + asset["id"] + "/incidents/"
+    report = client.post(
+        base,
+        {
+            "category": "leak",
+            "findings": "Burst",
+            "observed_at": "2025-01-01T00:00:00Z",
+            "status": "resolved",
+            "revision": 5,
+        },
+    ).json()
+    assert (report["status"], report["revision"]) == ("reported", 0)
+    path = base + str(report["id"]) + "/updates/"
+    body = {"status": "in_progress", "expected_revision": 0, "note": "Valve isolated"}
+    headers = {"HTTP_IDEMPOTENCY_KEY": str(uuid4())}
+    for invalid in [{"status": "reported"}, {"note": " "}, {"expected_revision": "-1"}]:
+        assert client.post(path, {**body, **invalid}).status_code == 400
+    with (
+        patch.object(IncidentUpdate.objects, "create", side_effect=RuntimeError),
+        pytest.raises(RuntimeError),
+    ):
+        client.post(path, body)
+    assert Incident.objects.get().revision == 0
+    assert client.post(path, body, **headers).status_code == 201
+    assert client.post(path, body).status_code == 409
+    assert client.post(path, {**body, "expected_revision": 1}).status_code == 400
+    resolved = {"status": "resolved", "note": "Pipe replaced", "expected_revision": 1}
+    assert client.post(path, resolved, **headers).status_code == 409
+    assert client.post(path, resolved).status_code == 201
+    assert client.post(path, body, **headers)["Idempotency-Replayed"] == "true"
+    assert client.get(base).json()["results"][0]["status"] == "resolved"
+    assert (
+        client.post(
+            path, {**body, "expected_revision": 2, "note": "Leak returned"}
+        ).status_code
+        == 201
+    )
+    assert IncidentUpdate.objects.filter(actor__username="lead").count() == 3
+    assert client.get(url(org)).json()["results"] == [asset]
+    wrong = path.replace(asset["id"], str(uuid4()))
+    assert client.get(wrong).status_code == 404
+    assert client.post(wrong, body).status_code == 404
+    Membership.objects.create(user=viewer, organization=other, role="manager")
+    client.force_login(viewer)
+    response = client.get(path)
+    assert "no-store" in response["Cache-Control"]
+    assert [e["note"] for e in response.json()["results"]] == [
+        "Leak returned",
+        "Pipe replaced",
+        "Valve isolated",
+    ]
+    assert client.post(path, body).status_code == 403
+    foreign = path.replace(url(org), url(other))
+    assert client.get(foreign).status_code == 404
+    assert client.post(foreign, body).status_code == 404
+    Membership.objects.filter(organization=org, user=viewer).delete()
+    assert client.get(path).status_code == 404

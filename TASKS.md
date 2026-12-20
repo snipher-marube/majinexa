@@ -91,7 +91,7 @@
 - [x] Infrastructure condition assessments and findings.
 - [x] Online breakdown reporting and asset history.
 - [x] Incident categorization.
-- [ ] Incident status tracking.
+- [x] Incident status tracking, reopening and resolution history.
 - [ ] Appropriate supporting evidence.
 
 ### Phase 7 — Maintenance management

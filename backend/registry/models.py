@@ -95,6 +95,16 @@ class Inspection(models.Model):
 
 
 class Incident(models.Model):
+    class State(models.TextChoices):
+        REPORTED = "reported"
+        IN_PROGRESS = "in_progress"
+        RESOLVED = "resolved"
+
+    status = models.CharField(
+        max_length=16, choices=State.choices, default=State.REPORTED
+    )
+    revision = models.PositiveIntegerField(default=0)
+
     class Category(models.TextChoices):
         MECHANICAL = "mechanical"
         ELECTRICAL = "electrical"
@@ -114,5 +124,21 @@ class Incident(models.Model):
         indexes = [
             models.Index(
                 fields=["asset", "-observed_at", "-id"], name="incident_history"
+            )
+        ]
+
+
+class IncidentUpdate(models.Model):
+    incident = models.ForeignKey(Incident, on_delete=models.PROTECT)
+    actor = models.ForeignKey(User, on_delete=models.PROTECT)
+    revision = models.PositiveIntegerField()
+    status = models.CharField(max_length=16, choices=Incident.State.choices)
+    note = models.CharField(max_length=1000)
+    recorded_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["incident", "revision"], name="incident_revision"
             )
         ]
