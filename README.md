@@ -40,3 +40,12 @@ In a development organization, open **Administrative boundaries** as a manager. 
 Run `make setup`, then `make backend`. In another terminal run `make pwa` and open http://127.0.0.1:4178. Wait for the service worker to activate before testing offline reload. Use the browser install action where supported. The normal Vite development server does not install a worker.
 
 The shell and language preference are available offline. The register requires a live session. A disconnection can discard unsaved input. Reconnect and check recent changes before submitting again. Always sign out while online before handing over a shared device.
+
+### Collect new assets offline
+
+1. While online, sign in as a manager, select your organization and choose **Field mode**.
+2. Keep that tab open when leaving coverage. Enter a new asset and select **Save on device**. Wait for the confirmation before entering another.
+3. Select **Finish collection**. Reconnect and sign in with the same account and organization.
+4. Select **Review drafts** and **Send to register** for each verified record. Retry a failed submission from that same draft.
+
+A saved draft survives a reload on the same browser profile and origin. Starting another field session or opening saved data requires a connection. Clearing site data can destroy pending drafts. Use synthetic records until institutional device policies have been approved.

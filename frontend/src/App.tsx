@@ -1,3 +1,5 @@
+import { FieldMode, type Capture } from "./drafts";
+import { FieldForm } from "./DraftQueue";
 import Offline from "./Offline";
 import {
   languagePreference,
@@ -33,6 +35,7 @@ const labels = {
   ],
 };
 function Home() {
+  const [capture, setCapture] = useState<Capture | null>(null);
   const [lang, setLang] = useState<Language>("en");
   const [online, setOnline] = useState(navigator.onLine);
   const [chosen, choose] = useState(false);
@@ -119,7 +122,15 @@ function Home() {
         </div>
       </header>
       <div className="wrap">
-        {online ? <Session lang={lang} /> : <Offline lang={lang} />}
+        <FieldMode.Provider value={setCapture}>
+          {capture ? (
+            <FieldForm capture={capture} lang={lang} online={online} />
+          ) : online ? (
+            <Session lang={lang} />
+          ) : (
+            <Offline lang={lang} />
+          )}
+        </FieldMode.Provider>
         {online && (
           <footer>
             <span role="status" className={query.isSuccess ? "online" : ""}>

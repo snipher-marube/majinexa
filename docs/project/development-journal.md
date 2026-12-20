@@ -111,3 +111,9 @@ Implemented frontend production manifest, local icons, vite-plugin-pwa 2.0.0, De
 33 pytest cases, Ruff, mypy, OpenAPI validation, ESLint, Vitest, build, 10 regular Chromium checks and two PWA checks passed. Browser fixtures simulate account data. Operating system installation was not exercised. Live drafts are not durable. Next address account-scoped offline storage and agree receipt retention before pilot.
 
 Suggested commit — feat: add an offline shell and retry-safe registry writes
+
+### 2026-12-20 • Phase 5 field drafts
+PR #16 merged. Reuse the asset form, Dexie and transactional receipts. Explicitly enter capture mode online, allow encrypted offline saves, require current manager access to review and send, retain failed submissions with stable UUIDs, and check isolation after sign-out, account changes and revocation. No background submissions or offline browsing of records.
+
+Added the manager-only key endpoint, owner check, Dexie version 2, field mode, shared asset fields and registration review UI. Updated backend and production browser tests, README, architecture, threat model, API and tracking files. No new dependency or server migration. The first UI refactor had a JSX syntax error in nested fields, fixed before verification. uv run pytest passed 34 cases. Ruff, mypy, schema checks, frontend build, lint and Vitest passed. Three production PWA tests and ten regular Chromium tests passed including tamper isolation, reload, account changes, revoked key access and failed upload retry. Browser tests use simulated responses. Existing large lazy map bundle warning remains. Review secret rotation and storage eviction before deployment. Next handle incremental synchronization and conflicts.
+Suggested commit — feat: collect encrypted asset drafts offline and retry reviewed submissions
