@@ -28,6 +28,7 @@
 
 ### Phase 2 — Institutional identity and access management
 - [x] Select local accounts and operator-verified first managers without public registration.
+- [x] Implement audited operator recovery and account-owner session history.
 - [ ] Validate revocation and recovery policy with institutional owners.
 - [ ] Validate proposed manager and viewer permissions with institutional owners.
 

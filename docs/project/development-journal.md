@@ -67,3 +67,10 @@ Reproduce real browser login via Vite with both local accounts, verify cookies a
 Reproduced HTML 403 for both roles. Explicit changeOrigin false in frontend/vite.config.ts restored login through port 5173 with manager controls restricted to managers. Updated Session errors, Playwright config and browser coverage, workflow, troubleshooting and tracking docs. Documented standing PR authorization in AGENTS.md and PROJECT_PLAN.md. First proxy test reached Django but Chromium discarded the response body. Assert the JSON content type and displayed error to distinguish HTML CSRF rejection. ESLint, build and Vitest passed. Suggested commit — fix: preserve browser host for Django session authentication.
 
 All four Chromium checks passed on isolated ports with TEST_DJANGO_PROXY=1. Strict MkDocs passed.
+
+### 2026-12-20 • Phase 2 account recovery and audit
+PR #10 merged at 832502f. Add local operator-verified password recovery and private account events. Require validation, rollback on audit failure, invalidation of prior sessions and access limited to the account owner. Test with synthetic users only. Do not infer institutional policy approval.
+
+Added accounts model, migration 0006, session API events, owner-only history, recover_account command, backend tests, React activity panel and Playwright coverage. Updated setup, data architecture, API, threat model and project tracking. No new dependencies. Initial sandbox migration generation warned about database access. Rechecked with local PostGIS access. uv run backend/manage.py migrate applied 0006 and makemigrations --check found no drift. uv run pytest -q passed 18 tests including rollback and two-session invalidation. Ruff, mypy, OpenAPI validation, pnpm lint, build, Vitest and five Playwright tests passed. Activity rendering used mock events. Proxy check used Django. Next confirm recovery authority and audit retention with institutional owners. No existing passwords changed.
+
+Suggested commit — feat: add audited account recovery and private session history

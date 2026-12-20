@@ -9,6 +9,8 @@ from rest_framework.response import Response
 from rest_framework.throttling import AnonRateThrottle
 from rest_framework.views import APIView
 
+from .models import AccountEvent
+
 
 class SessionInfo(serializers.Serializer):
     user_id = serializers.UUIDField()
@@ -23,7 +25,9 @@ class CurrentSession(APIView):
 
     @extend_schema(request=None, responses={204: None})
     def delete(self, request):
+        user = request.user
         logout(request)
+        AccountEvent.objects.create(user=user, action=AccountEvent.Action.SIGN_OUT)
         return Response(status=204)
 
 
@@ -64,4 +68,5 @@ class SignIn(APIView):
         if user is None:
             return Response({"detail": "Invalid credentials."}, status=403)
         login(request, user)
+        AccountEvent.objects.create(user=user, action=AccountEvent.Action.SIGN_IN)
         return Response({"user_id": user.pk})

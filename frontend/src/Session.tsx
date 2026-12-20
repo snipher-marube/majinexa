@@ -1,3 +1,4 @@
+import Activity from "./Activity";
 import Memberships from "./Memberships";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
@@ -147,6 +148,20 @@ export default function Session({ lang }: { lang: "en" | "sw" }) {
             {labels[session.data ? 4 : 3]}
           </button>
         </form>
+      )}
+      {session.data === false && !session.isError && (
+        <p className="mt-4">
+          {lang === "en"
+            ? "Forgot your password? Contact your institution’s account operator for identity verification."
+            : "Umesahau nenosiri? Wasiliana na msimamizi wa akaunti wa taasisi yako ili kuthibitisha utambulisho wako."}
+        </p>
+      )}
+      {session.data && !session.isError && (
+        <Activity
+          key={`activity-${session.data}`}
+          user={session.data}
+          lang={lang}
+        />
       )}
       {session.data && !session.isError && (
         <Memberships key={session.data} user={session.data} lang={lang} />
