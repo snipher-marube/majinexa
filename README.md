@@ -34,3 +34,9 @@ Select **Show map** to see markers for the current register page. Pan or zoom, t
 ### Administrative boundaries
 
 In a development organization, open **Administrative boundaries** as a manager. Import the [synthetic GeoJSON example](docs/examples/sample-boundary.geojson) once. Select **TEST-01** to filter the list, then **Show map** to inspect the outline. **Download GeoJSON** exports the selected boundary. **All areas** clears the selection. The example rectangle has no official standing.
+
+## Preview the offline shell
+
+Run `make setup`, then `make backend`. In another terminal run `make pwa` and open http://127.0.0.1:4178. Wait for the service worker to activate before testing offline reload. Use the browser install action where supported. The normal Vite development server does not install a worker.
+
+The shell and language preference are available offline. The register requires a live session. A disconnection can discard unsaved input. Reconnect and check recent changes before submitting again. Always sign out while online before handing over a shared device.

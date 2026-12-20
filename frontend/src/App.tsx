@@ -1,3 +1,9 @@
+import Offline from "./Offline";
+import {
+  languagePreference,
+  rememberLanguage,
+  type Language,
+} from "./preferences";
 import Session from "./Session";
 import { useState, useEffect } from "react";
 import { BrowserRouter, Routes, Route } from "react-router";
@@ -27,13 +33,42 @@ const labels = {
   ],
 };
 function Home() {
-  const [lang, setLang] = useState<"en" | "sw">("en");
+  const [lang, setLang] = useState<Language>("en");
+  const [online, setOnline] = useState(navigator.onLine);
+  const [chosen, choose] = useState(false);
+  useEffect(() => {
+    let active = true;
+    if (!chosen)
+      void languagePreference().then((value) => {
+        if (active) setLang(value);
+      });
+    return () => {
+      active = false;
+    };
+  }, [chosen]);
+  useEffect(() => {
+    const disconnect = () => {
+      client.clear();
+      setOnline(false);
+    };
+    const reconnect = () => {
+      setOnline(true);
+      void client.invalidateQueries({ queryKey: ["ready"] });
+    };
+    window.addEventListener("offline", disconnect);
+    window.addEventListener("online", reconnect);
+    return () => {
+      window.removeEventListener("offline", disconnect);
+      window.removeEventListener("online", reconnect);
+    };
+  }, []);
   useEffect(() => {
     document.documentElement.lang = lang;
   }, [lang]);
   const [, , checking, ready, down, retry] = labels[lang];
   const query = useQuery({
     queryKey: ["ready"],
+    enabled: online,
     queryFn: readiness,
     retry: false,
     networkMode: "always",
@@ -60,7 +95,12 @@ function Home() {
           <button
             className="language focus-visible:underline"
             lang={lang === "en" ? "sw" : "en"}
-            onClick={() => setLang(lang === "en" ? "sw" : "en")}
+            onClick={() => {
+              const next = lang === "en" ? "sw" : "en";
+              choose(true);
+              setLang(next);
+              void rememberLanguage(next);
+            }}
           >
             <svg
               aria-hidden="true"
@@ -79,18 +119,20 @@ function Home() {
         </div>
       </header>
       <div className="wrap">
-        <Session lang={lang} />
-        <footer>
-          <span role="status" className={query.isSuccess ? "online" : ""}>
-            {query.isFetching ? checking : query.isSuccess ? ready : down}
-          </span>
-          <button
-            disabled={query.isFetching}
-            onClick={() => void query.refetch()}
-          >
-            {retry}
-          </button>
-        </footer>
+        {online ? <Session lang={lang} /> : <Offline lang={lang} />}
+        {online && (
+          <footer>
+            <span role="status" className={query.isSuccess ? "online" : ""}>
+              {query.isFetching ? checking : query.isSuccess ? ready : down}
+            </span>
+            <button
+              disabled={query.isFetching}
+              onClick={() => void query.refetch()}
+            >
+              {retry}
+            </button>
+          </footer>
+        )}
       </div>
     </main>
   );

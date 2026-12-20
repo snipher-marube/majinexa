@@ -205,3 +205,59 @@ def test_bad_boundaries(client, team, ring):
     path = url(team[0]) + "boundaries/"
     assert upload(client, path, feature).status_code == 400
     assert not client.get(path).json()["count"]
+
+
+def test_idempotent_operations(client, team):
+    from uuid import uuid4
+
+    from .models import WriteReceipt
+
+    org, other, viewer = team
+    base = url(org)
+    key = str(uuid4())
+
+    def post(payload, operation=key):
+        return client.post(base, payload, HTTP_IDEMPOTENCY_KEY=operation)
+
+    assert post(data, "bad").status_code == 400
+    with (
+        patch.object(WriteReceipt.objects, "create", side_effect=RuntimeError),
+        pytest.raises(RuntimeError),
+    ):
+        post(data)
+    assert not Asset.objects.exists()
+    assert not StatusEvent.objects.exists()
+    first = post(data)
+    assert first.status_code == 201
+    assert post({**data, "name": "Different"}).status_code == 409
+    path = base + first.json()["id"] + "/status/"
+
+    def update(state, operation):
+        return client.patch(
+            path,
+            {"status": state},
+            content_type="application/json",
+            HTTP_IDEMPOTENCY_KEY=operation,
+        )
+
+    assert update("down", key).status_code == 409
+    second = str(uuid4())
+    changed = update("down", second)
+    assert changed.status_code == 200
+    assert update("limited", str(uuid4())).status_code == 200
+    replay = post(data)
+    assert replay.status_code == 201 and replay["Idempotency-Replayed"] == "true"
+    assert replay.json() == first.json()
+    assert update("down", second).json() == changed.json()
+    assert Asset.objects.get().status == "limited"
+    assert StatusEvent.objects.count() == 3
+    assert WriteReceipt.objects.count() == 3
+    manager = Membership.objects.get(organization=org, role="manager")
+    manager.delete()
+    assert post(data).status_code == 403
+    assert update("down", second).status_code == 403
+    client.force_login(viewer)
+    Membership.objects.filter(user=viewer, organization=org).update(role="manager")
+    assert post(data).status_code == 400
+    Membership.objects.create(user=viewer, organization=other, role="manager")
+    assert client.post(url(other), data, HTTP_IDEMPOTENCY_KEY=key).status_code == 201

@@ -16,6 +16,7 @@ test("mobile registration and status history in both languages", async ({
     longitude: 36.8,
   };
   let created = false;
+  let operation = "";
   await page.route("**/api/v1/**", (route) => {
     const request = route.request();
     const path = new URL(request.url()).pathname;
@@ -39,10 +40,18 @@ test("mobile registration and status history in both languages", async ({
       return send({ count: created ? 1 : 0, results: created ? [asset] : [] });
     expect(request.headers()["x-csrftoken"]).toBe("test");
     if (request.method() === "POST") {
+      const key = request.headers()["idempotency-key"];
+      expect(key).toMatch(/^[a-f0-9-]{36}$/);
+      if (!operation) {
+        operation = key;
+        return route.abort("failed");
+      }
+      expect(key).toBe(operation);
       expect(request.postData()).toContain("BH-01");
       created = true;
     }
     if (request.method() === "PATCH") {
+      expect(request.headers()["idempotency-key"]).not.toBe(operation);
       expect(request.postData()).toContain("working");
       asset.status = "working";
     }
@@ -58,6 +67,10 @@ test("mobile registration and status history in both languages", async ({
     )
       await page.locator('input[name="' + name + '"]').fill(String(value));
   }
+  await page
+    .getByRole("button", { name: "Register asset", exact: true })
+    .click();
+  await expect(page.getByRole("alert")).toBeVisible();
   await page
     .getByRole("button", { name: "Register asset", exact: true })
     .click();

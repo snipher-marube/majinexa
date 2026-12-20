@@ -70,11 +70,13 @@
 
 ### Phase 5 — Offline synchronization
 
-- [ ] Progressive Web App.
+- [x] Progressive Web App shell and production offline checks.
+- [x] Store the language preference in IndexedDB.
 - [ ] IndexedDB storage.
 - [ ] Offline data collection.
 - [ ] Persistent synchronization queue.
-- [ ] Idempotent API operations.
+- [x] Idempotent asset registration and status changes.
+- [ ] Set receipt retention and retry windows before pilot.
 - [ ] Incremental synchronization.
 - [ ] Conflict resolution.
 - [ ] Retry mechanisms.

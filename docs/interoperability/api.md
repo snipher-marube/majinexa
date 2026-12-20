@@ -65,3 +65,7 @@ Manager POST accepts application/geo+json or application/json with the CSRF head
 A successful import returns 201. The server creates missing units or links matching codes when name and level agree. Existing parent links survive. New units have no parent. Conflicts and invalid features reject the entire batch with 400. The profile excludes custom properties and asset records. No geometry replacement is exposed.
 
 On the assets collection, unit={unit_id} limits results to points intersecting that boundary, including its edges. A bbox further narrows the selection. Foreign unit IDs return 404.
+
+## Retrying asset writes
+
+For asset POST and status PATCH, send an Idempotency-Key header containing a UUID. Reuse the key only with the same validated input and target. The first success returns 201 or 200 respectively. A replay returns the original body and status with Idempotency-Replayed set to true. Invalid UUIDs return 400 and conflicting reuse returns 409. Current authorization is required even for replay. Omitting the header retains the original API behavior.

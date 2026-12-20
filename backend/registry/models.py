@@ -54,3 +54,19 @@ class Boundary(models.Model):
     source = models.CharField(max_length=240)
     imported_by = models.ForeignKey(User, on_delete=models.PROTECT)
     imported_at = models.DateTimeField(auto_now_add=True)
+
+
+class WriteReceipt(models.Model):
+    organization = models.ForeignKey(Organization, on_delete=models.PROTECT)
+    actor = models.ForeignKey(User, on_delete=models.PROTECT)
+    key = models.UUIDField()
+    fingerprint = models.CharField(max_length=64)
+    response = models.JSONField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["organization", "actor", "key"], name="registry_operation_key"
+            )
+        ]
