@@ -6,8 +6,9 @@ from django.views.decorators.csrf import ensure_csrf_cookie
 from rest_framework import generics, serializers
 from rest_framework.pagination import PageNumberPagination
 
-from .models import AdministrativeUnit, Organization
+from .models import AdministrativeUnit, Membership, MembershipEvent, Organization
 from .services import create_unit
+from .sessions import CsrfToken, CurrentSession, SignIn
 
 
 class Page(PageNumberPagination):
@@ -63,7 +64,42 @@ class Units(generics.ListCreateAPIView):
             raise serializers.ValidationError(exc.messages) from exc
 
 
+class EventSerializer(serializers.ModelSerializer):
+    actor_id = serializers.UUIDField(read_only=True, allow_null=True)
+    recipient_id = serializers.UUIDField(read_only=True)
+
+    class Meta:
+        model = MembershipEvent
+        fields = ("id", "action", "actor_id", "recipient_id", "role", "created_at")
+
+
+@method_decorator(never_cache, name="dispatch")
+class MembershipHistory(generics.ListAPIView):
+    serializer_class = EventSerializer
+    pagination_class = Page
+
+    def get_queryset(self):
+        org = get_object_or_404(
+            Organization.objects.filter(
+                membership__user=self.request.user,
+                membership__user__is_active=True,
+                membership__role=Membership.Role.MANAGER,
+            ),
+            pk=self.kwargs["organization_id"],
+        )
+        return MembershipEvent.objects.filter(organization=org).order_by(
+            "-created_at", "-pk"
+        )
+
+
 urlpatterns = [
+    path("session/", CurrentSession.as_view()),
+    path("session/csrf/", CsrfToken.as_view()),
+    path("session/login/", SignIn.as_view()),
     path("organizations/", Organizations.as_view()),
     path("organizations/<uuid:organization_id>/units/", Units.as_view()),
+    path(
+        "organizations/<uuid:organization_id>/membership-events/",
+        MembershipHistory.as_view(),
+    ),
 ]

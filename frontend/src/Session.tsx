@@ -1,0 +1,144 @@
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useState, type FormEvent } from "react";
+
+const url = "/api/v1/session/";
+const copy = {
+  en: [
+    "Institutional account",
+    "Username",
+    "Password",
+    "Sign in",
+    "Sign out",
+    "Signed in",
+    "Unable to verify your session. Try again.",
+    "Check your username and password.",
+    "Try again",
+    "Too many attempts. Wait a minute.",
+  ],
+  sw: [
+    "Akaunti ya taasisi",
+    "Jina la mtumiaji",
+    "Nenosiri",
+    "Ingia",
+    "Toka",
+    "Umeingia",
+    "Imeshindikana kuthibitisha kipindi chako. Jaribu tena.",
+    "Kagua jina la mtumiaji na nenosiri.",
+    "Jaribu tena",
+    "Majaribio mengi. Subiri dakika moja.",
+  ],
+};
+async function current() {
+  const response = await fetch(url, {
+    cache: "no-store",
+    signal: AbortSignal.timeout(8000),
+  });
+  if (response.status === 403) return false;
+  if (!response.ok || !(await response.json()).user_id) throw Error();
+  return true;
+}
+export default function Session({ lang }: { lang: "en" | "sw" }) {
+  const labels = copy[lang];
+  const client = useQueryClient();
+  const session = useQuery({
+    queryKey: ["session"],
+    queryFn: current,
+    retry: false,
+    networkMode: "always",
+  });
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState(0);
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const signed = session.data;
+    const form = event.currentTarget;
+    setBusy(true);
+    setError(0);
+    try {
+      const csrf = await fetch(url + "csrf/", {
+        cache: "no-store",
+        signal: AbortSignal.timeout(8000),
+      });
+      const token = document.cookie
+        .split("; ")
+        .find((v) => v.startsWith("csrftoken="))
+        ?.split("=")[1];
+      if (!csrf.ok || !token) throw Error();
+      const response = await fetch(signed ? url : url + "login/", {
+        method: signed ? "DELETE" : "POST",
+        headers: { "X-CSRFToken": token },
+        body: signed ? undefined : new FormData(form),
+        signal: AbortSignal.timeout(10000),
+      });
+      if (response.ok) {
+        form.reset();
+        client.clear();
+      } else
+        setError(
+          response.status === 429
+            ? 9
+            : !signed && response.status === 403
+              ? 7
+              : 6,
+        );
+    } catch {
+      setError(6);
+    } finally {
+      setBusy(false);
+      void session.refetch();
+    }
+  }
+  return (
+    <section className="mt-6 rounded-2xl border border-teal-200 bg-white p-8">
+      <h2 className="text-xl font-semibold">{labels[0]}</h2>
+      {session.isError ? (
+        <>
+          <p role="alert">{labels[6]}</p>
+          <button
+            className="underline py-3"
+            onClick={() => void session.refetch()}
+          >
+            {labels[8]}
+          </button>
+        </>
+      ) : session.isPending ? (
+        <p>…</p>
+      ) : (
+        <form className="mt-4 grid gap-4" onSubmit={submit}>
+          {session.data ? (
+            <p>{labels[5]}</p>
+          ) : (
+            <>
+              <label>
+                {labels[1]}
+                <input
+                  className="block border rounded p-2 w-full"
+                  name="username"
+                  autoComplete="username"
+                  required
+                />
+              </label>
+              <label>
+                {labels[2]}
+                <input
+                  className="block border rounded p-2 w-full"
+                  name="password"
+                  type="password"
+                  autoComplete="current-password"
+                  required
+                />
+              </label>
+            </>
+          )}
+          {error !== 0 && <p role="alert">{labels[error]}</p>}
+          <button
+            className="justify-self-start bg-teal-800 text-white rounded-lg px-5 py-3 disabled:opacity-60"
+            disabled={busy}
+          >
+            {labels[session.data ? 4 : 3]}
+          </button>
+        </form>
+      )}
+    </section>
+  );
+}

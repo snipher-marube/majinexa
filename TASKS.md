@@ -26,7 +26,8 @@
 - [x] Implement health and readiness endpoints.
 
 ### Phase 2 — Institutional identity and access management
-- [ ] Confirm identity source, first-manager provisioning and revocation policy before enabling account access.
+- [x] Select local accounts and operator-verified first managers without public registration.
+- [ ] Validate revocation and recovery policy with institutional owners.
 - [ ] Validate proposed manager and viewer permissions with institutional owners.
 
 - [x] Custom user model.
@@ -38,7 +39,8 @@
 - [ ] Audit logging.
 - [x] Audit grants and revocations and record unit creators.
 - [x] Enforce scoped organization and geography reads and manager-only creation.
-- [ ] Complete session lifecycle, provisioning and operator audit review.
+- [x] Implement session inspection, sign-in, logout, initial provisioning and manager history.
+- [ ] Add membership administration for existing organizations.
 - [x] Configurable administrative geography.
 
 ### Phase 3 — Water infrastructure registry

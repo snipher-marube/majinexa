@@ -31,3 +31,10 @@ Changed backend/accounts models, services, API, tests and migrations 0003–0004
 Suggested commit — feat: scope administrative geography and audit membership revocation
 
 Ruff check and format, spectacular --validate --fail-on-warn, mkdocs build --strict and git diff --check passed.
+
+### 2026-12-20 • Phase 2 session and audit review
+Verified merge of PR #8 at 8f39941. Implement provider-independent current-session inspection, CSRF-protected logout and manager-only membership history. Require no cached data, no foreign audit disclosure, immediate denial after revocation and session invalidation. Avoid returning personal contact details. Test on PostGIS and validate OpenAPI.
+
+User selected local Django accounts, operator verification and no registration. Updated accounts sessions, API, models, tests, command and migration 0005, Django settings, React Session and App, browser tests, setup, API, data and threat docs and project tracking. No new libraries. Migration applied locally and makemigrations --check clean. Moved NUM_PROXIES into the REST configuration literal to resolve mypy inference. Stubbed the language test session request after a proxy connection warning. uv run --env-file .env pytest -q passed 10 tests. Ruff, mypy, spectacular --validate --fail-on-warn, mkdocs build --strict, pnpm lint, build, Vitest and two mocked Chromium tests passed. Process-local throttling and operator attribution require production review. Next implement existing-organization membership administration.
+
+Suggested commit — feat: provision verified managers and support local sessions and audit review

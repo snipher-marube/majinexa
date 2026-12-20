@@ -45,12 +45,16 @@ class MembershipEvent(models.Model):
     class Action(models.TextChoices):
         GRANT = "grant"
         REVOKE = "revoke"
+        PROVISION = "provision"
 
     action = models.CharField(
         max_length=12, choices=Action.choices, default=Action.GRANT
     )
     organization = models.ForeignKey(Organization, on_delete=models.PROTECT)
-    actor = models.ForeignKey(User, on_delete=models.PROTECT, related_name="+")
+    operator = models.CharField(max_length=150, blank=True)
+    actor = models.ForeignKey(
+        User, null=True, on_delete=models.PROTECT, related_name="+"
+    )
     recipient = models.ForeignKey(User, on_delete=models.PROTECT, related_name="+")
     role = models.CharField(max_length=20)
     created_at = models.DateTimeField(auto_now_add=True)
