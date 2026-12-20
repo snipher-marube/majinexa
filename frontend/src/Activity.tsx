@@ -61,7 +61,7 @@ export default function Activity({
     <div className="mt-5">
       <button
         aria-expanded={open}
-        className="underline py-2"
+        className="underline py-2 focus-visible:decoration-2"
         onClick={() => {
           setOpen(!open);
           setPage(1);

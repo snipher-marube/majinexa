@@ -29,6 +29,7 @@ INSTALLED_APPS = [
     "rest_framework",
     "drf_spectacular",
     "accounts",
+    "registry",
 ]
 AUTH_USER_MODEL = "accounts.User"
 MIDDLEWARE = [

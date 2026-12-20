@@ -33,6 +33,9 @@ def ready(request):
 
 urlpatterns = [
     path("api/v1/", include("accounts.api")),
+    path(
+        "api/v1/organizations/<uuid:organization_id>/assets/", include("registry.api")
+    ),
     path("api/v1/health/", health),
     path("api/v1/ready/", ready),
 ]

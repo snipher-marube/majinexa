@@ -1,0 +1,46 @@
+import uuid
+
+from accounts.models import Organization, User
+from django.contrib.gis.db import models
+
+
+class Status(models.TextChoices):
+    WORKING = "working"
+    LIMITED = "limited"
+    DOWN = "down"
+    UNKNOWN = "unknown"
+
+
+class Asset(models.Model):
+    class Kind(models.TextChoices):
+        BOREHOLE = "borehole"
+        WELL = "well"
+        SPRING = "spring"
+        TAP = "tap"
+        TANK = "tank"
+        OTHER = "other"
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    organization = models.ForeignKey(Organization, on_delete=models.PROTECT)
+    code = models.CharField(max_length=48)
+    name = models.CharField(max_length=120)
+    kind = models.CharField(max_length=20, choices=Kind.choices)
+    status = models.CharField(max_length=20, choices=Status.choices)
+    owner = models.CharField(max_length=120)
+    operator = models.CharField(max_length=120)
+    location = models.PointField(srid=4326)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["organization", "code"], name="asset_org_code"
+            )
+        ]
+
+
+class StatusEvent(models.Model):
+    asset = models.ForeignKey(Asset, on_delete=models.PROTECT)
+    status = models.CharField(max_length=20, choices=Status.choices)
+    actor = models.ForeignKey(User, on_delete=models.PROTECT)
+    created_at = models.DateTimeField(auto_now_add=True)

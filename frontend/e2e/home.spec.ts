@@ -60,6 +60,8 @@ test("manager grants, changes and revokes another account", async ({
   );
   await page.route("**/api/v1/organizations/**", (r) => {
     const req = r.request();
+    if (req.url().includes("/assets/"))
+      return r.fulfill({ json: { results: [], count: 0 } });
     if (!req.url().includes("memberships"))
       return r.fulfill({
         json: { results: [{ id: "org", name: "Demo", role: "manager" }] },
@@ -78,6 +80,7 @@ test("manager grants, changes and revokes another account", async ({
   });
   page.on("dialog", (dialog) => dialog.accept());
   await page.goto("/");
+  await page.getByText("Members", { exact: true }).first().click();
   await page.getByLabel("Existing account ID").fill("peer");
   await expect(page.getByText("Revoke access")).toHaveCount(0);
   await page.getByText("Grant access").click();
@@ -86,7 +89,7 @@ test("manager grants, changes and revokes another account", async ({
   await page.getByText("Revoke access").click();
   await expect(page.getByText("peer")).toHaveCount(0);
   await page.getByText("Kiswahili").click();
-  await expect(page.getByText("Wanachama")).toBeVisible();
+  await expect(page.getByText("Wanachama", { exact: true })).toBeVisible();
 });
 
 test("Vite preserves the browser origin for Django login", async ({ page }) => {

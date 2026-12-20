@@ -18,3 +18,5 @@ pnpm exec playwright test
 ```
 
 The browser test simulates readiness. Separately query /api/v1/ready/ against a live backend. CI packages static previews and a CycloneDX inventory. Deployment requires approval.
+
+For the registry, run uv run pytest backend/registry. The browser register test uses a simulated service to exercise mobile data entry, status changes and Kiswahili. The backend suite checks real PostGIS storage, isolation, code uniqueness and transaction rollback. With the Unslop skill installed, run node ~/.codex/skills/unslop/scripts/detect-ui.mjs frontend/src and run its audit-render.mjs against the Vite URL. The default render check covers the signed-out page.

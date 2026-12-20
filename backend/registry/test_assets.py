@@ -1,0 +1,97 @@
+from unittest.mock import patch
+
+import pytest
+from accounts.models import Membership, Organization, User
+
+from .models import Asset, StatusEvent
+
+pytestmark = pytest.mark.django_db
+
+
+@pytest.fixture
+def team(client):
+    manager, viewer = [User.objects.create_user(username=n) for n in ("lead", "viewer")]
+    org, other = [Organization.objects.create(name=n) for n in ("A", "B")]
+    for user, role in [(manager, "manager"), (viewer, "viewer")]:
+        Membership.objects.create(organization=org, user=user, role=role)
+    client.force_login(manager)
+    return org, other, viewer
+
+
+def url(org):
+    return f"/api/v1/organizations/{org.pk}/assets/"
+
+
+data = dict(
+    code="bh-01",
+    name="Test pump",
+    kind="borehole",
+    owner="Test county",
+    operator="Test group",
+    latitude=-1.29,
+    longitude=36.81,
+    status="working",
+)
+
+
+def test_register(client, team):
+    org, other, viewer = team
+    base = url(org)
+    assert client.get(url(other)).status_code == 404
+    assert client.post(url(other), data).status_code == 403
+    response = client.post(base, data)
+    assert response.status_code == 201
+    asset = Asset.objects.get()
+    assert asset.location.coords == (36.81, -1.29)
+    assert response.json()["code"] == "BH-01"
+    assert client.post(base, {**data, "code": "BH-01"}).status_code == 400
+    endpoint = base + str(asset.pk) + "/"
+
+    def update():
+        return client.patch(
+            endpoint + "status/", {"status": "down"}, content_type="application/json"
+        )
+
+    with (
+        patch.object(StatusEvent.objects, "create", side_effect=RuntimeError),
+        pytest.raises(RuntimeError),
+    ):
+        update()
+    asset.refresh_from_db()
+    assert asset.status == "working"
+    assert update().status_code == 200
+    assert update().status_code == 200
+    client.force_login(viewer)
+    assert [
+        row["status"] for row in client.get(endpoint + "history/").json()["results"]
+    ] == ["down", "working"]
+    assert client.get(base).json()["count"] == 1
+    assert client.post(base, data).status_code == 403
+    assert update().status_code == 403
+    Membership.objects.create(user=viewer, organization=other, role="manager")
+    assert client.post(url(other), data).status_code == 201
+    assert client.get(url(other) + str(asset.pk) + "/history/").status_code == 404
+    assert (
+        client.patch(
+            url(other) + str(asset.pk) + "/status/",
+            {"status": "limited"},
+            content_type="application/json",
+        ).status_code
+        == 404
+    )
+
+
+@pytest.mark.parametrize(
+    "invalid",
+    [
+        {"latitude": 91},
+        {"longitude": 181},
+        {"latitude": "NaN"},
+        {"code": " "},
+        {"kind": "invalid"},
+        {"status": "invalid"},
+    ],
+)
+def test_invalid(client, team, invalid):
+    assert client.post(url(team[0]), {**data, **invalid}).status_code == 400
+    assert not Asset.objects.exists()

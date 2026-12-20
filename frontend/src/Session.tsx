@@ -1,3 +1,4 @@
+import Survey from "./Survey";
 import Activity from "./Activity";
 import Memberships from "./Memberships";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -99,73 +100,85 @@ export default function Session({ lang }: { lang: "en" | "sw" }) {
     }
   }
   return (
-    <section className="mt-6 rounded-2xl border border-teal-200 bg-white p-8">
-      <h2 className="text-xl font-semibold">{labels[0]}</h2>
-      {session.isError ? (
-        <>
-          <p role="alert">{labels[6]}</p>
-          <button
-            className="underline py-3"
-            onClick={() => void session.refetch()}
-          >
-            {labels[8]}
-          </button>
-        </>
-      ) : session.isPending ? (
-        <p>…</p>
-      ) : (
-        <form className="mt-4 grid gap-4" onSubmit={submit}>
-          {session.data ? (
-            <p>{labels[5]}</p>
-          ) : (
-            <>
-              <label>
-                {labels[1]}
-                <input
-                  className="block border rounded p-2 w-full"
-                  name="username"
-                  autoComplete="username"
-                  required
-                />
-              </label>
-              <label>
-                {labels[2]}
-                <input
-                  className="block border rounded p-2 w-full"
-                  name="password"
-                  type="password"
-                  autoComplete="current-password"
-                  required
-                />
-              </label>
-            </>
-          )}
-          {error !== 0 && <p role="alert">{labels[error]}</p>}
-          <button
-            className="justify-self-start bg-teal-800 text-white rounded-lg px-5 py-3 disabled:opacity-60"
-            disabled={busy}
-          >
-            {labels[session.data ? 4 : 3]}
-          </button>
-        </form>
-      )}
-      {session.data === false && !session.isError && (
-        <p className="mt-4">
-          {lang === "en"
-            ? "Forgot your password? Contact your institution’s account operator for identity verification."
-            : "Umesahau nenosiri? Wasiliana na msimamizi wa akaunti wa taasisi yako ili kuthibitisha utambulisho wako."}
-        </p>
-      )}
-      {session.data && !session.isError && (
-        <Activity
-          key={`activity-${session.data}`}
-          user={session.data}
-          lang={lang}
-        />
-      )}
-      {session.data && !session.isError && (
-        <Memberships key={session.data} user={session.data} lang={lang} />
-      )}
+    <section className={session.data ? "workspace" : "entry"}>
+      {!session.data && <Survey lang={lang} />}
+      <div className={session.data ? "identity" : "credentials"}>
+        {!session.data && (
+          <>
+            <p className="eyebrow">{labels[0]}</p>
+            <h2>{labels[3]}</h2>
+          </>
+        )}
+        {session.isError ? (
+          <>
+            <p role="alert">{labels[6]}</p>
+            <button
+              className="underline py-3"
+              onClick={() => void session.refetch()}
+            >
+              {labels[8]}
+            </button>
+          </>
+        ) : session.isPending ? (
+          <p>…</p>
+        ) : (
+          <form className="mt-4 grid gap-4" onSubmit={submit}>
+            {session.data ? (
+              <p>{labels[5]}</p>
+            ) : (
+              <>
+                <label>
+                  {labels[1]}
+                  <input
+                    className="block border rounded p-2 w-full"
+                    name="username"
+                    autoComplete="username"
+                    required
+                  />
+                </label>
+                <label>
+                  {labels[2]}
+                  <input
+                    className="block border rounded p-2 w-full"
+                    name="password"
+                    type="password"
+                    autoComplete="current-password"
+                    required
+                  />
+                </label>
+              </>
+            )}
+            {error !== 0 && <p role="alert">{labels[error]}</p>}
+            <button
+              className={
+                session.data
+                  ? "underline focus-visible:decoration-2"
+                  : "primary focus-visible:underline"
+              }
+              disabled={busy}
+            >
+              {labels[session.data ? 4 : 3]}
+            </button>
+          </form>
+        )}
+        {session.data === false && !session.isError && (
+          <p className="mt-4">
+            {lang === "en"
+              ? "Forgot your password? Contact your institution’s account operator for identity verification."
+              : "Umesahau nenosiri? Wasiliana na msimamizi wa akaunti wa taasisi yako ili kuthibitisha utambulisho wako."}
+          </p>
+        )}
+        {session.data && !session.isError && (
+          <Activity
+            key={`activity-${session.data}`}
+            user={session.data}
+            lang={lang}
+          />
+        )}
+        {session.data && !session.isError && (
+          <Memberships key={session.data} user={session.data} lang={lang} />
+        )}
+      </div>
     </section>
   );
 }

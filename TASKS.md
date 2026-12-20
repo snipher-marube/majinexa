@@ -46,15 +46,16 @@
 - [x] Configurable administrative geography.
 
 ### Phase 3 — Water infrastructure registry
+- [ ] Validate provisional categories, status vocabulary and coordinate disclosure with institutions.
 
-- [ ] Water infrastructure classification.
-- [ ] Water asset registration.
-- [ ] Unique asset identifiers.
-- [ ] Operational status.
-- [ ] Ownership and management information.
-- [ ] Geospatial coordinates.
-- [ ] Asset history.
-- [ ] Data validation.
+- [x] Water infrastructure classification.
+- [x] Water asset registration.
+- [x] Unique asset identifiers.
+- [x] Operational status.
+- [x] Ownership and management information.
+- [x] Geospatial coordinates.
+- [x] Asset history.
+- [x] Data validation.
 
 ### Phase 4 — Geospatial services
 

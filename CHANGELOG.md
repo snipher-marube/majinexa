@@ -22,3 +22,5 @@ Planning and discovery started.
 - Fixed Vite host forwarding for session login and separated request rejection from password errors.
 
 - Added operator-assisted password recovery, prior session invalidation and bilingual private account activity.
+
+- Introduced the bilingual water asset registry with scoped creation, operational status history and PostGIS coordinates. Redesigned sign-in and moved membership administration below the register.
