@@ -83,3 +83,11 @@ Implemented backend/registry, registry.0001, routes, frontend Register and Surve
 Initial migration generation lacked sandbox database access. With access, uv run backend/manage.py migrate succeeded and makemigrations --check found no drift. All 25 pytest cases passed. OpenAPI validation, mypy, Ruff, ESLint, build and Vitest passed. An ambiguous Wanachama assertion matched the new refresh label too. Targeting the exact heading resolved it. All six Chromium checks passed. Live demo manager and viewer sessions confirmed role-specific controls without inserting demo assets. Status history is online only. Next address accessible maps and spatial queries. Institutional vocabulary, coordinate disclosure and recovery policy are unvalidated.
 
 Suggested commit — feat: add the bilingual water asset register and survey sign-in
+
+### 2026-12-20 • Phase 4 spatial register
+PR #12 merged. Add organization-scoped bounding boxes and a lazy MapLibre view linked to the paginated register. Require no external requests by default, explicit tile configuration, accessible list, validated geographic bounds and browser checks. Retain the approved survey palette and row hierarchy.
+
+Added registry/spatial.py and API tests, frontend AssetMap, register controls, styles, map tests, pnpm lockfile, setup, privacy, API and tracking documentation. MapLibre GL JS 5.24.2 uses the existing point index via the Django collection API. DRF needs an OpenAPI annotation on get for this generic view. Checked the generated bbox parameter. Corrected a clipped attribution button after screenshot inspection. The map bundle triggers a Vite size warning at 1.03 MB minified, about 275 KB gzip. It loads only on request. No external tiles configured or tested.
+
+uv run pytest passed 26 cases. mypy, Ruff, spectacular --validate --fail-on-warn, pnpm lint, build, Vitest and nine Chromium checks passed. Mock assets exercised MapLibre at 420, 768 and 1280 pixels, marker focus, coordinate-only filtering and WebGL fallback. Unslop dashboard source score stayed at zero. Next implement administrative boundaries with provenance and scoped exchange.
+Suggested commit — feat: map registered assets and filter by geographic bounds

@@ -146,3 +146,5 @@ Session testing now covers the development proxy in CI.
 Phase 2 includes local operator-assisted recovery and private account activity. Institutional policy validation remains open.
 
 Phase 3 online register implemented with a bilingual field interface. Phase 4 will build mapping on the same scoped PostGIS records.
+
+Phase 4 spatial register implemented. Administrative boundary management, GeoJSON exchange and measured offline tile feasibility remain open.

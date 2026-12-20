@@ -9,12 +9,13 @@ from django.shortcuts import get_object_or_404
 from django.urls import path
 from django.utils.decorators import method_decorator
 from django.views.decorators.cache import never_cache
-from drf_spectacular.utils import extend_schema
+from drf_spectacular.utils import OpenApiParameter, extend_schema, extend_schema_view
 from rest_framework import generics, serializers
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from .models import Asset, Status, StatusEvent
+from .spatial import within_bounds
 
 
 class StatusInput(serializers.Serializer):
@@ -74,12 +75,24 @@ def visible_assets(request, organization_id):
 
 
 @method_decorator(never_cache, name="dispatch")
+@extend_schema_view(
+    get=extend_schema(
+        parameters=[
+            OpenApiParameter(
+                "bbox",
+                str,
+                description="WGS84 west,south,east,north, inclusive. West greater than east crosses the antimeridian.",
+            )
+        ]
+    )
+)
 class Register(generics.ListCreateAPIView):
     serializer_class = AssetData
     pagination_class = Page
 
     def get_queryset(self):
-        return visible_assets(self.request, self.kwargs["organization_id"]).order_by(
+        assets = visible_assets(self.request, self.kwargs["organization_id"])
+        return within_bounds(assets, self.request.query_params.get("bbox")).order_by(
             "-updated_at", "pk"
         )
 

@@ -1,9 +1,30 @@
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 
+const AssetMap = lazy(() =>
+  import("./AssetMap").catch(() => ({
+    default: ({ lang }: { lang: "en" | "sw" }) => (
+      <p role="alert">
+        {lang === "en"
+          ? "Map unavailable. Use the register below."
+          : "Ramani haipatikani. Tumia rejista hapa chini."}
+      </p>
+    ),
+  })),
+);
+const noAssets: Asset[] = [];
 const copy = {
   en: {
     title: "Water assets",
+    map: "Show map",
+    hide: "Hide map",
+    area: "Filter by coordinates",
+    clear: "Clear area",
+    apply: "Apply area",
+    bounds: "West, south, east, north in decimal degrees",
+    none: "No assets in this area",
+    active: "Area filter",
+    badBounds: "Check your coordinates and try again.",
     add: "Register asset",
     name: "Asset name",
     code: "Asset code",
@@ -42,6 +63,15 @@ const copy = {
   },
   sw: {
     title: "Miundombinu ya maji",
+    map: "Onyesha ramani",
+    hide: "Ficha ramani",
+    area: "Chuja kwa viwianishi",
+    clear: "Ondoa kichujio",
+    apply: "Tumia eneo",
+    bounds: "Magharibi, kusini, mashariki, kaskazini kwa digrii desimali",
+    none: "Hakuna vifaa katika eneo hili",
+    active: "Eneo lililochaguliwa",
+    badBounds: "Kagua viwianishi na ujaribu tena.",
     add: "Sajili kifaa",
     name: "Jina la kifaa",
     code: "Msimbo",
@@ -81,7 +111,7 @@ const copy = {
 const states = ["unknown", "working", "limited", "down"] as const;
 const kinds = ["borehole", "well", "spring", "tap", "tank", "other"] as const;
 type Status = (typeof states)[number];
-type Asset = {
+export type Asset = {
   id: string;
   name: string;
   code: string;
@@ -96,7 +126,7 @@ type Labels = typeof copy.en;
 type Page<T> = { results: T[]; count: number; next: string | null };
 async function load<T>(path: string, signal: AbortSignal): Promise<Page<T>> {
   const res = await fetch(path, { signal, cache: "no-store" });
-  if (!res.ok) throw Error();
+  if (!res.ok) throw Error(String(res.status));
   return res.json();
 }
 function History({ url, t, lang }: { url: string; t: Labels; lang: string }) {
@@ -145,9 +175,30 @@ export default function Register({
   const [page, setPage] = useState(1);
   const [adding, setAdding] = useState(false);
   const [opened, open] = useState("");
+  const [showMap, show] = useState(false);
+  const [bbox, setBounds] = useState("");
+  function filter(value: string) {
+    setBounds(value);
+    setPage(1);
+    open("");
+    save.reset();
+  }
+  function select(id: string) {
+    open(id);
+    requestAnimationFrame(() =>
+      document.getElementById("asset-" + id)?.focus(),
+    );
+  }
   const q = useQuery({
-    queryKey: [base, page],
-    queryFn: ({ signal }) => load<Asset>(base + "?page=" + page, signal),
+    queryKey: [base, page, bbox],
+    queryFn: ({ signal }) =>
+      load<Asset>(
+        base +
+          "?page=" +
+          page +
+          (bbox ? "&bbox=" + encodeURIComponent(bbox) : ""),
+        signal,
+      ),
     gcTime: 0,
     retry: false,
     networkMode: "always",
@@ -169,6 +220,7 @@ export default function Register({
       if (!res.ok) throw Error(res.status === 400 ? t.invalid : t.error);
     },
     onSuccess: async () => {
+      if (adding) setBounds("");
       setAdding(false);
       open("");
       setPage(1);
@@ -206,6 +258,58 @@ export default function Register({
           </button>
         )}
       </div>
+      {!adding && (
+        <>
+          <div className="actions">
+            <button
+              className="map-toggle"
+              aria-expanded={showMap}
+              onClick={() => show(!showMap)}
+            >
+              {showMap ? t.hide : t.map}
+            </button>
+            <details className="area">
+              <summary>{t.area}</summary>
+              <form
+                key={bbox}
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  filter(
+                    String(new FormData(e.currentTarget).get("bbox")).trim(),
+                  );
+                }}
+              >
+                <label>
+                  {t.bounds}
+                  <input
+                    name="bbox"
+                    required
+                    defaultValue={bbox}
+                    placeholder="34,-4,42,5"
+                  />
+                </label>
+                <button>{t.apply}</button>
+              </form>
+            </details>
+            {bbox && <button onClick={() => filter("")}>{t.clear}</button>}
+          </div>
+          {bbox && (
+            <p>
+              {t.active} <code>{bbox}</code>
+            </p>
+          )}
+          {showMap && (
+            <Suspense fallback={<p>{t.wait}</p>}>
+              <AssetMap
+                assets={q.isSuccess ? q.data.results : noAssets}
+                lang={lang}
+                select={select}
+                filter={filter}
+              />
+            </Suspense>
+          )}
+        </>
+      )}
       {adding && manager && (
         <form
           className="assetform"
@@ -277,7 +381,7 @@ export default function Register({
       {q.isPending ? (
         <p>{t.wait}</p>
       ) : q.isError ? (
-        <p role="alert">{t.error}</p>
+        <p role="alert">{q.error.message === "400" ? t.badBounds : t.error}</p>
       ) : (
         <>
           {!q.data.count && !adding && (
@@ -293,8 +397,8 @@ export default function Register({
               >
                 <path d="M9 48h46M19 48V22h10v26M13 22h32v8h-7v-3H29M24 22V11l-17 5M24 11l12-4M40 39q4-9 8 0a4 4 0 1 1-8 0Z" />
               </svg>
-              <h2>{t.empty}</h2>
-              {manager && <p>{t.first}</p>}
+              <h2>{bbox ? t.none : t.empty}</h2>
+              {manager && !bbox && <p>{t.first}</p>}
             </div>
           )}
           {q.data.count > 0 && (
@@ -309,6 +413,7 @@ export default function Register({
                 <div key={a.id}>
                   <button
                     className="row record"
+                    id={"asset-" + a.id}
                     aria-expanded={opened === a.id}
                     disabled={adding || save.isPending}
                     onClick={() => {
