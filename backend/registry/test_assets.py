@@ -356,3 +356,53 @@ def test_changes_page(client, team):
     last = client.get(base + "changes/", {"after": page["cursor"]}).json()
     assert not last["has_more"] and last["cursor"] > page["cursor"]
     assert last["results"] == [asset]
+
+
+def test_inspection_history(client, team):
+    from uuid import uuid4
+
+    from .models import Inspection
+
+    org, other, viewer = team
+    asset = client.post(url(org), data).json()
+    suffix = asset["id"] + "/inspections/"
+    path = url(org) + suffix
+    record = {
+        "condition": "poor",
+        "observed_at": "2025-01-01T12:00:00Z",
+        "findings": "Cracked apron",
+        "inspector": str(viewer.pk),
+    }
+    headers = {"HTTP_IDEMPOTENCY_KEY": str(uuid4())}
+    result = client.post(path, record, **headers)
+    assert result.status_code == 201
+    assert Inspection.objects.get().inspector.username == "lead"
+    assert client.post(path, record, **headers)["Idempotency-Replayed"] == "true"
+    assert (
+        client.post(path, {**record, "condition": "fair"}, **headers).status_code == 409
+    )
+    for bad in [
+        {"condition": "down"},
+        {"observed_at": "2999-01-01T00:00:00Z"},
+        {"findings": "  "},
+        {"findings": "X" * 1001},
+    ]:
+        assert client.post(path, {**record, **bad}).status_code == 400
+    assert (
+        client.post(
+            path, {**record, "observed_at": "2024-01-01T00:00:00Z", "condition": "good"}
+        ).status_code
+        == 201
+    )
+    assert client.get(url(org)).json()["results"] == [asset]
+    assert StatusEvent.objects.count() == 1
+    assert client.get(url(other) + suffix).status_code == 404
+    Membership.objects.create(user=viewer, organization=other, role="manager")
+    client.force_login(viewer)
+    response = client.get(path)
+    assert "no-store" in response["Cache-Control"]
+    assert [r["condition"] for r in response.json()["results"]] == ["poor", "good"]
+    assert client.post(path, record).status_code == 403
+    assert client.post(url(other) + suffix, record).status_code == 404
+    Membership.objects.filter(user=viewer, organization=org).delete()
+    assert client.get(path).status_code == 404

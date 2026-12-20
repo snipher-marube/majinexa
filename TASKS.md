@@ -87,8 +87,8 @@
 
 ### Phase 6 — Inspections and incident reporting
 
-- [ ] Field inspections.
-- [ ] Infrastructure condition assessments.
+- [x] Online field inspections with paginated asset history.
+- [x] Infrastructure condition assessments and findings.
 - [ ] Breakdown reporting.
 - [ ] Incident categorization.
 - [ ] Incident status tracking.

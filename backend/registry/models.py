@@ -70,3 +70,25 @@ class WriteReceipt(models.Model):
                 fields=["organization", "actor", "key"], name="registry_operation_key"
             )
         ]
+
+
+class Inspection(models.Model):
+    class Condition(models.TextChoices):
+        GOOD = "good"
+        FAIR = "fair"
+        POOR = "poor"
+        CRITICAL = "critical"
+
+    asset = models.ForeignKey(Asset, on_delete=models.PROTECT)
+    inspector = models.ForeignKey(User, on_delete=models.PROTECT)
+    observed_at = models.DateTimeField()
+    condition = models.CharField(max_length=12, choices=Condition.choices)
+    findings = models.CharField(max_length=1000)
+    recorded_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        indexes = [
+            models.Index(
+                fields=["asset", "-observed_at", "-id"], name="inspection_history"
+            )
+        ]

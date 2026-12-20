@@ -44,6 +44,8 @@ The base path is /api/v1/organizations/{organization_id}/assets/. All endpoints 
 | PATCH | {asset_id}/status/ | Set status with expected_updated_at, returning the updated asset |
 | GET | changes/?after=0 | Current asset snapshots since a cursor |
 | GET | {asset_id}/history/ | Status and recorded time, newest first |
+| GET | {asset_id}/inspections/ | Paginated observations, newest observation first |
+| POST | {asset_id}/inspections/ | Record a condition assessment, returning 201 |
 
 Synthetic registration example
 
@@ -78,3 +80,13 @@ GET /api/v1/organizations/{organization_id}/assets/draft-key/ returns user_id an
 Start GET changes/ with after=0 per organization. The response contains results, cursor and has_more. Persist the returned cursor for the same organization and pass it as after on the next call. Drain pages while has_more is true. Apply results by asset ID even across repeated pages. Membership is checked on every request. This feed covers registration and status changes only.
 
 Status PATCH requires status and expected_updated_at copied exactly from the asset updated_at string. Missing input returns 400. On 409 refresh the record and resolve any differences before submitting a new operation. Older clients must upgrade before editing status.
+
+### Inspection example
+
+Send the observation timestamp with a timezone offset. The browser converts local time to UTC. Future observations and blank findings are rejected. Findings allow up to 1,000 characters. Condition accepts good, fair, poor or critical.
+
+```json
+{"observed_at":"2026-01-20T09:30:00+03:00","condition":"poor","findings":"Crack along the pump apron."}
+```
+
+The response adds id and recorded_at. Current managers may send an Idempotency-Key UUID for replay. Reusing it for another asset or changed input returns 409. GET requires active organization membership. Edit and delete routes are unavailable.

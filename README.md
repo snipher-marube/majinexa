@@ -53,3 +53,9 @@ Field mode allows up to 100 pending drafts per account and organization in this 
 If the queue reports unverified drafts, stay on the same browser profile and origin. Select **Recheck drafts** online after access or the original key has been restored. If the warning persists, contact your operator before re-entering records. Keep site data intact to avoid losing unsent work.
 
 A saved draft survives a reload on the same browser profile and origin. Starting another field session or opening saved data requires a connection. Clearing site data can destroy pending drafts. Use synthetic records until institutional device policies have been approved.
+
+## Field inspections
+
+Run `make backend` to apply the inspection migration and `make frontend` in another terminal. While online, open a water asset and expand **Field inspections**. Managers enter the local observation time, select a physical condition and describe the findings. Keep personal details out of the notes. Select **Record inspection**. Members can read the history in observation order, newest first.
+
+Inspection entries are append-only. An assessment leaves the operating status unchanged. After an interrupted submission, retry the unchanged form in the same panel. If you closed it, check the history before submitting again.

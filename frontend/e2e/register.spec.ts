@@ -16,6 +16,7 @@ test("mobile registration and status history in both languages", async ({
     latitude: -1.2,
     longitude: 36.8,
   };
+  const inspections: object[] = [];
   let created = false;
   let operation = "";
   await page.route("**/api/v1/**", (route) => {
@@ -33,6 +34,17 @@ test("mobile registration and status history in both languages", async ({
         results: [{ id: "org", role: "manager", name: "Field group" }],
       });
     if (path.endsWith("/memberships/")) return send({ results: [] });
+    if (path.endsWith("/inspections/")) {
+      if (request.method() === "GET")
+        return send({ results: inspections, next: null });
+      expect(request.headers()["x-csrftoken"]).toBe("test");
+      expect(request.headers()["idempotency-key"]).toMatch(/^[a-f0-9-]{36}$/);
+      const entry = { id: 1, ...request.postDataJSON() };
+      expect(entry.condition).toBe("poor");
+      expect(entry.observed_at).toMatch(/Z$/);
+      inspections.push(entry);
+      return route.fulfill({ status: 201, json: entry });
+    }
     if (path.endsWith("/history/"))
       return send({
         results: [{ created_at: "2026-12-20T00:00:00Z", status: asset.status }],
@@ -93,7 +105,17 @@ test("mobile registration and status history in both languages", async ({
   await page.locator('select[name="status"]').selectOption("working");
   await page.getByText("Save status").click();
   await expect(row).toContainText("Operational");
+  await row.click();
+  await page.getByText("Field inspections").click();
+  await expect(page.getByText("No inspections recorded.")).toBeVisible();
+  await page.getByLabel("Observed at").fill("2025-01-01T10:30");
+  await page.getByLabel("Physical condition").selectOption("poor");
+  await page.getByLabel("Findings").fill("Cracked apron");
+  await page.getByRole("button", { name: "Record inspection" }).click();
+  await expect(page.locator(".inspections li")).toContainText("Cracked apron");
+  await expect(row).toContainText("Operational");
   await page.getByText("Kiswahili").click();
+  await expect(page.locator(".inspections li")).toContainText("Mbaya");
   await expect(row).toContainText("Inafanya kazi");
   for (const width of [390, 420, 768, 1280]) {
     await page.setViewportSize({ width, height: 844 });
