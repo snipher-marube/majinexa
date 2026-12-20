@@ -1,6 +1,6 @@
 # Roadmap
 
-Discovery baseline documented. Local foundation validated, hosted CI verified on main. Organization and geography access tested locally. Identity onboarding pending. Later stages depend on verified isolation and stakeholder review.
+Discovery baseline documented. Local foundation validated, hosted CI verified on main. Organization and geography access tested locally. Local sign-in and operator onboarding implemented on a feature branch. Later stages depend on verified isolation and stakeholder review.
 
 ### Phase 0 — Discovery and architecture
 
@@ -134,3 +134,7 @@ Discovery baseline documented. Local foundation validated, hosted CI verified on
 
 Actual institutional engagements require human participation and approval. Do not fabricate interviews, partnerships, field findings or endorsements.
 
+
+Development setup supports direct Django startup from backend using python-decouple.
+
+Local development commands are available through make help.

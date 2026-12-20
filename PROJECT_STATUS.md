@@ -2,12 +2,16 @@
 
 Phase 0 baseline documented. Phase 1 works locally. Foundation passed on main in run 50639759071, including Trivy SBOM generation and preview upload. No deployment or publication.
 
-Phase 2 feature branch adds audited membership revocation and session-scoped organization and administrative unit APIs. Local verification passed. No login or privileged onboarding yet.
+PR #8 merged. Local accounts, first-manager provisioning, sign-in, logout and manager history are implemented on feat/session-audit.
 
-## Next decision
+## Next work
 
-Choose who verifies the first manager and whether the pilot uses local accounts or an institution-controlled identity provider. Proposed default is local Django accounts with operator-verified provisioning and no self-registration. This determines recovery, revocation and responsibility for identity proofing. Confirm before enabling privileged onboarding. The provisional roles require validation.
+Local Django authentication and operator-verified onboarding were selected. No self-registration. Next implement controlled membership administration for existing organizations and confirm role and recovery policies before pilot.
 
 ## Evidence
 
-PostGIS 3.5 on PostgreSQL 17 passed migrations and seven pytest cases. Django readiness returned ready. Ruff, mypy, strict MkDocs, OpenAPI validation, frontend lint, Vitest, production build and Chromium language switching passed locally. Browser readiness was mocked. See the journal for scope and commands.
+PostGIS 3.5 on PostgreSQL 17 passed migrations and ten pytest cases. Django readiness returned ready. Ruff, mypy, strict MkDocs, OpenAPI validation, frontend lint, Vitest, production build and Chromium language switching passed locally. Browser API responses were mocked. See the journal for scope and commands.
+
+Local startup with python-decouple verified from backend with the activated environment. The test suite now has 11 passing cases.
+
+Local entry points verified with make dev and the proxied readiness check.

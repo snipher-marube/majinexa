@@ -1,3 +1,4 @@
+import Session from "./Session";
 import { useState, useEffect } from "react";
 import { BrowserRouter, Routes, Route } from "react-router";
 import {
@@ -66,6 +67,7 @@ function Home() {
             {retry}
           </button>
         </section>
+        <Session lang={lang} />
       </div>
     </main>
   );

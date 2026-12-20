@@ -10,3 +10,9 @@ Planning and discovery started.
 - Fixed Foundation job setup by pinning Trivy v0.36.0. Verified hosted preview delivery.
 
 - Added session-scoped organization and administrative geography APIs, membership revocation and grant history migration.
+
+- Added bilingual local sign-in and logout, verified-operator provisioning and manager-only membership history.
+
+- Django uses python-decouple to read the root .env for direct management commands and identifies missing configuration by name.
+
+- Added Make commands for separate and combined development servers with configurable ports.

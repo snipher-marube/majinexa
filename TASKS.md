@@ -12,6 +12,7 @@
 - [x] Establish the DPG readiness framework.
 
 ### Phase 1 — Engineering foundation
+- [x] Verify direct Django startup from backend with python-decouple and root .env.
 
 - [x] Initialize the uv-managed Python project.
 - [x] Configure the monorepo.
@@ -26,7 +27,8 @@
 - [x] Implement health and readiness endpoints.
 
 ### Phase 2 — Institutional identity and access management
-- [ ] Confirm identity source, first-manager provisioning and revocation policy before enabling account access.
+- [x] Select local accounts and operator-verified first managers without public registration.
+- [ ] Validate revocation and recovery policy with institutional owners.
 - [ ] Validate proposed manager and viewer permissions with institutional owners.
 
 - [x] Custom user model.
@@ -38,7 +40,8 @@
 - [ ] Audit logging.
 - [x] Audit grants and revocations and record unit creators.
 - [x] Enforce scoped organization and geography reads and manager-only creation.
-- [ ] Complete session lifecycle, provisioning and operator audit review.
+- [x] Implement session inspection, sign-in, logout, initial provisioning and manager history.
+- [ ] Add membership administration for existing organizations.
 - [x] Configurable administrative geography.
 
 ### Phase 3 — Water infrastructure registry
@@ -112,6 +115,7 @@
 - [ ] Institutional identity federation assessment.
 
 ### Phase 10 — Security and DPG readiness
+- [x] Verify direct Django startup from backend with python-decouple and root .env.
 
 - [x] Threat modelling.
 - [x] Privacy impact assessment requirements.
@@ -125,6 +129,7 @@
 - [x] Production readiness review.
 
 ### Phase 11 — Pilot and institutional co-design
+- [x] Verify direct Django startup from backend with python-decouple and root .env.
 
 - [x] Pilot deployment architecture.
 - [x] Institutional onboarding.
@@ -138,3 +143,5 @@
 
 Actual institutional engagements require human participation and approval. Do not fabricate interviews, partnerships, field findings or endorsements.
 
+
+- [x] Provide documented Make targets for combined and separate development servers.
