@@ -1,0 +1,12 @@
+.venv/
+.uv-cache/
+.tools/
+.env
+node_modules/
+dist/
+site/
+__pycache__/
+.*_cache/
+test-results/
+playwright-report/
+*.tsbuildinfo

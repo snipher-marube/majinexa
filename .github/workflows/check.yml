@@ -1,0 +1,56 @@
+name: Foundation
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.14"
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y gdal-bin
+          echo "POSTGRES_PASSWORD=$(openssl rand -hex 24)" >> "$GITHUB_ENV"
+          echo "DJANGO_SECRET_KEY=$(openssl rand -hex 48)" >> "$GITHUB_ENV"
+      - run: |
+          docker compose up -d --wait
+          uv sync --locked
+          uv run ruff check backend
+          uv run ruff format --check backend
+          uv run mypy backend
+          uv run backend/manage.py makemigrations --check
+          uv run backend/manage.py migrate
+          uv run backend/manage.py spectacular --validate --fail-on-warn --file /tmp/schema.yml
+          uv run pytest
+          uv run mkdocs build --strict
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.34.10
+      - working-directory: frontend
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm lint
+          pnpm exec prettier --check src
+          pnpm exec vitest run src
+          pnpm build
+          pnpm exec playwright install --with-deps chromium
+          pnpm exec playwright test
+      - uses: aquasecurity/trivy-action@0.33.1
+        with:
+          scan-type: fs
+          scan-ref: .
+          format: cyclonedx
+          output: sbom.cdx.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: preview
+          path: |
+            frontend/dist
+            site
+            sbom.cdx.json

@@ -1,0 +1,136 @@
+# Roadmap
+
+Discovery baseline documented. Local foundation validated, hosted CI pending. Access policy prototype in progress. Later stages depend on verified isolation and stakeholder review.
+
+### Phase 0 — Discovery and architecture
+
+- Inspect the development environment.
+- Verify uv, pnpm, Git and Docker.
+- Evaluate technology compatibility.
+- Define project scope.
+- Establish architecture.
+- Identify existing water-sector platforms requiring investigation.
+- Document institutional assumptions.
+- Establish the DPG readiness framework.
+
+### Phase 1 — Engineering foundation
+
+- Initialize the uv-managed Python project.
+- Configure the monorepo.
+- Establish Django backend.
+- Establish React frontend.
+- Configure PostgreSQL and PostGIS.
+- Configure Docker Compose.
+- Configure automated testing.
+- Configure CI/CD.
+- Establish project documentation and governance.
+- Implement health and readiness endpoints.
+
+### Phase 2 — Institutional identity and access management
+
+- Custom user model.
+- Organizations.
+- Institutional roles.
+- Memberships.
+- Role-based access control.
+- Organizational data isolation.
+- Audit logging.
+- Configurable administrative geography.
+
+### Phase 3 — Water infrastructure registry
+
+- Water infrastructure classification.
+- Water asset registration.
+- Unique asset identifiers.
+- Operational status.
+- Ownership and management information.
+- Geospatial coordinates.
+- Asset history.
+- Data validation.
+
+### Phase 4 — Geospatial services
+
+- MapLibre integration.
+- Water infrastructure mapping.
+- Spatial queries.
+- Administrative boundaries.
+- GeoJSON import and export.
+- Accessible non-map alternatives.
+- Offline mapping feasibility.
+
+### Phase 5 — Offline synchronization
+
+- Progressive Web App.
+- IndexedDB storage.
+- Offline data collection.
+- Persistent synchronization queue.
+- Idempotent API operations.
+- Incremental synchronization.
+- Conflict resolution.
+- Retry mechanisms.
+- Data integrity validation.
+- Offline security and storage limitations.
+
+### Phase 6 — Inspections and incident reporting
+
+- Field inspections.
+- Infrastructure condition assessments.
+- Breakdown reporting.
+- Incident categorization.
+- Incident status tracking.
+- Appropriate supporting evidence.
+
+### Phase 7 — Maintenance management
+
+- Work orders.
+- Maintenance assignment.
+- Repair tracking.
+- Maintenance history.
+- Operational accountability.
+
+### Phase 8 — Institutional dashboards
+
+- Infrastructure functionality indicators.
+- Incident reporting.
+- Maintenance performance.
+- Geographic summaries.
+- Institutional reporting.
+- CSV and GeoJSON exports.
+
+### Phase 9 — Interoperability
+
+- Versioned REST APIs.
+- OpenAPI documentation.
+- Water Point Data Exchange compatibility assessment.
+- External integration adapters.
+- Open data publication controls.
+- Data portability.
+- Institutional identity federation assessment.
+
+### Phase 10 — Security and DPG readiness
+
+- Threat modelling.
+- Privacy impact assessment requirements.
+- Kenya Data Protection Act alignment assessment.
+- Accessibility assessment.
+- Dependency security.
+- Container security.
+- Backup and recovery.
+- DPG Standard compliance assessment.
+- Evidence register.
+- Production readiness review.
+
+### Phase 11 — Pilot and institutional co-design
+
+- Pilot deployment architecture.
+- Institutional onboarding.
+- Field validation.
+- User training.
+- Stakeholder engagement framework.
+- Monitoring and evaluation.
+- Partner concept note.
+- Funding strategy.
+- Sustainability and ownership model.
+
+Actual institutional engagements require human participation and approval. Do not fabricate interviews, partnerships, field findings or endorsements.
+

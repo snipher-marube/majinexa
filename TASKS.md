@@ -1,0 +1,136 @@
+# Engineering backlog
+
+### Phase 0 — Discovery and architecture
+
+- [x] Inspect the development environment.
+- [x] Verify uv, pnpm, Git and Docker.
+- [x] Evaluate technology compatibility.
+- [x] Define project scope.
+- [x] Establish architecture.
+- [x] Identify existing water-sector platforms requiring investigation.
+- [x] Document institutional assumptions.
+- [x] Establish the DPG readiness framework.
+
+### Phase 1 — Engineering foundation
+
+- [x] Initialize the uv-managed Python project.
+- [x] Configure the monorepo.
+- [x] Establish Django backend.
+- [x] Establish React frontend.
+- [x] Configure PostgreSQL and PostGIS.
+- [x] Configure Docker Compose.
+- [x] Configure automated testing.
+- [ ] Configure CI/CD.
+- [x] Establish project documentation and governance.
+- [x] Implement health and readiness endpoints.
+
+### Phase 2 — Institutional identity and access management
+- [ ] Confirm identity source, first-manager provisioning and revocation policy before enabling account access.
+- [ ] Validate proposed manager and viewer permissions with institutional owners.
+
+- [x] Custom user model.
+- [x] Organizations.
+- [ ] Institutional roles.
+- [x] Memberships.
+- [ ] Role-based access control.
+- [ ] Organizational data isolation.
+- [ ] Audit logging.
+- [ ] Configurable administrative geography.
+
+### Phase 3 — Water infrastructure registry
+
+- [ ] Water infrastructure classification.
+- [ ] Water asset registration.
+- [ ] Unique asset identifiers.
+- [ ] Operational status.
+- [ ] Ownership and management information.
+- [ ] Geospatial coordinates.
+- [ ] Asset history.
+- [ ] Data validation.
+
+### Phase 4 — Geospatial services
+
+- [ ] MapLibre integration.
+- [ ] Water infrastructure mapping.
+- [ ] Spatial queries.
+- [ ] Administrative boundaries.
+- [ ] GeoJSON import and export.
+- [ ] Accessible non-map alternatives.
+- [ ] Offline mapping feasibility.
+
+### Phase 5 — Offline synchronization
+
+- [ ] Progressive Web App.
+- [ ] IndexedDB storage.
+- [ ] Offline data collection.
+- [ ] Persistent synchronization queue.
+- [ ] Idempotent API operations.
+- [ ] Incremental synchronization.
+- [ ] Conflict resolution.
+- [ ] Retry mechanisms.
+- [ ] Data integrity validation.
+- [ ] Offline security and storage limitations.
+
+### Phase 6 — Inspections and incident reporting
+
+- [ ] Field inspections.
+- [ ] Infrastructure condition assessments.
+- [ ] Breakdown reporting.
+- [ ] Incident categorization.
+- [ ] Incident status tracking.
+- [ ] Appropriate supporting evidence.
+
+### Phase 7 — Maintenance management
+
+- [ ] Work orders.
+- [ ] Maintenance assignment.
+- [ ] Repair tracking.
+- [ ] Maintenance history.
+- [ ] Operational accountability.
+
+### Phase 8 — Institutional dashboards
+
+- [ ] Infrastructure functionality indicators.
+- [ ] Incident reporting.
+- [ ] Maintenance performance.
+- [ ] Geographic summaries.
+- [ ] Institutional reporting.
+- [ ] CSV and GeoJSON exports.
+
+### Phase 9 — Interoperability
+
+- [ ] Versioned REST APIs.
+- [ ] OpenAPI documentation.
+- [ ] Water Point Data Exchange compatibility assessment.
+- [ ] External integration adapters.
+- [ ] Open data publication controls.
+- [ ] Data portability.
+- [ ] Institutional identity federation assessment.
+
+### Phase 10 — Security and DPG readiness
+
+- [x] Threat modelling.
+- [x] Privacy impact assessment requirements.
+- [x] Kenya Data Protection Act alignment assessment.
+- [x] Accessibility assessment.
+- [x] Dependency security.
+- [x] Container security.
+- [x] Backup and recovery.
+- [x] DPG Standard compliance assessment.
+- [x] Evidence register.
+- [x] Production readiness review.
+
+### Phase 11 — Pilot and institutional co-design
+
+- [x] Pilot deployment architecture.
+- [x] Institutional onboarding.
+- [x] Field validation.
+- [x] User training.
+- [x] Stakeholder engagement framework.
+- [x] Monitoring and evaluation.
+- [x] Partner concept note.
+- [x] Funding strategy.
+- [x] Sustainability and ownership model.
+
+Actual institutional engagements require human participation and approval. Do not fabricate interviews, partnerships, field findings or endorsements.
+

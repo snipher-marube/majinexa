@@ -1,0 +1,61 @@
+site_name: MajiNexa
+theme:
+  name: material
+markdown_extensions:
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+nav:
+  - Home: index.md
+  - Project:
+      - project/development-journal.md
+      - project/implementation-plan.md
+      - project/mvp-scope.md
+      - project/problem-statement.md
+      - project/requirements.md
+      - project/risk-register.md
+      - project/vision.md
+  - Architecture:
+      - architecture/data-architecture.md
+      - architecture/deployment.md
+      - architecture/domain-model.md
+      - architecture/offline-first.md
+      - architecture/overview.md
+      - architecture/synchronization.md
+      - architecture/system-context.md
+  - Adr:
+      - adr/0001-monolith.md
+  - Development:
+      - development/engineering-standards.md
+      - development/setup.md
+      - development/testing.md
+      - development/troubleshooting.md
+  - Security:
+      - security/data-protection.md
+      - security/privacy.md
+      - security/threat-model.md
+  - Interoperability:
+      - interoperability/api.md
+      - interoperability/integration-strategy.md
+      - interoperability/standards.md
+  - Dpg:
+      - dpg/compliance-matrix.md
+      - dpg/evidence-register.md
+      - dpg/readiness.md
+  - Institutional co design:
+      - institutional-co-design/discovery.md
+      - institutional-co-design/framework.md
+      - institutional-co-design/pilot-strategy.md
+      - institutional-co-design/stakeholder-mapping.md
+  - Partnerships:
+      - partnerships/concept-note.md
+      - partnerships/funding-strategy.md
+      - partnerships/partner-mapping.md
+      - partnerships/sustainability.md
+  - Deployment:
+      - deployment/backup-recovery.md
+      - deployment/local.md
+      - deployment/operations.md
+      - deployment/production.md
