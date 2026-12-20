@@ -31,12 +31,12 @@ test("offline shell keeps language but no institutional records", async ({
     });
   });
   await page.goto("/");
-  await expect(page.getByText("Private well")).toBeVisible();
+  await expect(page.getByText("Private well", { exact: true })).toBeVisible();
   await page.evaluate(async () => {
     await navigator.serviceWorker.ready;
   });
   await page.reload();
-  await expect(page.getByText("Private well")).toBeVisible();
+  await expect(page.getByText("Private well", { exact: true })).toBeVisible();
   await page.getByText("Kiswahili").click();
   await expect
     .poll(() =>

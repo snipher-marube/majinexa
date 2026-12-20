@@ -187,3 +187,5 @@ PR #26 merged. Local database has one organization and zero assets with all regi
 Changed Register, Maintenance, AssetReports, styles, registry API, browser and Django tests, guides and trackers. No migration or dependency. The map tests initially matched the new picker and row. Scoped them to the register button. uv run pytest passed 42 cases, Chromium passed 11, Vitest passed 26. OpenAPI, lint, mypy, TypeScript, formatting and build passed. A separate temporary Chromium test used a Django live server with a test-only static URL and isolated PostGIS database. Confirmed real manager login, first registration, breakdown, linked work order, source report and inspection navigation. Existing development data and login were untouched. The picker follows the current register page. Next add assignment.
 
 Suggested commit — fix: connect register activities and work orders to source reports
+
+PR #27 CI exposed the same duplicate asset label in the production offline test. Updated only the two online visibility selectors in frontend/pwa/offline.spec.ts. Offline and sign-out assertions still check all occurrences. All four production Playwright checks passed locally.
