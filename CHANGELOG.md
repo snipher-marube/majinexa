@@ -28,3 +28,5 @@ Planning and discovery started.
 - Added optional MapLibre markers and organization-scoped area filtering with keyboard-accessible coordinate entry.
 
 - Added GeoJSON boundary import and download, mapped administrative filters and a network-free raster tile estimator.
+
+- Added a bilingual PWA shell and IndexedDB language preference. Added replay protection for keyed asset registrations and status updates.

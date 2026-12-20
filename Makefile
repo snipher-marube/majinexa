@@ -1,4 +1,4 @@
-.PHONY: help setup db backend frontend dev stop-db
+.PHONY: pwa help setup db backend frontend dev stop-db
 export BACKEND_PORT ?= 8000
 FRONTEND_PORT ?= 5173
 export PATH := $(CURDIR)/.tools/bin:$(PATH)
@@ -8,6 +8,7 @@ help:
 	@echo "make backend   Start PostGIS, migrate and serve Django on port $(BACKEND_PORT)"
 	@echo "make frontend  Serve Vite on port $(FRONTEND_PORT)"
 	@echo "make dev       Run both applications"
+	@echo "make pwa       Build and preview the offline shell on port 4178"
 	@echo "make stop-db   Stop PostGIS without deleting data"
 
 setup:
@@ -29,3 +30,7 @@ dev:
 
 stop-db:
 	docker compose stop db
+
+pwa:
+	pnpm --dir frontend build
+	pnpm --dir frontend preview --host 127.0.0.1 --port 4178 --strictPort

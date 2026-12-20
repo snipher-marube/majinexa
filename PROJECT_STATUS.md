@@ -2,17 +2,17 @@
 
 Phase 0 baseline documented. Phase 1 works locally. Foundation passed on main in run 50639759071, including Trivy SBOM generation and preview upload. No deployment or publication.
 
-PR #13 merged. Administrative boundary exchange and filtering implemented on feat/boundary-exchange.
+PR #15 merged. Phase 5 begins with the static PWA shell, device language storage and retry-safe registry writes.
 
 ## Next work
 
-Local Django authentication and operator-verified onboarding were selected. No self-registration. Next start Phase 5 with an offline application shell and account isolation checks. Role, recovery, classification and location-sharing policies still need institutional review.
+Local Django authentication and operator-verified onboarding were selected. No self-registration. Next design scoped offline drafts and the persistent queue, including access after revocation. Role, recovery, classification and location-sharing policies still need institutional review.
 
 ## Evidence
 
-PostGIS 3.5 on PostgreSQL 17 passed migrations and 32 pytest cases. Django readiness returned ready. Ruff, mypy, strict MkDocs, OpenAPI validation, frontend lint, Vitest, production build and Chromium language switching passed locally. The register browser test uses simulated data. Live local sign-in confirmed both demo roles. See the journal for scope and commands.
+PostGIS 3.5 on PostgreSQL 17 passed migrations and 33 pytest cases. Django readiness returned ready. Ruff, mypy, strict MkDocs, OpenAPI validation, frontend lint, Vitest, production build and Chromium language switching passed locally. The register browser test uses simulated data. Live local sign-in confirmed both demo roles. See the journal for scope and commands.
 
-Local startup with python-decouple verified from backend with the activated environment. The test suite now has 32 passing cases.
+Local startup with python-decouple verified from backend with the activated environment. The test suite now has 33 passing cases.
 
 Local entry points verified with make dev and the proxied readiness check.
 

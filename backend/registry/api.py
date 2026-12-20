@@ -11,11 +11,11 @@ from django.utils.decorators import method_decorator
 from django.views.decorators.cache import never_cache
 from drf_spectacular.utils import OpenApiParameter, extend_schema, extend_schema_view
 from rest_framework import generics, serializers
-from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from .boundaries import Boundaries, BoundaryFile, scoped
 from .models import Asset, Status, StatusEvent
+from .receipts import KEY_HEADER, write_once
 from .spatial import within_bounds
 
 
@@ -77,6 +77,7 @@ def visible_assets(request, organization_id):
 
 @method_decorator(never_cache, name="dispatch")
 @extend_schema_view(
+    post=extend_schema(parameters=[KEY_HEADER], responses={201: AssetData, 409: dict}),
     get=extend_schema(
         parameters=[
             OpenApiParameter("unit", str, description="Administrative boundary UUID"),
@@ -86,7 +87,7 @@ def visible_assets(request, organization_id):
                 description="WGS84 west,south,east,north, inclusive. West greater than east crosses the antimeridian.",
             ),
         ]
-    )
+    ),
 )
 class Register(generics.ListCreateAPIView):
     serializer_class = AssetData
@@ -107,12 +108,19 @@ class Register(generics.ListCreateAPIView):
         )
 
     @transaction.atomic
-    def perform_create(self, serializer):
-        org = _lock_managed_org(self.request.user, self.kwargs["organization_id"])
-        asset = serializer.save(organization=org)
-        StatusEvent.objects.create(
-            asset=asset, actor=self.request.user, status=asset.status
-        )
+    def create(self, request, *args, **kwargs):
+        org = _lock_managed_org(request.user, kwargs["organization_id"])
+        data = self.get_serializer(data=request.data)
+        data.is_valid(raise_exception=True)
+
+        def apply():
+            asset = data.save(organization=org)
+            StatusEvent.objects.create(
+                asset=asset, actor=request.user, status=asset.status
+            )
+            return data.data
+
+        return write_once(request, org, "register", data.validated_data, apply, 201)
 
 
 @method_decorator(never_cache, name="dispatch")
@@ -130,7 +138,11 @@ class History(generics.ListAPIView):
 
 @method_decorator(never_cache, name="dispatch")
 class UpdateStatus(APIView):
-    @extend_schema(request=StatusInput, responses=AssetData)
+    @extend_schema(
+        request=StatusInput,
+        parameters=[KEY_HEADER],
+        responses={200: AssetData, 409: dict},
+    )
     @transaction.atomic
     def patch(self, request, organization_id, asset_id):
         org = _lock_managed_org(request.user, organization_id)
@@ -139,12 +151,20 @@ class UpdateStatus(APIView):
         )
         data = StatusInput(data=request.data)
         data.is_valid(raise_exception=True)
-        status = data.validated_data["status"]
-        if asset.status != status:
-            asset.status = status
-            asset.save(update_fields=["status", "updated_at"])
-            StatusEvent.objects.create(asset=asset, actor=request.user, status=status)
-        return Response(AssetData(asset).data)
+
+        def apply():
+            status = data.validated_data["status"]
+            if asset.status != status:
+                asset.status = status
+                asset.save(update_fields=["status", "updated_at"])
+                StatusEvent.objects.create(
+                    asset=asset, actor=request.user, status=status
+                )
+            return AssetData(asset).data
+
+        return write_once(
+            request, org, f"status:{asset_id}", data.validated_data, apply, 200
+        )
 
 
 urlpatterns = [

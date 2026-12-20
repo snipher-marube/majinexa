@@ -41,6 +41,7 @@ jobs:
           pnpm build
           pnpm exec playwright install --with-deps chromium
           TEST_DJANGO_PROXY=1 pnpm exec playwright test
+          pnpm exec playwright test --config playwright.pwa.config.ts
       - uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           scan-type: fs

@@ -99,3 +99,15 @@ Added registry.0002, boundary APIs, scoped unit and bbox queries, Boundaries and
 
 The tile estimator counted 510 tiles through zoom 15 and 7,281 through zoom 17 for the example rectangle. No field measurement or tile download occurred. Geometry access is available to all members. Only managers see download and import controls. Next start the Phase 5 application shell and verify privacy when offline.
 Suggested commit — feat: exchange administrative boundaries and filter assets by unit
+
+### 2026-12-20 • Phase 5 offline shell
+PR #15 merged. Add a production PWA with allowlisted static precaching and a bilingual offline screen. Validate offline reload, language preference, session revalidation, sign-out and cache isolation in Chromium. Exclude API data, private records and map resources.
+
+### 2026-12-20 • Phase 5 retry-safe registry writes
+Add optional operation UUIDs on registration and status changes before building a persistent queue. Require atomic receipts, matching retries returning the original response, rejection of key reuse with a different request and fresh manager authorization on every attempt. Avoid persisting asset payloads on the device in this milestone.
+
+Implemented frontend production manifest, local icons, vite-plugin-pwa 2.0.0, Dexie 4.4.7, offline view, device preference, make pwa and CI browser checks. Deduplicated icon entries in the Workbox allowlist. The existing optional map chunk still produces a bundle warning and is excluded from the eight-file precache. Added registry receipt model, migration, API and frontend retry support plus tests. Updated setup, architecture, API and tracking files. Migration generation initially lacked database visibility. Reran migration checks against local PostGIS and applied registry.0003 successfully.
+
+33 pytest cases, Ruff, mypy, OpenAPI validation, ESLint, Vitest, build, 10 regular Chromium checks and two PWA checks passed. Browser fixtures simulate account data. Operating system installation was not exercised. Live drafts are not durable. Next address account-scoped offline storage and agree receipt retention before pilot.
+
+Suggested commit — feat: add an offline shell and retry-safe registry writes

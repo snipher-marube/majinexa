@@ -150,3 +150,5 @@ Phase 3 online register implemented with a bilingual field interface. Phase 4 wi
 Phase 4 spatial register implemented. Administrative boundary management, GeoJSON exchange and measured offline tile feasibility remain open.
 
 Phase 4 boundary exchange and synthetic tile estimates implemented. Phase 5 starts with the application shell. Offline map packs require field validation and permission from the data provider.
+
+Phase 5 now has a static offline shell and transactional replay for asset writes. Next add protected draft storage and queue recovery.

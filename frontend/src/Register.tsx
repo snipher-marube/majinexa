@@ -1,5 +1,5 @@
 import Boundaries, { type Area } from "./Boundaries";
-import { lazy, Suspense, useState } from "react";
+import { useRef, lazy, Suspense, useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 
 const AssetMap = lazy(() =>
@@ -206,6 +206,7 @@ export default function Register({
     retry: false,
     networkMode: "always",
   });
+  const pending = useRef<{ payload: string; key: string } | null>(null);
   const save = useMutation({
     networkMode: "always",
     mutationFn: async ({ form, id }: { form: FormData; id?: string }) => {
@@ -214,12 +215,18 @@ export default function Register({
         .find((x) => x.startsWith("csrftoken="))
         ?.split("=")[1];
       if (!token) throw Error(t.error);
+      const payload = JSON.stringify([base, id, Array.from(form.entries())]);
+      if (pending.current?.payload !== payload)
+        pending.current = { payload, key: crypto.randomUUID() };
+      const operation = pending.current;
       const res = await fetch(id ? base + id + "/status/" : base, {
         method: id ? "PATCH" : "POST",
-        headers: { "X-CSRFToken": token },
+        headers: { "X-CSRFToken": token, "Idempotency-Key": operation.key },
         body: form,
         signal: AbortSignal.timeout(12000),
       });
+      if (res.ok || (res.status >= 400 && res.status < 500))
+        pending.current = null;
       if (!res.ok) throw Error(res.status === 400 ? t.invalid : t.error);
     },
     onSuccess: async () => {
@@ -228,6 +235,7 @@ export default function Register({
         setArea(null);
       }
       setAdding(false);
+      pending.current = null;
       open("");
       setPage(1);
       await q.refetch();
@@ -256,6 +264,7 @@ export default function Register({
             className="primary focus-visible:underline"
             onClick={() => {
               save.reset();
+              pending.current = null;
               setAdding(true);
               open("");
             }}
@@ -381,6 +390,7 @@ export default function Register({
               disabled={save.isPending}
               onClick={() => {
                 setAdding(false);
+                pending.current = null;
                 save.reset();
               }}
             >
@@ -434,6 +444,7 @@ export default function Register({
                     aria-expanded={opened === a.id}
                     disabled={adding || save.isPending}
                     onClick={() => {
+                      pending.current = null;
                       open(opened === a.id ? "" : a.id);
                       save.reset();
                     }}
