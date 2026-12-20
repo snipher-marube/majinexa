@@ -91,3 +91,11 @@ Added registry/spatial.py and API tests, frontend AssetMap, register controls, s
 
 uv run pytest passed 26 cases. mypy, Ruff, spectacular --validate --fail-on-warn, pnpm lint, build, Vitest and nine Chromium checks passed. Mock assets exercised MapLibre at 420, 768 and 1280 pixels, marker focus, coordinate-only filtering and WebGL fallback. Unslop dashboard source score stayed at zero. Next implement administrative boundaries with provenance and scoped exchange.
 Suggested commit — feat: map registered assets and filter by geographic bounds
+
+### 2026-12-20 • Phase 4 boundary exchange
+PR #13 merged. Link validated GeoJSON polygon collections to administrative units by organization and code. Require provenance, atomic import, read isolation, manager-controlled writes and export, inclusive asset filtering and map/list parity. Measure offline feasibility without downloading map tiles.
+
+Added registry.0002, boundary APIs, scoped unit and bbox queries, Boundaries and AssetMap integration, bilingual controls, browser and database tests, synthetic example, API and architecture guides, tile_budget.py and tracking updates. No new dependencies. Initial migration generation could not check database history in the sandbox. Applied and checked migrations with local access. uv run pytest passed 32 cases. Ruff, mypy, OpenAPI, ESLint, build, Vitest and strict MkDocs passed. The optional map chunk still triggers a Vite size warning. The first browser download assertion accepted a 404 document. Replaced direct navigation with checked GeoJSON fetching and verified the downloaded bytes as parsed JSON. All ten browser tests passed using simulated boundary data. Unslop source score remained zero.
+
+The tile estimator counted 510 tiles through zoom 15 and 7,281 through zoom 17 for the example rectangle. No field measurement or tile download occurred. Geometry access is available to all members. Only managers see download and import controls. Next start the Phase 5 application shell and verify privacy when offline.
+Suggested commit — feat: exchange administrative boundaries and filter assets by unit

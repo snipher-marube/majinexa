@@ -427,3 +427,19 @@ footer span:before,
     bottom: 42px;
   }
 }
+.boundaries {
+  margin-block: 12px;
+  border-block: 1px solid var(--line);
+}
+.boundaries .actions input {
+  width: min(100%, 360px);
+}
+.boundaries input::file-selector-button {
+  margin-right: 12px;
+  font-weight: 600;
+  color: var(--blue);
+  cursor: pointer;
+}
+.boundaries label {
+  max-width: 100%;
+}

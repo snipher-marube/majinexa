@@ -1,3 +1,4 @@
+import type { Geometry } from "./Boundaries";
 import { useEffect, useRef, useState } from "react";
 import {
   Map,
@@ -33,6 +34,7 @@ const text = {
   },
 };
 type Props = {
+  boundary?: Geometry;
   assets: Asset[];
   lang: keyof typeof text;
   select: (id: string) => void;
@@ -72,8 +74,15 @@ function fit(map: Map, assets: Asset[]) {
   if (!bounds.isEmpty())
     map.fitBounds(bounds, { padding: 55, maxZoom: 14, duration: 0 });
 }
-export default function AssetMap({ assets, lang, select, filter }: Props) {
+export default function AssetMap({
+  assets,
+  lang,
+  select,
+  filter,
+  boundary,
+}: Props) {
   const t = text[lang];
+  const [mapReady, ready] = useState(false);
   const container = useRef<HTMLDivElement>(null);
   const instance = useRef<Map | null>(null);
   const [failed, fail] = useState(false);
@@ -121,6 +130,7 @@ export default function AssetMap({ assets, lang, select, filter }: Props) {
       return;
     }
     instance.current = map;
+    map.on("load", () => ready(true));
     map.touchZoomRotate.disableRotation();
     map.keyboard.disableRotation();
     map.addControl(new NavigationControl({ showCompass: false }), "top-right");
@@ -144,8 +154,8 @@ export default function AssetMap({ assets, lang, select, filter }: Props) {
   useEffect(() => {
     const map = instance.current;
     if (!map) return;
-    fit(map, assets);
-  }, [assets]);
+    if (!boundary) fit(map, assets);
+  }, [assets, boundary]);
   useEffect(() => {
     const map = instance.current;
     if (!map) return;
@@ -166,6 +176,37 @@ export default function AssetMap({ assets, lang, select, filter }: Props) {
       markers.forEach((m) => m.remove());
     };
   }, [assets, select]);
+  useEffect(() => {
+    const map = instance.current;
+    if (!mapReady || !map || !boundary) return;
+    map.addSource("unit", {
+      type: "geojson",
+      data: { type: "Feature", geometry: boundary, properties: {} },
+    });
+    map.addLayer({
+      id: "unit-fill",
+      type: "fill",
+      source: "unit",
+      paint: { "fill-color": "#0065ad", "fill-opacity": 0.12 },
+    });
+    map.addLayer({
+      id: "unit-edge",
+      type: "line",
+      source: "unit",
+      paint: { "line-color": "#0065ad", "line-width": 2 },
+    });
+    const bounds = new LngLatBounds();
+    for (const polygon of boundary.coordinates)
+      for (const [lng, lat] of polygon[0])
+        bounds.extend([lng, Math.min(85, Math.max(-85, lat))]);
+    map.fitBounds(bounds, { padding: 45, duration: 0, maxZoom: 16 });
+    return () => {
+      if (instance.current !== map) return;
+      map.removeLayer("unit-edge");
+      map.removeLayer("unit-fill");
+      map.removeSource("unit");
+    };
+  }, [boundary, mapReady]);
   function search() {
     const b = instance.current?.getBounds();
     if (!b) return;

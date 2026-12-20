@@ -30,3 +30,7 @@ Sign in as a manager, choose an organization and select **Register asset**. Ente
 ### Find assets by location
 
 Select **Show map** to see markers for the current register page. Pan or zoom, then choose **Search this area** to search all assets in the active organization within that window. Select a marker to open its record. Use **Clear area** to remove the filter. **Filter by coordinates** works without a map. The default view uses a geographic grid. See [map configuration](docs/development/setup.md#map-background) for optional background tiles.
+
+### Administrative boundaries
+
+In a development organization, open **Administrative boundaries** as a manager. Import the [synthetic GeoJSON example](docs/examples/sample-boundary.geojson) once. Select **TEST-01** to filter the list, then **Show map** to inspect the outline. **Download GeoJSON** exports the selected boundary. **All areas** clears the selection. The example rectangle has no official standing.

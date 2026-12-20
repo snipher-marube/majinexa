@@ -14,6 +14,7 @@ from rest_framework import generics, serializers
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from .boundaries import Boundaries, BoundaryFile, scoped
 from .models import Asset, Status, StatusEvent
 from .spatial import within_bounds
 
@@ -78,11 +79,12 @@ def visible_assets(request, organization_id):
 @extend_schema_view(
     get=extend_schema(
         parameters=[
+            OpenApiParameter("unit", str, description="Administrative boundary UUID"),
             OpenApiParameter(
                 "bbox",
                 str,
                 description="WGS84 west,south,east,north, inclusive. West greater than east crosses the antimeridian.",
-            )
+            ),
         ]
     )
 )
@@ -92,6 +94,14 @@ class Register(generics.ListCreateAPIView):
 
     def get_queryset(self):
         assets = visible_assets(self.request, self.kwargs["organization_id"])
+        if "unit" in self.request.query_params:
+            unit = serializers.UUIDField().run_validation(
+                self.request.query_params["unit"]
+            )
+            boundary = get_object_or_404(
+                scoped(self.request.user, self.kwargs["organization_id"]), unit_id=unit
+            )
+            assets = assets.filter(location__intersects=boundary.geometry)
         return within_bounds(assets, self.request.query_params.get("bbox")).order_by(
             "-updated_at", "pk"
         )
@@ -138,6 +148,8 @@ class UpdateStatus(APIView):
 
 
 urlpatterns = [
+    path("boundaries/", Boundaries.as_view()),
+    path("boundaries/<uuid:unit_id>/", BoundaryFile.as_view()),
     path("", Register.as_view()),
     path("<uuid:asset_id>/history/", History.as_view()),
     path("<uuid:asset_id>/status/", UpdateStatus.as_view()),

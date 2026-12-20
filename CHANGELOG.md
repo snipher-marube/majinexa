@@ -26,3 +26,5 @@ Planning and discovery started.
 - Introduced the bilingual water asset registry with scoped creation, operational status history and PostGIS coordinates. Redesigned sign-in and moved membership administration below the register.
 
 - Added optional MapLibre markers and organization-scoped area filtering with keyboard-accessible coordinate entry.
+
+- Added GeoJSON boundary import and download, mapped administrative filters and a network-free raster tile estimator.

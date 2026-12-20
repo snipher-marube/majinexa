@@ -44,3 +44,13 @@ class StatusEvent(models.Model):
     status = models.CharField(max_length=20, choices=Status.choices)
     actor = models.ForeignKey(User, on_delete=models.PROTECT)
     created_at = models.DateTimeField(auto_now_add=True)
+
+
+class Boundary(models.Model):
+    unit = models.OneToOneField(
+        "accounts.AdministrativeUnit", primary_key=True, on_delete=models.PROTECT
+    )
+    geometry = models.MultiPolygonField(srid=4326)
+    source = models.CharField(max_length=240)
+    imported_by = models.ForeignKey(User, on_delete=models.PROTECT)
+    imported_at = models.DateTimeField(auto_now_add=True)

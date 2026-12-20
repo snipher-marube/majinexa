@@ -55,3 +55,13 @@ Codes start with an ASCII letter or digit and may include periods, hyphens and u
 ### Geographic search
 
 GET the asset collection with an optional bbox query parameter in west,south,east,north order. For example, bbox=36.7,-1.4,36.9,-1.2 filters by decimal longitude and latitude. Edges count as matches. West greater than east crosses the antimeridian, e.g. bbox=170,-10,-170,10. Use -180 for a west edge on the date line and 180 for an east edge there. Invalid or zero-area windows return 400. Pagination and counts apply after filtering by membership and position.
+
+### Administrative boundary exchange
+
+Use /api/v1/organizations/{organization_id}/assets/boundaries/ with the authenticated session. GET returns paginated unit metadata. GET {unit_id}/ returns one GeoJSON FeatureCollection with a MultiPolygon. Members including viewers can retrieve geometry for mapping. The download shortcut is shown only to managers. Receiving geometry implies the ability to save it.
+
+Manager POST accepts application/geo+json or application/json with the CSRF header. Supply a FeatureCollection with 1–50 features, up to 1,000,000 bytes. Required properties are code, name, level and source. Use two-dimensional WGS84 longitude, latitude pairs with closed rings and valid Polygon or MultiPolygon topology. Split date-line crossings before upload. See the [example](../examples/sample-boundary.geojson).
+
+A successful import returns 201. The server creates missing units or links matching codes when name and level agree. Existing parent links survive. New units have no parent. Conflicts and invalid features reject the entire batch with 400. The profile excludes custom properties and asset records. No geometry replacement is exposed.
+
+On the assets collection, unit={unit_id} limits results to points intersecting that boundary, including its edges. A bbox further narrows the selection. Foreign unit IDs return 404.
