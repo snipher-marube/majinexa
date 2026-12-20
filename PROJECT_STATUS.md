@@ -15,3 +15,5 @@ PostGIS 3.5 on PostgreSQL 17 passed migrations and thirteen pytest cases. Django
 Local startup with python-decouple verified from backend with the activated environment. The test suite now has 13 passing cases.
 
 Local entry points verified with make dev and the proxied readiness check.
+
+Both synthetic demo roles signed in through the local browser proxy. No password changes required.

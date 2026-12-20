@@ -140,3 +140,5 @@ Development setup supports direct Django startup from backend using python-decou
 Local development commands are available through make help.
 
 Managers can now administer existing accounts locally. Institutional policy review remains open.
+
+Session testing now covers the development proxy in CI.

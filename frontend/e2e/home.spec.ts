@@ -88,3 +88,24 @@ test("manager grants, changes and revokes another account", async ({
   await page.getByText("Kiswahili").click();
   await expect(page.getByText("Wanachama")).toBeVisible();
 });
+
+test("Vite preserves the browser origin for Django login", async ({ page }) => {
+  test.skip(
+    !process.env.TEST_DJANGO_PROXY,
+    "Requires a migrated Django database",
+  );
+  await page.goto("/");
+  await page.getByLabel("Username").fill("nonexistent-proxy-test-account");
+  await page.getByLabel("Password").fill("invalid");
+  const login = page.waitForResponse((r) =>
+    r.url().endsWith("/api/v1/session/login/"),
+  );
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  const response = await login;
+  expect(response.status()).toBe(403);
+  // A CSRF failure returns HTML before the credentials reach the login view.
+  expect(response.headers()["content-type"]).toContain("application/json");
+  await expect(page.getByRole("alert")).toHaveText(
+    "Check your username and password.",
+  );
+});

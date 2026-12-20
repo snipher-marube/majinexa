@@ -18,3 +18,5 @@ Planning and discovery started.
 - Added Make commands for separate and combined development servers with configurable ports.
 
 - Added manager-only membership administration, transactional role changes and bilingual controls for existing accounts.
+
+- Fixed Vite host forwarding for session login and separated request rejection from password errors.

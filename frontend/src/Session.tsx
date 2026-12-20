@@ -15,6 +15,7 @@ const copy = {
     "Check your username and password.",
     "Try again",
     "Too many attempts. Wait a minute.",
+    "Sign-in request blocked. Refresh the page and try again.",
   ],
   sw: [
     "Akaunti ya taasisi",
@@ -27,6 +28,7 @@ const copy = {
     "Kagua jina la mtumiaji na nenosiri.",
     "Jaribu tena",
     "Majaribio mengi. Subiri dakika moja.",
+    "Ombi la kuingia limezuiwa. Pakia ukurasa upya na ujaribu tena.",
   ],
 };
 async function current() {
@@ -81,7 +83,11 @@ export default function Session({ lang }: { lang: "en" | "sw" }) {
           response.status === 429
             ? 9
             : !signed && response.status === 403
-              ? 7
+              ? response.headers
+                  .get("content-type")
+                  ?.includes("application/json")
+                ? 7
+                : 10
               : 6,
         );
     } catch {

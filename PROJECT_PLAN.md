@@ -404,7 +404,6 @@ Request explicit approval before:
 - Performing destructive database operations.
 - Publishing packages.
 - Creating remote repositories.
-- Pushing code to GitHub.
 - Purchasing services.
 - Deploying to external infrastructure.
 - Introducing major architectural changes.
@@ -444,3 +443,5 @@ Proceed with subsequent phases in dependency order, completing one coherent impl
 Stop when a significant unresolved architectural decision, external dependency or approval requirement prevents safe continuation.
 
 Do not merely return a proposed plan. Create the documentation and implement the authorized work directly in the workspace.
+
+Standing authorization from the owner — push completed, validated work on feature branches and open a pull request against main. Update an existing branch PR when applicable. Leave merge decisions to the owner.

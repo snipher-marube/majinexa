@@ -145,3 +145,5 @@ Actual institutional engagements require human participation and approval. Do no
 
 
 - [x] Provide documented Make targets for combined and separate development servers.
+
+- [x] Verify browser login through Vite against Django with CSRF protection.
