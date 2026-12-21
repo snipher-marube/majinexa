@@ -27,7 +27,7 @@ Download the first public prerelease [v0.1.0-alpha.1](https://github.com/snipher
 
 [![Desktop water asset register with synthetic service records](docs/guide/images/register-desktop.png)](docs/guide/field-guide.md)
 
-[Phone view](docs/guide/images/register-mobile.png) · [Area comparison](docs/guide/images/area-comparison.png) · [Sample files](docs/guide/examples.md)
+[Keyboard navigation](docs/development/accessibility.md#linked-breakdowns-and-work-orders) · [Phone view](docs/guide/images/register-mobile.png) · [Area comparison](docs/guide/images/area-comparison.png) · [Sample files](docs/guide/examples.md)
 
 ## Start here
 

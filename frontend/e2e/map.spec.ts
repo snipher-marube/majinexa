@@ -17,6 +17,9 @@ async function register(page: Page) {
             id: 7,
             category: "leak",
             findings: "Leaking pipe",
+            status: "reported",
+            revision: 0,
+            recorded_at: "2025-01-01T00:00:00Z",
             observed_at: "2025-01-01T00:00:00Z",
           },
         ],
@@ -392,3 +395,55 @@ test("viewer can print only the selected period and return to the register", asy
   await dialog.getByText("Close").click();
   await expect(open).toBeFocused();
 });
+
+for (const sw of [false, true]) {
+  test(`keyboard follows linked field records in ${sw ? "Kiswahili" : "English"}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 720 });
+    await register(page);
+    if (sw) await page.getByText("Kiswahili").click();
+    const orders = sw ? "Maagizo ya kazi" : "Work orders";
+    const source = sw ? "Ripoti ya hitilafu #7" : "Breakdown report #7";
+    const all = sw ? "Onyesha hitilafu zote" : "Show all breakdowns";
+    const related = sw
+      ? "Angalia maagizo ya kazi yanayohusiana"
+      : "View linked work orders";
+    await page
+      .getByLabel(
+        sw ? "Chagua kifaa kwenye ukurasa huu" : "Choose an asset on this page",
+      )
+      .selectOption("id2");
+    await page
+      .getByRole("button", { name: orders, exact: true })
+      .press("Enter");
+    await expect(page.locator(".work-orders > summary")).toBeFocused();
+    await expect(page.getByText("Inspect pump")).toBeVisible();
+    await page.keyboard.press("Tab");
+    await expect(page.getByRole("button", { name: source })).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(page.getByRole("button", { name: all })).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(page.locator(".incidents > summary")).toBeFocused();
+    await expect(page.getByText("Leaking pipe")).toBeVisible();
+    await page.keyboard.press("Tab");
+    await expect(page.locator(".incidents li summary")).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(page.getByRole("button", { name: related })).toBeFocused();
+    await page.keyboard.press("Enter");
+    const results = page.getByRole("region", { name: orders, exact: true });
+    await expect(results).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(
+      page.getByRole("button", {
+        name: sw ? "Onyesha maagizo yote ya kazi" : "Show all work orders",
+      }),
+    ).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(results).toBeFocused();
+    await expect(results.getByText("Inspect pump")).toBeVisible();
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBeLessThanOrEqual(320);
+  });
+}

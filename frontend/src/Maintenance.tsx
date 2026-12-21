@@ -225,7 +225,7 @@ export default function Maintenance({
             {save.isSuccess && <p role="status">{common.saved}</p>}
           </form>
         )}
-        <div ref={results} tabIndex={-1}>
+        <div ref={results} tabIndex={-1} role="region" aria-label={t.title}>
           {(filtered || filter !== null) && (
             <p>
               {filtered && repairStatus

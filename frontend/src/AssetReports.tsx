@@ -1,6 +1,6 @@
 import Progress, { progressLabels, type IncidentState } from "./Progress";
 import { useReportPost } from "./useReportPost";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { copy } from "./AssetFields";
 
@@ -160,12 +160,13 @@ export default function AssetReports({
     },
   });
   const save = useReportPost(url);
+  const summary = useRef<HTMLElement>(null);
   return (
     <details
       className={"asset-reports " + kind}
       onToggle={(e) => setOpen(e.currentTarget.open)}
     >
-      <summary>{t.title}</summary>
+      <summary ref={summary}>{t.title}</summary>
       {manager && (
         <form
           className="assetform"
@@ -285,6 +286,7 @@ export default function AssetReports({
               setPage(1);
               setState("");
               clearSource?.();
+              summary.current?.focus();
             }}
           >
             {lang === "en" ? "Show all breakdowns" : "Onyesha hitilafu zote"}
