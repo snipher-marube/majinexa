@@ -54,3 +54,35 @@ If existing behavior discloses protected data or permits unauthorized access, pr
 | Asset files, reports and public datasets | Authorized recipients only until a separate publication decision | Obtain the data owner's decision on fields, precision, reuse terms, retention and withdrawal. Review [privacy](../security/privacy.md) and [exchange planning](integration-strategy.md) |
 
 Publishing a reference grants no access to a running service. A manager's ability to download precise points grants no redistribution rights. Keep access approvals and real samples out of public PRs. Institutional commitments require explicit project owner approval under [project governance](https://github.com/snipher-marube/majinexa/blob/main/GOVERNANCE.md).
+
+## Open data publication controls
+
+Only an operator with access to the Django management command can prepare, approve or withdraw a summary. No summary is available by default. Only an active manager of the same organization can download an approved version. No endpoint publishes files anonymously or sends them to a partner.
+
+### Review a frozen version
+
+Apply migration `registry.0011_publication` with `uv run backend/manage.py migrate`. On a trusted terminal, set `ORG` to the verified organization UUID. Use only synthetic data for rehearsals.
+
+```sh
+uv run backend/manage.py publication "$ORG" prepare --terms "$TERMS" --attribution "$CREDIT"
+```
+
+Review the printed JSON with the owner. Check the four status counts across the entire organization, the timestamp, reuse terms and attribution. Check for identifying details in free text and risks from small groups or differences with prior versions. Keep the draft private. A correction requires a fresh version. Record the returned `id` as `SNAPSHOT`.
+
+### Record an owner decision
+
+Obtain explicit owner approval for that exact version, distribution channel, reuse terms, retention and withdrawal plan. Keep the evidence in the institution's private decision register. Set `REFERENCE` to its opaque reference and `EXPIRY` to a future ISO 8601 timestamp with UTC offset. The command records an operator assertion. It cannot verify external authority.
+
+```sh
+uv run backend/manage.py publication "$ORG" approve "$SNAPSHOT" --decision "$REFERENCE" --expires "$EXPIRY"
+```
+
+Only one version can be active per organization. Refresh [Export assets](../guide/field-guide.md#export-assets) to check the manager link. Register edits do not change a frozen summary. Precise CSV and GeoJSON exports remain private.
+
+### Withdraw a version
+
+```sh
+uv run backend/manage.py publication "$ORG" withdraw "$SNAPSHOT" --reason "$REASON"
+```
+
+Withdrawal and expiry block subsequent downloads, including saved links. Neither recalls existing copies. Notify recipients, update any external listings and follow the agreed retention plan. The database retains the snapshot, local operator names, timestamps, decision reference and withdrawal reason for review. Keep reasons free of personal information. Use individual operator accounts for accountability.

@@ -223,3 +223,31 @@ class RepairUpdate(models.Model):
                 fields=["order", "revision"], name="order_repair_revision"
             )
         ]
+
+
+class Publication(models.Model):
+    """One frozen, organization-wide status summary and its decision history."""
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    organization = models.ForeignKey(Organization, on_delete=models.PROTECT)
+    captured_at = models.DateTimeField(auto_now_add=True)
+    counts = models.JSONField()
+    prepared_by = models.CharField(max_length=150)
+    terms = models.CharField(max_length=300)
+    attribution = models.CharField(max_length=300)
+    decision = models.CharField(max_length=150, blank=True)
+    approved_by = models.CharField(max_length=150, blank=True)
+    approved_at = models.DateTimeField(null=True, blank=True)
+    expires_at = models.DateTimeField(null=True, blank=True)
+    withdrawn_by = models.CharField(max_length=150, blank=True)
+    withdrawn_at = models.DateTimeField(null=True, blank=True)
+    withdrawal_reason = models.CharField(max_length=300, blank=True)
+
+    def payload(self):
+        return {
+            "id": self.id,
+            "captured_at": self.captured_at.replace(microsecond=0),
+            "terms": self.terms,
+            "attribution": self.attribution,
+            "status_counts": {key: self.counts[key] for key in Status.values},
+        }

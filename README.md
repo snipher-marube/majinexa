@@ -12,6 +12,7 @@ Under **Water assets**, choose a task.
 | Follow a breakdown or repair | [Incident reports](docs/guide/field-guide.md#review-incident-reports) or [Maintenance](docs/guide/field-guide.md#review-maintenance-performance) |
 | Print activity for a date range | [Institutional report](docs/guide/field-guide.md#generate-an-institutional-report) |
 | Download matching points as a manager | [Export assets](docs/guide/field-guide.md#export-assets) |
+| Review or withdraw a summary | [Open data controls](docs/interoperability/api-policy.md#open-data-publication-controls) |
 
 [Handbook](docs/index.md) · [Field guide](docs/guide/field-guide.md) · [Kiswahili](docs/guide/kiswahili.md) · [API](docs/interoperability/api.md) · [Roadmap](ROADMAP.md)
 

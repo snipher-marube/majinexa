@@ -1227,3 +1227,78 @@ def test_register_exports(client, team, monkeypatch):
             client.get(url(other) + "export/" + ext + "/", {"unit": unit}).status_code
             == 404
         )
+
+
+def test_publication_controls(client, team):
+    from datetime import timedelta
+    from io import StringIO
+
+    from django.core.management import call_command
+    from django.core.management.base import CommandError
+    from django.utils import timezone
+
+    from .models import Publication
+
+    org, other, viewer = team
+    base = url(org)
+    manager = User.objects.get(username="lead")
+    client.post(base, data)
+    Asset.objects.create(
+        organization=other,
+        location=Asset.objects.get().location,
+        code="OTHER",
+        status="working",
+    )
+
+    def operate(*args, scope=org):
+        call_command("publication", str(scope.pk), *args, stdout=StringIO())
+
+    operate("prepare", "--terms", "Synthetic only", "--attribution", "Test team")
+    snapshot = Publication.objects.get()
+    key = str(snapshot.pk)
+    endpoint = base + "publications/" + key + "/"
+    assert "publication_id" not in client.get(base).json()
+    assert client.get(endpoint).status_code == 404
+    approve = ("approve", key, "--decision", "private-reference", "--expires")
+    with pytest.raises(CommandError):
+        operate(*approve, "2000-01-01T00:00:00Z")
+    expiry = timezone.now() + timedelta(hours=1)
+    with pytest.raises(CommandError):
+        operate(*approve, expiry.isoformat(), scope=other)
+    operate(*approve, expiry.isoformat())
+    Asset.objects.filter(organization=org).update(status="down")
+    assert client.get(base + "?status=down").json()["publication_id"] == key
+    response = client.get(endpoint)
+    assert "no-store" in response["Cache-Control"]
+    assert "attachment" in response["Content-Disposition"]
+    assert set(response.json()) == {
+        "id",
+        "captured_at",
+        "status_counts",
+        "terms",
+        "attribution",
+    }
+    assert response.json()["status_counts"] == {
+        "working": 1,
+        "limited": 0,
+        "down": 0,
+        "unknown": 0,
+    }
+    Membership.objects.create(user=manager, organization=other, role="manager")
+    assert client.get(url(other) + "publications/" + key + "/").status_code == 404
+    client.force_login(viewer)
+    assert "publication_id" not in client.get(base).json()
+    assert client.get(endpoint).status_code == 404
+    client.logout()
+    assert client.get(endpoint).status_code == 403
+    client.force_login(manager)
+    Membership.objects.filter(organization=org, user=manager).update(role="viewer")
+    assert client.get(endpoint).status_code == 404
+    Membership.objects.filter(organization=org, user=manager).update(role="manager")
+    with patch("registry.api.timezone.now", return_value=expiry):
+        assert client.get(endpoint).status_code == 404
+    operate("withdraw", key, "--reason", "Correction")
+    assert client.get(endpoint).status_code == 404
+    assert "publication_id" not in client.get(base).json()
+    with pytest.raises(CommandError):
+        operate(*approve, expiry.isoformat())

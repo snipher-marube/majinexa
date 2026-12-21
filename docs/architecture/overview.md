@@ -46,3 +46,5 @@ The [local WPdx adapter](../interoperability/wpdx.md#local-adapter) accepts scop
 5. Selecting the order’s report number requests the asset’s incidents with an ID filter. Membership checks still apply.
 
 Read the [domain relationships](domain-model.md), [data and migration notes](data-architecture.md) and [synchronization rules](synchronization.md) before changing write paths.
+
+[Publication controls](../interoperability/api-policy.md#open-data-publication-controls) store a frozen status summary separately from live exports. The operator command locks the organization during decisions. The register and download use the same membership, approval, expiry and withdrawal checks. The download serializes only the reviewed fields.

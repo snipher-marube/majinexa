@@ -39,6 +39,8 @@ Managers and viewers can open **Water assets** and select **Operational**, **Lim
 2. Expand **Export assets** beside the map controls. Check the matching count. The file includes all matching pages as of the download request. Refresh first if other managers have edited the register.
 3. Choose **Assets · CSV** for a spreadsheet or **Assets · GeoJSON** for a map. Both contain exact locations. Keep files on approved devices and share only with authorized recipients. Signing out cannot recall a downloaded copy.
 
+Under **Open data**, select **Approved summary · JSON** to download the reviewed organization totals. Filters only affect the precise asset files. Check the summary date, attribution and reuse terms before sharing. If no version is active, consult the [operator procedure](../interoperability/api-policy.md#open-data-publication-controls). Refresh the register if a saved link stops working.
+
 For boundary polygons use [Administrative boundaries](#administrative-boundaries). For dated activity totals use [Institutional report](#generate-an-institutional-report).
 
 For water point exchange, review the [WPdx assessment](../interoperability/wpdx.md) before preparing any files. Try the synthetic [CSV](../examples/assets.csv) and [GeoJSON](../examples/assets.geojson) examples. See [field definitions](../interoperability/api.md#asset-exports) and [Kiswahili instructions](kiswahili.md#pakua-vifaa).
