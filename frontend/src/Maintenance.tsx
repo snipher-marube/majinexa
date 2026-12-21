@@ -61,20 +61,34 @@ export default function Maintenance({
     url = base + "work-orders/";
   const [source, setSource] = useState<number | null>(null);
   const [incident, setIncident] = useState<number | null>(null);
+  const [filter, setFilter] = useState<number | null>(null);
+  const results = useRef<HTMLDivElement>(null);
+  function showOrders(id: number | null) {
+    setFilter(id);
+    setPage(1);
+    if (panel.current) panel.current.open = true;
+    results.current?.focus();
+  }
   const [page, setPage] = useState(1);
   const [open, setOpen] = useState(false);
   const panel = useRef<HTMLDetailsElement>(null);
   const save = useReportPost(url);
   const orders = useQuery({
-    queryKey: [url, page],
+    queryKey: [url, page, filter],
     enabled: open,
     gcTime: 0,
     retry: false,
     queryFn: async ({ signal }) => {
-      const response = await fetch(url + "?page=" + page, {
-        signal,
-        cache: "no-store",
-      });
+      const response = await fetch(
+        url +
+          "?page=" +
+          page +
+          (filter === null ? "" : "&incident_id=" + filter),
+        {
+          signal,
+          cache: "no-store",
+        },
+      );
       if (!response.ok) throw Error();
       return response.json() as Promise<{
         results: Order[];
@@ -104,6 +118,7 @@ export default function Maintenance({
         url={base + "incidents/"}
         lang={lang}
         manager={manager}
+        onRelated={showOrders}
         onOrder={link}
         source={source}
         clearSource={() => setSource(null)}
@@ -129,7 +144,8 @@ export default function Maintenance({
                 onSuccess: () => {
                   form.reset();
                   setIncident(null);
-                  if (page === 1) void orders.refetch();
+                  setFilter(null);
+                  if (page === 1 && filter === null) void orders.refetch();
                   else setPage(1);
                 },
               });
@@ -188,81 +204,93 @@ export default function Maintenance({
             {save.isSuccess && <p role="status">{common.saved}</p>}
           </form>
         )}
-        {orders.isError ? (
-          <p role="alert">
-            {common.error}{" "}
-            <button onClick={() => void orders.refetch()}>
-              {common.refresh}
-            </button>
-          </p>
-        ) : orders.isPending ? (
-          <p>{common.wait}</p>
-        ) : orders.data.results.length ? (
-          <ol>
-            {orders.data.results.map((order) => (
-              <li key={order.id}>
-                <strong>
-                  #{order.id} · {t[order.priority]}
-                </strong>{" "}
-                · {new Date(order.created_at).toLocaleString(lang)}
-                {order.incident_id !== null && (
-                  <p>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setSource(order.incident_id);
-                        const reports =
-                          panel.current?.parentElement?.querySelector<HTMLDetailsElement>(
-                            "details.incidents",
-                          );
-                        if (reports) {
-                          reports.open = true;
-                          requestAnimationFrame(() => {
-                            const target =
-                              reports.querySelector<HTMLButtonElement>(
-                                ".all-reports",
-                              );
-                            target?.focus();
-                            target?.scrollIntoView({ block: "center" });
-                          });
-                        }
-                      }}
-                    >
-                      {t.source} #{order.incident_id}
-                    </button>
-                  </p>
-                )}
-                <p>{order.instructions}</p>
-                <Assignment
-                  order={order}
-                  manager={manager}
-                  lang={lang}
-                  url={url + order.id + "/assignments/"}
-                  roster={roster}
-                  refresh={() => orders.refetch()}
-                />
-                <Progress
-                  url={url + order.id + "/repairs/"}
-                  status={order.repair_status}
-                  revision={order.repair_revision}
-                  assignmentRevision={order.assignment_revision}
-                  recorded={order.created_at}
-                  lang={lang}
-                  manager={manager}
-                  refresh={() => orders.refetch()}
-                />
-              </li>
-            ))}
-          </ol>
-        ) : (
-          <p>{t.empty}</p>
-        )}
-        {page > 1 && (
-          <button onClick={() => setPage(page - 1)}>{common.previous}</button>
-        )}
-        {orders.data?.next && (
-          <button onClick={() => setPage(page + 1)}>{common.next}</button>
-        )}
+        <div ref={results} tabIndex={-1}>
+          {filter !== null && (
+            <p>
+              {t.source} #{filter}{" "}
+              <button type="button" onClick={() => showOrders(null)}>
+                {lang === "en"
+                  ? "Show all work orders"
+                  : "Onyesha maagizo yote ya kazi"}
+              </button>
+            </p>
+          )}
+          {orders.isError ? (
+            <p role="alert">
+              {common.error}{" "}
+              <button onClick={() => void orders.refetch()}>
+                {common.refresh}
+              </button>
+            </p>
+          ) : orders.isPending ? (
+            <p>{common.wait}</p>
+          ) : orders.data.results.length ? (
+            <ol>
+              {orders.data.results.map((order) => (
+                <li key={order.id}>
+                  <strong>
+                    #{order.id} · {t[order.priority]}
+                  </strong>{" "}
+                  · {new Date(order.created_at).toLocaleString(lang)}
+                  {order.incident_id !== null && (
+                    <p>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSource(order.incident_id);
+                          const reports =
+                            panel.current?.parentElement?.querySelector<HTMLDetailsElement>(
+                              "details.incidents",
+                            );
+                          if (reports) {
+                            reports.open = true;
+                            requestAnimationFrame(() => {
+                              const target =
+                                reports.querySelector<HTMLButtonElement>(
+                                  ".all-reports",
+                                );
+                              target?.focus();
+                              target?.scrollIntoView({ block: "center" });
+                            });
+                          }
+                        }}
+                      >
+                        {t.source} #{order.incident_id}
+                      </button>
+                    </p>
+                  )}
+                  <p>{order.instructions}</p>
+                  <Assignment
+                    order={order}
+                    manager={manager}
+                    lang={lang}
+                    url={url + order.id + "/assignments/"}
+                    roster={roster}
+                    refresh={() => orders.refetch()}
+                  />
+                  <Progress
+                    url={url + order.id + "/repairs/"}
+                    status={order.repair_status}
+                    revision={order.repair_revision}
+                    assignmentRevision={order.assignment_revision}
+                    recorded={order.created_at}
+                    lang={lang}
+                    manager={manager}
+                    refresh={() => orders.refetch()}
+                  />
+                </li>
+              ))}
+            </ol>
+          ) : (
+            <p>{t.empty}</p>
+          )}
+          {page > 1 && (
+            <button onClick={() => setPage(page - 1)}>{common.previous}</button>
+          )}
+          {orders.data?.next && (
+            <button onClick={() => setPage(page + 1)}>{common.next}</button>
+          )}
+        </div>
       </details>
     </>
   );

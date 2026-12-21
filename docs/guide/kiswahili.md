@@ -41,3 +41,7 @@ Ili kubadili anayewajibika, chagua mwanachama mwingine. Chagua **Ondoa mgawo** i
 Fungua **Historia ya matengenezo** kwenye agizo husika. Wanachama wanaweza kusoma taarifa kuanzia ya karibuni. Kama msimamizi, chagua **Hali ya matengenezo**, andika **Maelezo ya matengenezo** bila taarifa binafsi, kisha bonyeza **Hifadhi taarifa ya matengenezo**.
 
 Ikiwa kazi iliyokamilika inahitaji kufanywa tena, fungua agizo tena na ueleze sababu. Kukamilisha kazi hakubadilishi hali ya hitilafu au ya huduma. Thibitisha hali ya huduma kando.
+
+## Kukagua kazi zinazohusiana
+
+Chagua **Angalia maagizo ya kazi yanayohusiana** kwenye taarifa ya hitilafu. Fungua **Historia ya matengenezo**. Msimamizi anaweza kulinganisha **Toleo la ugawaji** na namba kwenye historia ya ugawaji. **Imerekodiwa na** inaonyesha akaunti iliyoandika taarifa. Thibitisha kando aliyefanya kazi. Chagua namba ya hitilafu kurudi kwenye taarifa au **Onyesha maagizo yote ya kazi** kuondoa kichujio.

@@ -6,6 +6,8 @@ export type IncidentState = "reported" | "in_progress" | "resolved";
 export type RepairState = "requested" | "in_progress" | "blocked" | "completed";
 type Update = {
   status: IncidentState | RepairState;
+  actor_id?: string;
+  assignment_revision?: number;
   revision: number;
   note: string;
   recorded_at: string;
@@ -88,7 +90,7 @@ export default function Progress({
   const [page, setPage] = useState(1);
   const save = useReportPost(url);
   const history = useQuery({
-    queryKey: [url, page, revision],
+    queryKey: [url, page, revision, manager],
     enabled: open,
     gcTime: 0,
     retry: false,
@@ -215,6 +217,15 @@ export default function Progress({
               <strong>{t[item.status]}</strong> ·{" "}
               {new Date(item.recorded_at).toLocaleString(lang)}
               <p>{item.note}</p>
+              {repair && manager && item.actor_id && (
+                <small>
+                  {lang === "en" ? "Recorded by" : "Imerekodiwa na"} ·{" "}
+                  {item.actor_id}
+                  <br />
+                  {lang === "en" ? "Assignment revision" : "Toleo la ugawaji"} #
+                  {item.assignment_revision}
+                </small>
+              )}
             </div>
           ))}
           {!history.data.next && (

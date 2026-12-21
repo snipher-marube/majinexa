@@ -10,6 +10,18 @@ async function register(page: Page) {
       return send({
         results: [{ id: "team", name: "Field team", role: "viewer" }],
       });
+    if (url.pathname.endsWith("/incidents/"))
+      return send({
+        results: [
+          {
+            id: 7,
+            category: "leak",
+            findings: "Leaking pipe",
+            observed_at: "2025-01-01T00:00:00Z",
+          },
+        ],
+        next: null,
+      });
     if (url.pathname.endsWith("/repairs/"))
       return send({ results: [], next: null });
     if (url.pathname.endsWith("/work-orders/"))
@@ -20,7 +32,7 @@ async function register(page: Page) {
             priority: "routine",
             instructions: "Inspect pump",
             created_at: "2025-01-01T00:00:00Z",
-            incident_id: null,
+            incident_id: 7,
             repair_status: "requested",
             repair_revision: 0,
             assignment: "mine",
@@ -139,6 +151,12 @@ test("viewer shortcuts open the selected asset without manager actions", async (
   await expect(page.locator(".assignment")).toHaveCount(0);
   await page.getByText("Repair history · Requested").click();
   await expect(page.locator(".repair-progress p")).toContainText("Requested");
+  await page.getByText("Breakdown report #7").click();
+  await expect(page.getByText("Leaking pipe")).toBeVisible();
+  await expect(page.getByText("Plan work for this report")).toHaveCount(0);
+  await page.getByText("View linked work orders").click();
+  await expect(page.getByText("Inspect pump")).toBeVisible();
+  await page.getByText("Show all work orders").click();
   await expect(page.getByLabel("Repair note")).toHaveCount(0);
   await expect(
     page.getByRole("button", { name: "Create work order" }),

@@ -212,3 +212,13 @@ PR #29 merged. Plan — manager-recorded work order repair steps and notes, memb
 Implemented registry migration 0010, repair API and history model, shared incident and repair controls, bilingual guides, schema naming and tests. No new dependencies. Passed 44 backend tests, 26 frontend tests, 11 Chromium tests and a live manager flow through assignment and repair completion. Ruff, mypy, OpenAPI, lint, formatting and production build passed. Used separate test ports to avoid existing servers. The map chunk warning remains. Member-visible notes require care with personal data. Completion leaves service verification separate. Next address operational accountability.
 
 Suggested commit — feat: track repair progress and work order history
+
+### 2026-12-21 • Phase 7 operational accountability
+
+PR #30 merged. Plan to connect reports back to existing orders for both roles, show recorder and assignment revision only to managers, and exercise navigation in a browser. Preserve scope and distinguish recorded work from verified restoration.
+
+Added incident filtering in registry/api.py, restricted repair metadata in repairs.py, role tests, report navigation, numbered assignment entries and bilingual guides. No migration or dependency changes. The recorder identifies the submitting account. Automatic grant removal does not advance the manual revision. Independent service confirmation remains open.
+
+Passed 44 backend tests, 26 unit tests, 11 Chromium tests and a separate live Django manager round trip. Ran the browser suites sequentially after a Vite lock collision. Corrected serializer typing and checked optional schema fields. Ruff, mypy, schema validation, formatting, lint and build passed. Next define infrastructure functionality indicators.
+
+Suggested commit — feat: connect breakdowns to work orders and trace repair updates

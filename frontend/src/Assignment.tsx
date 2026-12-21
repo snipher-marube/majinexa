@@ -217,8 +217,10 @@ export function Assignment({
           {history.data.results.length > 0 && <h4>{t.history}</h4>}
           {history.data.results.map((event) => (
             <div className="assignment-event" key={event.revision}>
-              <strong>{event.recipient_id ?? t.unassigned}</strong> ·{" "}
-              {new Date(event.created_at).toLocaleString(lang)}
+              <strong>
+                #{event.revision} · {event.recipient_id ?? t.unassigned}
+              </strong>{" "}
+              · {new Date(event.created_at).toLocaleString(lang)}
               <p>{event.reason}</p>
               <small>
                 {t.by} · {event.actor_id}

@@ -107,7 +107,7 @@
 - [x] Manager assignment, reassignment, clearing and restricted history.
 - [x] Repair tracking.
 - [x] Maintenance history per work order.
-- [ ] Operational accountability.
+- [x] Operational accountability through manager-only repair attribution and assignment revisions.
 
 ### Phase 8 — Institutional dashboards
 

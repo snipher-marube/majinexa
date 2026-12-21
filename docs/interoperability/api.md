@@ -194,3 +194,9 @@ Read `repair_status`, `repair_revision` and `assignment_revision` from the order
 ```
 
 Orders start at `requested`. Open orders accept `in_progress`, `blocked` and `completed`. Only `in_progress` reopens completed work. Retry an identical submission with the same key. On 409, refresh the order and history before submitting a revised update with a new key. Each history entry includes revision, status, note and recorded_at.
+
+### Trace linked work
+
+Use `GET work-orders/?incident_id=7` under the asset to list orders for breakdown 7. Pagination applies after filtering. An unmatched positive ID returns an empty page. Use the order’s `incident_id` with `GET incidents/?incident_id=7` to return to the report.
+
+Repair history GET includes `actor_id` and `assignment_revision` only for managers of this organization. Match that revision to the same order’s assignments. See [how to interpret a revision](../guide/field-guide.md#check-linked-work).

@@ -1,5 +1,5 @@
 from accounts.members import Page
-from accounts.models import Organization
+from accounts.models import Membership, Organization
 from accounts.services import _lock_managed_org
 from django.db import transaction
 from django.shortcuts import get_object_or_404
@@ -28,7 +28,35 @@ class RepairInput(serializers.Serializer):
 class RepairData(serializers.ModelSerializer):
     class Meta:
         model = RepairUpdate
-        fields = ("revision", "status", "note", "recorded_at")
+        fields: tuple[str, ...] = ("revision", "status", "note", "recorded_at")
+
+
+class RepairHistoryData(RepairData):
+    actor_id = serializers.UUIDField(required=False, help_text="Managers only.")
+    assignment_revision = serializers.IntegerField(
+        required=False, help_text="Managers only."
+    )
+
+    class Meta(RepairData.Meta):
+        fields = (*RepairData.Meta.fields, "actor_id", "assignment_revision")
+
+    def get_fields(self):
+        fields = super().get_fields()
+        view = self.context.get("view")
+        if getattr(view, "swagger_fake_view", False):
+            return fields
+        if (
+            not view
+            or not Membership.objects.filter(
+                organization_id=view.kwargs["organization_id"],
+                user=view.request.user,
+                user__is_active=True,
+                role=Membership.Role.MANAGER,
+            ).exists()
+        ):
+            fields.pop("actor_id")
+            fields.pop("assignment_revision")
+        return fields
 
 
 @method_decorator(never_cache, name="dispatch")
@@ -40,7 +68,7 @@ class RepairData(serializers.ModelSerializer):
     )
 )
 class Repairs(generics.ListCreateAPIView):
-    serializer_class = RepairData
+    serializer_class = RepairHistoryData
     pagination_class = Page
 
     def get_queryset(self):
