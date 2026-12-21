@@ -334,3 +334,13 @@ Migration 0011 adds Publication. The operator command records the external decis
 Verified 59 backend tests, 26 frontend unit tests, 17 local Chromium tests with the CI proxy test skipped, build, lint, Ruff, mypy, schema validation, migration check and strict handbook build with zero broken links. The expiry test uses an interval shorter than the session lifetime to isolate the download decision. Next address data portability.
 
 Suggested commit — feat: control approval and withdrawal of organization summaries
+
+## 2026-12-21 — Phase 9 data portability
+
+Plan a versioned, manager-only ZIP with linked register and maintenance histories, boundaries and row counts. Check organization isolation, private field exclusions, exact readings, role removal and access through Export assets. Keep this separate from publication and backup.
+
+Implemented a private JSON Lines archive using a read-only PostgreSQL snapshot and temporary ZIP. No migrations or new dependencies. The format excludes staff identity fields. Free text and exact locations still require controlled handling. Monitor temporary storage and request timeouts for large transfers. Import and backup restoration remain separate.
+
+Passed 60 backend tests, Ruff, mypy, schema validation, 26 frontend tests, 17 local browser tests with the proxy test reserved for CI, lint, production build and strict handbook checks with zero broken links. Next assess institutional identity federation.
+
+Suggested commit — feat: export a private versioned register archive for managers

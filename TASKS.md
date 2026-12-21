@@ -130,7 +130,7 @@
 - [x] [Local WPdx adapter for synthetic visits](docs/interoperability/wpdx.md#local-adapter).
 - [ ] Partner delivery pending evidence and owner approval.
 - [x] [Open data publication controls for organization summaries](docs/interoperability/api-policy.md#open-data-publication-controls).
-- [ ] Data portability.
+- [x] [Data portability via a private register ZIP](docs/interoperability/standards.md#portable-register-version-1).
 - [ ] Institutional identity federation assessment.
 
 ### Phase 10 — Security and DPG readiness

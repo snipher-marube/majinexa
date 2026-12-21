@@ -578,6 +578,16 @@ export default function Register({
                 </div>
                 <p>
                   {lang === "en"
+                    ? "Private transfer · All areas and maintenance history, including precise locations and notes. Filters do not apply."
+                    : "Uhamisho wa faragha · Maeneo yote na historia ya matengenezo, pamoja na viwianishi kamili na maelezo. Vichujio havitumiki."}
+                </p>
+                <a href={base + "portable/"} download>
+                  {lang === "en"
+                    ? "Organization records · ZIP"
+                    : "Rekodi za taasisi · ZIP"}
+                </a>
+                <p>
+                  {lang === "en"
                     ? "Open data · Organization-wide status counts, independent of filters."
                     : "Data huria · Jumla kwa hali katika taasisi nzima, bila vichujio."}
                 </p>

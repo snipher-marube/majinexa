@@ -194,3 +194,9 @@ Choose **Reopen · In progress** and explain why if completed work needs another
 4. Choose the **Breakdown report** number on the order to [check incident progress](#track-a-breakdown). Use **Show all breakdowns** and **Show all work orders** to clear the respective filters.
 
 Viewing linked orders leaves the creation form unchanged. To create a linked order, choose [Plan work for this report](#create-a-work-order).
+
+## Transfer organization records
+
+As a manager, verify the organization under **Water assets**. Open **Export assets** and choose **Organization records · ZIP**. This includes every area and all recorded maintenance history even when filters are active. For a filtered list use [CSV or GeoJSON](#export-assets).
+
+Check the [manifest and related files](../interoperability/standards.md#portable-register-version-1) before handing over the archive. It contains exact coordinates and notes that may identify people. Use approved encrypted storage and transfer channels. The ZIP itself is unencrypted. Confirm the recipient and deletion plan. Summary publication approval does not authorize sharing this archive.
