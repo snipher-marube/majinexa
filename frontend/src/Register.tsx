@@ -1,3 +1,4 @@
+import InstitutionalReport from "./InstitutionalReport";
 import MaintenanceSummary from "./MaintenanceSummary";
 import {
   progressLabels,
@@ -273,6 +274,14 @@ export default function Register({
     <section className="register">
       <div className="toolbar">
         <h1>{t.title}</h1>
+        {!adding && (
+          <InstitutionalReport
+            key={area?.unit_id ?? "all"}
+            base={base}
+            area={area}
+            lang={lang}
+          />
+        )}
         {manager && !adding && (
           <button
             className="primary focus-visible:underline"

@@ -268,3 +268,13 @@ Added per-boundary service counts in registry/boundaries.py using correlated Pos
 Passed 48 backend tests including a fixed query-count check, 26 frontend unit tests and 16 Chromium tests. Verified schema, mypy, lint, formatting, build and strict docs with no broken internal links. Checked synthetic layouts at 320 through 1280 pixels. Institutional reporting is next.
 
 Suggested commit — feat: compare service status across administrative boundaries
+
+### 2026-12-21 • Phase 8 institutional reporting
+
+PR #37 merged. Plan an on-demand member report for UTC recording dates, scoped to the organization or selected administrative unit. Print only the aggregate report. Check inclusive dates, repeated transitions, permissions, bilingual controls and navigation. Machine-readable exports remain a separate task.
+
+Added registry/reporting.py, the report route, tests, InstitutionalReport dialog, print styles, role and API references, bilingual instructions and a synthetic PDF. No migration or dependency changes. UTC recording dates and distinct transitions are provisional reporting choices. Copies saved or printed by members require local handling controls.
+
+Passed 49 backend tests, 26 frontend tests, 17 browser tests, schema and type checks, lint, build and 46 documentation pages with no broken internal links. A browser test caught early keyboard focus. Moved focus to the rendered result. Verified a live Django report and extracted the one-page PDF text to check print isolation. Next add CSV and GeoJSON exports.
+
+Suggested commit — feat: add printable institutional activity reports

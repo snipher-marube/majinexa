@@ -72,6 +72,7 @@ The base path is /api/v1/organizations/{organization_id}/assets/. All endpoints 
 | GET | boundaries/ | Administrative boundary metadata and service counts |
 | POST | boundaries/ | Import a GeoJSON collection |
 | GET | boundaries/{unit_id}/ | Retrieve one boundary collection |
+| GET | report/?start=2026-01-01&end=2026-01-31 | [Institutional report](#institutional-report) for members |
 | GET | changes/?after=0 | Current asset snapshots since a cursor |
 | GET | {asset_id}/history/ | Status and recorded time, newest first |
 | GET | {asset_id}/work-orders/ | Paginated work orders, newest first |
@@ -218,3 +219,11 @@ Use `GET assets/{asset_id}/incidents/?incident_status=reported` under the same o
 Use `GET /api/v1/organizations/{organization_id}/assets/?repair_status=blocked`. The register returns distinct assets. Use `GET assets/{asset_id}/work-orders/?repair_status=blocked` under the organization to fetch orders. Both accept requested, in_progress, blocked and completed. Invalid values return 400. Pass the same optional incident_status to both endpoints to restrict orders to linked incidents in that state.
 
 The register returns `repair_counts` across all pages after geography, service and incident filters, before repair filtering. Divide completed by the sum of the four counts for the completion share. Zero orders leaves this share undefined. `mean_completion_seconds` averages the elapsed seconds between order creation and the latest completion revision for currently completed orders with a matching update. It is null when no such updates exist. [Dashboard walkthrough](../guide/field-guide.md#review-maintenance-performance).
+
+## Institutional report
+
+Organization members can request `GET /api/v1/organizations/{organization_id}/assets/report/?start=2026-01-01&end=2026-01-31`. Supply an optional `unit` UUID for one administrative boundary, including edge points. Without it the report covers the entire organization. Only the dates and unit change report scope.
+
+Both dates are required in YYYY-MM-DD format. The interval begins at midnight UTC and ends just before the following midnight or at generation time for today. Invalid, reversed or future dates return 400. Inaccessible organizations and foreign boundaries return 404.
+
+The response includes organization, area, start, end, generated_at and the selected unit ID when supplied. Inspections and incidents use recorded_at. Orders use created_at. Resolved and completed count distinct incident and work order IDs with a matching update recorded during the period. No notes, coordinates or staff identifiers are included. [Print the report](../guide/field-guide.md#generate-an-institutional-report).

@@ -33,6 +33,17 @@ Managers and viewers can open **Water assets** and select **Operational**, **Lim
 
 [API count definitions](../interoperability/api.md#service-status-counts) · [Kiswahili](kiswahili.md#hali-ya-huduma)
 
+## Generate an institutional report
+
+1. Confirm the organization above **Water assets**. For a local report, [select a boundary](#compare-areas) first.
+2. Choose **Institutional report**. The initial period runs from the first day of the current UTC month through today. If a boundary is selected, check **Coverage** to use that area or the entire organization. Coordinate and status filters do not apply.
+3. Set **From** and **Through**, then choose **Generate report**. Both dates are included. Today's figures stop at the generation time printed on the report.
+4. Check the heading, dates and totals. **Print report** opens the browser print dialog. Choose a printer or Save as PDF if available. Keep copies within authorized channels. **Close** returns to the register.
+
+The report counts inspections and breakdowns by recording date, even when the field observation was earlier. Orders use creation time. Each incident resolved or order completed during the period counts once, even after reopening. For example, a February completion of a January order contributes to February completions and January orders created. These are activity totals. Use the [maintenance dashboard](#review-maintenance-performance) for the current completion share.
+
+[Example report using synthetic data](../examples/institutional-report.pdf) · [API definitions](../interoperability/api.md#institutional-report) · [Kiswahili](kiswahili.md#ripoti-ya-taasisi)
+
 ## Compare areas
 
 Managers and viewers can choose **Water assets → Compare areas**. If there are no rows, a manager can [import a boundary](#administrative-boundaries). Each row shows the full area across all register pages, independent of your current filters.

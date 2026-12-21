@@ -2,6 +2,7 @@
 Planning and discovery started.
 
 ## 2026-12-21
+- Added a printable institutional report for inspections, breakdowns, resolutions, work orders and completions recorded in a UTC date range.
 - Added geographic service summaries with links from boundary rows to the area dashboard, map and asset list.
 - Linked maintenance counts to work orders and added completion share and mean elapsed time for currently completed orders.
 - Added incident counts and status filters linked to asset rows, map markers, breakdown reports and work orders.

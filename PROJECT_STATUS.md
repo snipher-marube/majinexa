@@ -1,6 +1,6 @@
 # Project status · 21 December 2026
 
-**Phase 8 is underway.** [PR #36](https://github.com/snipher-marube/majinexa/pull/36) merged maintenance performance. [Geographic summaries](docs/guide/field-guide.md#compare-areas) connect administrative areas to their registers, maps and dashboards. Institutional reporting is next. Use synthetic data for evaluation.
+**Phase 8 is underway.** [PR #37](https://github.com/snipher-marube/majinexa/pull/37) merged geographic summaries. The [institutional report](docs/guide/field-guide.md#generate-an-institutional-report) covers recorded activity for an organization or selected area and UTC period. CSV and GeoJSON exports are next. Use synthetic data for evaluation.
 
 ## Available now
 
