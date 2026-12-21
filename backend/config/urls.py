@@ -2,6 +2,7 @@ from pathlib import Path
 
 from django.apps import apps
 from django.conf import settings
+from django.contrib.auth.decorators import login_required
 from django.db import DatabaseError, connection
 from django.urls import include, path
 from django.views.decorators.cache import never_cache
@@ -42,12 +43,20 @@ def ready(request):
     return Response({"status": "ready"})
 
 
+viewer_login = login_required(login_url="/")
+
 urlpatterns = [
     path("api/schema/", never_cache(SpectacularAPIView.as_view()), name="schema"),
-    path("api/docs/", never_cache(SpectacularSwaggerView.as_view()), name="swagger-ui"),
+    path(
+        "api/docs/",
+        never_cache(viewer_login(SpectacularSwaggerView.as_view())),
+        name="swagger-ui",
+    ),
     path(
         "api/redoc/",
-        never_cache(SpectacularRedocView.as_view(template_name="redoc.html")),
+        never_cache(
+            viewer_login(SpectacularRedocView.as_view(template_name="redoc.html"))
+        ),
         name="redoc",
     ),
     path("api/v1/", include("accounts.api")),
