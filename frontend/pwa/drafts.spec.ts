@@ -545,3 +545,84 @@ test("inspection rounds keep observations on the chosen assets across pages, off
   ).toHaveText(["0", "0", "0"]);
   expect(new Set(uploads.values()).size).toBe(3);
 });
+
+test("reviewed batches isolate validation errors and stop on denied access", async ({
+  page,
+}) => {
+  const attempts: { code: string; key: string }[] = [];
+  await page.route("**/api/v1/**", (route) => {
+    const req = route.request();
+    const path = new URL(req.url()).pathname;
+    const json = (data: object) => route.fulfill({ json: data });
+    if (path.endsWith("/session/"))
+      return route.fulfill({
+        json: { user_id: "manager" },
+        headers: { "Set-Cookie": "csrftoken=test; Path=/" },
+      });
+    if (path.endsWith("/ready/")) return json({ status: "ready" });
+    if (path.endsWith("/organizations/"))
+      return json({ results: [{ id: "one", name: "Team", role: "manager" }] });
+    if (path.endsWith("/draft-key/"))
+      return json({ user_id: "manager", key: btoa("a".repeat(32)) });
+    if (req.method() === "POST") {
+      attempts.push({
+        code: req.postDataJSON().code,
+        key: req.headers()["idempotency-key"],
+      });
+      return route.fulfill({
+        status: [403, 400, 201, 201][attempts.length - 1] ?? 500,
+        json: {},
+      });
+    }
+    return json({ count: 0, results: [] });
+  });
+  const button = (name: string) =>
+    page.getByRole("button", { name, exact: true });
+  await page.goto("/");
+  await button("Field mode").click();
+  for (const code of ["BH-1", "BH-2", "BH-3"]) {
+    for (const [name, value] of Object.entries({
+      code,
+      name: "Pump",
+      operator: "Team",
+      owner: "County",
+      latitude: "0",
+      longitude: "36",
+    }))
+      await page.locator('input[name="' + name + '"]').fill(value);
+    await button("Save on device").click();
+    await expect(page.locator('input[name="code"]')).toHaveValue("");
+  }
+  await button("Finish collection").click();
+  await button("Review drafts").click();
+  const boxes = page.getByRole("checkbox", { name: /Include in batch/ });
+  await expect(boxes).toHaveCount(3);
+  await expect(button("Send selected · 0")).toBeDisabled();
+  await boxes.first().check();
+  await boxes.nth(1).check();
+  await button("Send selected · 2").click();
+  await expect(page.getByText(/Could not complete/)).toBeVisible();
+  expect(attempts).toHaveLength(1);
+  await expect(boxes.nth(1)).toBeChecked();
+  await button("Show drafts needing attention · 1").click();
+  await expect(button("Send selected · 0")).toBeDisabled();
+  await button("Show all drafts · 3").click();
+  await boxes.first().check();
+  await boxes.nth(1).check();
+  await button("Kiswahili").click();
+  await button("Tuma zilizochaguliwa · 2").click();
+  await expect(page.getByText(/Rasimu imekataliwa/)).toBeVisible();
+  expect(attempts).toHaveLength(3);
+  expect(attempts[1]).toEqual(attempts[0]);
+  expect(attempts[2].key).not.toBe(attempts[0].key);
+  await button("English").click();
+  const totals = page
+    .getByRole("region", { name: "Uploads this review" })
+    .locator("dd");
+  await expect(totals).toHaveText(["1", "1", "1"]);
+  await button("Show drafts needing attention · 1").click();
+  await button("Send to register").click();
+  await expect(totals).toHaveText(["1", "0", "2"]);
+  expect(attempts[3]).toEqual(attempts[0]);
+  await expect(boxes).toHaveCount(1);
+});

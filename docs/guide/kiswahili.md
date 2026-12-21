@@ -52,6 +52,12 @@ Chagua **Simamisha utumaji** juu ya orodha ili kusitisha utumaji. Huenda rejista
 
 Usifute data ya tovuti ikiwa kuna rasimu ambazo hujatuma. Ukishindwa kufungua rasimu, wasiliana na msimamizi. Ondoka kwenye akaunti ukiwa mtandaoni kabla ya kumpa mtu mwingine kifaa.
 
+## Kutuma rasimu kwa kundi
+
+Chagua **Kagua rasimu**. Hakiki kila rekodi, kisha tia alama kwenye **Jumuisha kwenye kundi** kwa kila rasimu unayotaka kutuma. Hakikisha idadi na uchague **Tuma zilizochaguliwa**. Ukibadili kichujio, alama za uteuzi zinaondolewa.
+
+Acha kichupo kionekane. Rasimu zinatumwa moja baada ya nyingine. Taarifa zisizokubalika kwenye rasimu moja zinaweza kukataliwa huku nyingine zikiendelea. Kukosa ruhusa au kupoteza muunganisho kunaweza kusimamisha kundi. Chagua **Simamisha utumaji** ili kusitisha. Kagua rejista na utumie rasimu zilezile unapojaribu tena.
+
 ## Kufuatilia utumaji
 
 Chagua **Kagua rasimu** ukiwa mtandaoni. **Utumaji katika ukaguzi huu** unaonyesha rasimu zinazosubiri, zilizoshindwa kutumwa na zilizokamilika. Chagua **Onyesha rasimu zinazohitaji uangalizi** ili kuona zilizoshindwa, zilizosimamishwa au zilizopokelewa lakini bado zipo kwenye kifaa. Kagua rejista kabla ya kutuma tena rasimu ileile.

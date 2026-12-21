@@ -521,3 +521,11 @@ Show bilingual counts and individual upload outcomes during authorized review. S
 Added current-review counts and an attention filter. The mixed-queue rehearsal isolated one failed breakdown, retained two pending inspections, retried the breakdown with the same operation ID and reached three completions. Verified cleanup classification, reset on reopening and Kiswahili width at 320, 420, 768 and 1280 pixels. Passed six PWA checks, 29 unit tests, lint, build and the Unslop UI scan. No API or storage change. Physical device testing remains open.
 
 Suggested commit — feat: show draft upload outcomes during review
+
+## 2026-12-21 — Reviewed batch synchronization
+
+Send only explicitly selected, verified drafts in order. Reuse each operation UUID and preserve individual outcomes. Continue after validation rejection and stop on access, transport, throttling, cleanup or cancellation errors. Verify partial success, retry identity and hidden selections.
+
+Added selection and sequential processing to authorized draft review without changing storage or the API. A simulated 403 stopped subsequent writes. A 400 allowed the next selected upload, the unchecked record stayed pending and the failed draft retained its UUID on retry. Passed seven production PWA checks, 30 unit tests, lint and build. Physical device validation remains open.
+
+Suggested commit — feat: send selected drafts with per-record recovery

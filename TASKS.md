@@ -90,6 +90,7 @@
 - [x] Stop a reviewed upload and recover after device cleanup failure using the original operation ID.
 - [x] Bounded retries for reviewed registration uploads.
 - [x] Validate offline registration drafts before saving and after decryption. Allow authorized rechecks.
+- [x] Send selected drafts sequentially with per-record outcomes and cancellation.
 - [x] Show current review upload counts and a filter for drafts needing attention.
 - [x] Limit scoped draft counts, preserve input on storage failure and close hidden reviews.
 
