@@ -1,6 +1,6 @@
 # Project status · 21 December 2026
 
-**Phase 9 is underway.** [PR #41](https://github.com/snipher-marube/majinexa/pull/41) merged the WPdx assessment. Signed-in users can [browse and download the API contract](docs/interoperability/api.md#interactive-documentation). The [local adapter](docs/interoperability/wpdx.md#local-adapter) maps synthetic visits. [Publication controls](docs/interoperability/api-policy.md#open-data-publication-controls) cover frozen status summaries. [Private register transfers](docs/interoperability/standards.md#portable-register-version-1) are available. Next assess institutional identity federation. Partner delivery awaits approval.
+**Phase 9 assessment complete.** [PR #41](https://github.com/snipher-marube/majinexa/pull/41) merged the WPdx assessment. Signed-in users can [browse and download the API contract](docs/interoperability/api.md#interactive-documentation). The [local adapter](docs/interoperability/wpdx.md#local-adapter) maps synthetic visits. [Publication controls](docs/interoperability/api-policy.md#open-data-publication-controls) cover frozen status summaries. [Private register transfers](docs/interoperability/standards.md#portable-register-version-1) are available. [Identity federation assessed](docs/interoperability/identity.md). Retain verified local accounts. Next review privacy risks for Phase 10. Partner delivery awaits approval.
 
 ## Available now
 

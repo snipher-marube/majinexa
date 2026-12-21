@@ -344,3 +344,13 @@ Implemented a private JSON Lines archive using a read-only PostgreSQL snapshot a
 Passed 60 backend tests, Ruff, mypy, schema validation, 26 frontend tests, 17 local browser tests with the proxy test reserved for CI, lint, production build and strict handbook checks with zero broken links. Next assess institutional identity federation.
 
 Suggested commit — feat: export a private versioned register archive for managers
+
+## 2026-12-21 — Phase 9 institutional identity federation
+
+Assess local authentication, OIDC and institutional SAML needs. Preserve verified onboarding and organization boundaries. Record the decision, pilot prerequisites, failure tests and rollback. Check handbook links and existing access tests without enabling any provider.
+
+Retain operator-verified Django accounts. A future OIDC trial needs verified identity links, offboarding deadlines and independent recovery. The password recovery command cannot handle accounts without a usable local password. No provider, runtime changes, dependencies or configuration were introduced.
+
+Passed 14 account tests and a strict handbook build with 49 pages and zero broken internal links. Provider scenarios remain untested. Partner delivery remains gated by evidence and approval. Next prepare the Phase 10 privacy review for qualified reviewers.
+
+Suggested commit — docs: assess institutional sign-in and recovery requirements

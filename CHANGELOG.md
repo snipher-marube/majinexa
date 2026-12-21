@@ -2,6 +2,7 @@
 Planning and discovery started.
 
 ## 2026-12-21
+- Assessed institutional sign-in options and documented prerequisites for a future pilot. Authentication remains local.
 - Added a manager-only ZIP of linked organization records with a versioned manifest and per-file counts.
 - Added operator review, expiry and withdrawal for frozen organization summaries. Apply registry migration 0011 before serving register requests.
 - Return readers to Swagger or ReDoc after sign-in. Added a local WPdx mapper for synthetic visits.

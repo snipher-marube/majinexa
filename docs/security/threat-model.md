@@ -15,3 +15,7 @@ This does not protect against malicious same-origin scripts, a compromised devic
 A hidden page closes draft review, invalidates outstanding review results and aborts pending uploads. A server write may already have committed. Reopening review requires an online authorization check. This reduces accidental exposure on a shared screen. It does not lock the device, erase browser memory or hide unsaved field input when returning to capture mode. Finish collection and sign out before handover. The provisional 100-row cap limits ordinary collection per scope. It cannot guarantee space, retention or protection against device eviction.
 
 Evidence is visible to current organization members. The API rejects file uploads on report creation and does not dereference record codes. The code pattern cannot prevent personal identifiers, so operators must avoid them. Observations and their write receipts can both retain these values. Review retention and access before field use. Media storage and sharing require separate design.
+
+## Institutional sign-in
+
+A reused email could link a new employee to a former manager's account. Provider suspension could also leave local sessions active. The [federation assessment](../interoperability/identity.md) sets out proposed identity checks and revocation tests. Federation remains disabled.
