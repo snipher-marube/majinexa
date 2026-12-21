@@ -1,24 +1,45 @@
-# Testing
+# Testing and CI
 
-Use the commands below. Include database failure paths. For tenant features test foreign IDs on reads, writes and exports.
+Start at the repository root after [setup](setup.md). Use a local development database with permission to create a disposable test database. Never point these commands at a shared operational database.
 
-Run from repository root with the development database online.
+## Backend and documentation
 
 ```sh
-uv run --env-file .env pytest
-uv run --env-file .env mypy backend
+make db
+uv sync --locked
 uv run ruff check backend
+uv run ruff format --check backend
+uv run mypy backend
+uv run backend/manage.py makemigrations --check
+uv run backend/manage.py migrate
+uv run backend/manage.py check
+uv run backend/manage.py spectacular --validate --fail-on-warn --file /tmp/majinexa-schema.yml
+uv run pytest
 uv run mkdocs build --strict
+```
+
+For a focused run use `uv run pytest backend/registry` or `uv run pytest backend/accounts`. Tests exercise PostGIS geometry, role checks, rollback and replay. Review a migration before applying it to existing data.
+
+## Web client
+
+Use pnpm on PATH. If installed only under .tools/bin, first run `export PATH="$PWD/.tools/bin:$PATH"` from the repository root. Stop your local servers or use a separate test environment. Playwright starts its own listeners on 5173, 8000 and 4178.
+
+```sh
 cd frontend
+pnpm install --frozen-lockfile
 pnpm lint
+pnpm exec prettier --check src
 pnpm exec vitest run src
 pnpm build
 pnpm exec playwright install chromium
-pnpm exec playwright test
+TEST_DJANGO_PROXY=1 pnpm exec playwright test
+pnpm exec playwright test --config playwright.pwa.config.ts
 ```
 
-The browser test simulates readiness. Separately query /api/v1/ready/ against a live backend. CI packages static previews and a CycloneDX inventory. Deployment requires approval.
+For an available system browser, set CHROMIUM_PATH to its executable instead of downloading Chromium. The proxy test needs the migrated database. Most register scenarios simulate responses. The PWA suite uses a built app and real service worker with synthetic account data. Rebuild after changing the client.
 
-For the registry, run uv run pytest backend/registry. The browser register test uses a simulated service to exercise mobile data entry, status changes and Kiswahili. The backend suite checks real PostGIS storage, isolation, code uniqueness and transaction rollback. With the Unslop skill installed, run node ~/.codex/skills/unslop/scripts/detect-ui.mjs frontend/src and run its audit-render.mjs against the Vite URL. The default render check covers the signed-out page.
+## What to verify manually
 
-Build the production frontend with pnpm build, then run pnpm exec playwright test --config playwright.pwa.config.ts in frontend. Port 4178 must be free. The tests simulate account data, use an actual service worker and exercise offline reload, cache allowlisting, language storage and session loss. The regular suite covers unchanged operation keys after a failed request. PostGIS tests cover rollback and replay after revocation.
+Follow the [field exercise](../guide/field-guide.md) with a synthetic manager. Repeat with a viewer and confirm creation controls are absent. Switch languages, use keyboard navigation and check at mobile width. On a separate test profile, disconnect after saving a field draft. Reconnect, confirm the same organization and send once. Record browser, version and scope with the result.
+
+The Foundation workflow checks pushes and pull requests. It bundles frontend/dist, site and a CycloneDX inventory as the preview artifact. This is a build artifact. Release approval, vulnerability review and accessibility assessment remain separate work.

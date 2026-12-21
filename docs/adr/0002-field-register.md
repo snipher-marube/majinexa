@@ -1,4 +1,4 @@
-# Field register
+# Decision 0002 — Field register
 
 ## Decision
 
@@ -9,3 +9,7 @@ Allow managers to register assets and change status. Record the initial status a
 ## Consequences
 
 Editing static details and retiring an asset require separate policy decisions. Concurrent status updates serialize and the latest accepted update wins. Offline conflict handling, public maps, bulk imports and diagram accuracy are outside this milestone. The sign-in illustration is schematic.
+
+## Subsequent changes
+
+Phase 5 added a required expected_updated_at value for status writes. A stale request now returns 409 for review. See [synchronization](../architecture/synchronization.md) for the implemented behavior.

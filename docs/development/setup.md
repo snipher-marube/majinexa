@@ -21,7 +21,7 @@ Open http://127.0.0.1:5173. Vite forwards /api/ to Django. Wait for migrations t
 
 Use `make dev` or run `make backend` and `make frontend` in separate terminals. The backend starts the Compose database and applies migrations each time. Ctrl+C stops the selected servers. With make dev, either process exiting also stops the other. Run `make stop-db` to stop the database while preserving data. Rerun make setup after dependency lockfile changes.
 
-For alternate ports run `make dev BACKEND_PORT=8010 FRONTEND_PORT=5183`. Open http://127.0.0.1:5183. For separate terminals supply the same BACKEND_PORT to both commands. For documentation run `uv run mkdocs serve -a 127.0.0.1:8001`.
+For alternate ports run `make dev BACKEND_PORT=8010 FRONTEND_PORT=5183`. Open http://127.0.0.1:5183. For separate terminals supply the same BACKEND_PORT to both commands. For documentation run `make docs` and open [the local handbook](http://127.0.0.1:8001). See [publishing](../deployment/read-the-docs.md) for the isolated build.
 
 ## First manager
 
@@ -55,7 +55,7 @@ Have the owner enter a new password twice at the hidden prompts. Avoid passing s
 
 ## Map background
 
-Run make setup after switching to this branch. The map uses MapLibre GL JS 5 and loads on demand. It starts with coordinates and a distance scale. No outside tile service is contacted by default.
+Run make setup after dependency changes. The map uses MapLibre GL JS 5 and loads on demand. It starts with coordinates and a distance scale. No outside tile service is contacted by default.
 
 For an approved OSM-compatible raster source, set VITE_TILE_URL to a 256-pixel XYZ template such as https://tiles.example.org/{z}/{x}/{y}. Set VITE_TILE_ATTRIBUTION to the source's required credit. Configure these public build values in frontend/.env.local or the frontend build environment. Restart Vite or rebuild after changes. Never include private tokens. Use trusted attribution content only. Check licensing and location disclosure before enabling a provider. The example host is illustrative.
 

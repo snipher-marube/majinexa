@@ -12,3 +12,22 @@ If readiness fails, check docker compose ps and database credentials, then verif
 ## Sign-in rejected through Vite
 
 Use http://127.0.0.1:5173 and refresh after proxy changes. The Vite /api proxy must preserve the browser Host header with changeOrigin set to false. An HTML 403 indicates a blocked request. A JSON 403 from the login view indicates invalid credentials. Keep CSRF checks enabled. Run TEST_DJANGO_PROXY=1 pnpm exec playwright test from frontend with a migrated local database and ports 8000 and 5173 free to exercise the real proxy.
+
+## Find the missing action
+
+| Symptom | Check | Recovery |
+| --- | --- | --- |
+| Register is empty | Confirm organization, page and filters | Clear the area and choose All areas. With no records, a manager can select a shortcut to register the first asset. |
+| Shortcuts disabled | Several records are visible but none selected | Choose a record in the selector or expand its row |
+| Only histories appear | Read the role beside the organization | Ask an authorized manager to review the grant |
+| One breakdown appears | Look for Show all breakdowns | Clear the report link filter to return to the full history |
+| A status change is rejected | Another person may have changed the record | Reopen the asset or review the latest incident note before retrying |
+| Work order has no assignee | Assignment is a future increment | Use the institution’s existing dispatch procedure |
+| Drafts seem missing | Check account, organization, browser profile, protocol, host and port | Return to the original origin and review online. Do not clear site data. |
+| Map is blank | Confirm WebGL availability and the selected region | Use the register and coordinate filter. The default map has no external tiles. |
+
+## Configuration and tests
+
+A missing DJANGO_SECRET_KEY or POSTGRES_PASSWORD prevents Django startup. Check the repository root .env and exported values without printing secrets. For an existing deployment recover the original values. Regenerating the Django key can strand unsent drafts.
+
+If a browser test reports a port conflict, stop the relevant development process in its own terminal. If the PWA shows an older build, finish pending work and run `make pwa` again. A development origin and a preview origin have separate IndexedDB stores.

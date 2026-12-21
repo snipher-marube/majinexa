@@ -19,3 +19,17 @@ Phase 4 searches use the existing SRID 4326 point index. PostGIS intersects the 
 registry.0002_boundary creates a PostGIS MultiPolygon table with one boundary per administrative unit, source description, importing account and timestamp. Run make backend before using the new UI. Existing units do not acquire geometry until import. Verify data rights, source authority and reference date before accepting a file. The source description is supplied by the uploader. Do not infer official status.
 
 registry.0003_writereceipt adds unique organization, actor and operation-key tuples. Receipts contain a fingerprint of validated input, creation time and the successful asset response including coordinates. Protect these as institutional records. Retention is currently indefinite. Define a retry window and approved cleanup policy before pilot. Apply with make backend before accepting keyed writes.
+
+## Registry schema after the first three migrations
+
+| Migration | Change | Upgrade check |
+| --- | --- | --- |
+| 0004 | Inspections linked to an asset and inspector | Confirm history sorts by observation time |
+| 0005 | Categorized incident reports | Compare report counts per organization |
+| 0006 | Incident status, revision and update history | Prior reports begin at reported, revision zero |
+| 0007 | Optional flow, pressure and reference fields | Missing readings stay distinct from measured zero |
+| 0008 | Work orders with optional source incidents | Confirm each linked report belongs to the same asset |
+
+Run `uv run backend/manage.py showmigrations accounts registry` to check the installed schema. Before a shared upgrade, rehearse it on an isolated copy. Compare record counts and permissions as well as migration status. A backwards migration that drops a column or table may discard operational history.
+
+Keyed inspection, report, incident update and work order writes also store receipt bodies. Include those copies when planning retention. Device drafts live outside database backups.

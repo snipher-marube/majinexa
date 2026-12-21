@@ -12,6 +12,12 @@
 - [x] Establish the DPG readiness framework.
 
 ### Phase 1 — Engineering foundation
+
+- [x] Provide Make targets for combined and separate servers and handbook preview.
+- [x] Verify browser login through Vite against Django with CSRF protection.
+- [x] Publish local field, engineering, operations and evaluation guides in the repository.
+- [x] Configure a strict Read the Docs HTML build and validate the versioned preview.
+- [ ] Confirm the public documentation address after the first hosted build.
 - [x] Verify direct Django startup from backend with python-decouple and root .env.
 
 - [x] Initialize the uv-managed Python project.
@@ -114,8 +120,9 @@
 
 ### Phase 9 — Interoperability
 
-- [ ] Versioned REST APIs.
-- [ ] OpenAPI documentation.
+- [x] Versioned REST endpoints under /api/v1/.
+- [x] Generate and validate the OpenAPI schema in CI.
+- [ ] Define external API compatibility and publication policy.
 - [ ] Water Point Data Exchange compatibility assessment.
 - [ ] External integration adapters.
 - [ ] Open data publication controls.
@@ -123,35 +130,21 @@
 - [ ] Institutional identity federation assessment.
 
 ### Phase 10 — Security and DPG readiness
-- [x] Verify direct Django startup from backend with python-decouple and root .env.
 
-- [x] Threat modelling.
-- [x] Privacy impact assessment requirements.
-- [x] Kenya Data Protection Act alignment assessment.
-- [x] Accessibility assessment.
-- [x] Dependency security.
-- [x] Container security.
-- [x] Backup and recovery.
-- [x] DPG Standard compliance assessment.
-- [x] Evidence register.
-- [x] Production readiness review.
+- [x] Document the initial threat model and candidate evidence register.
+- [ ] Review privacy impact assessment needs and Kenyan data protection obligations with qualified reviewers.
+- [ ] Assess accessibility with keyboard, screen reader, language and device testing.
+- [ ] Review dependency and container risks beyond the generated inventory.
+- [ ] Rehearse backup and recovery with measured results.
+- [ ] Complete an evidence-based DPG Standard assessment.
+- [ ] Complete the production readiness review and resolve release blockers.
 
 ### Phase 11 — Pilot and institutional co-design
-- [x] Verify direct Django startup from backend with python-decouple and root .env.
 
-- [x] Pilot deployment architecture.
-- [x] Institutional onboarding.
-- [x] Field validation.
-- [x] User training.
-- [x] Stakeholder engagement framework.
-- [x] Monitoring and evaluation.
-- [x] Partner concept note.
-- [x] Funding strategy.
-- [x] Sustainability and ownership model.
+- [x] Draft the engagement framework, pilot strategy, concept note and sustainability questions.
+- [ ] Agree pilot architecture, scope and data permissions with an authorized institution.
+- [ ] Complete institutional onboarding and training.
+- [ ] Conduct field validation and record measured outcomes.
+- [ ] Agree monitoring, funding, support ownership and handover arrangements.
 
-Actual institutional engagements require human participation and approval. Do not fabricate interviews, partnerships, field findings or endorsements.
-
-
-- [x] Provide documented Make targets for combined and separate development servers.
-
-- [x] Verify browser login through Vite against Django with CSRF protection.
+Draft plans do not establish institutional participation. Record approvals and evidence before marking field activities complete.
