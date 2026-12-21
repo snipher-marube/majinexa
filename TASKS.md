@@ -124,7 +124,7 @@
 
 - [x] Versioned REST endpoints under /api/v1/.
 - [x] Generate and validate the OpenAPI schema in CI.
-- [ ] Define external API compatibility and publication policy.
+- [x] Define [external API compatibility and publication policy](docs/interoperability/api-policy.md).
 - [ ] Water Point Data Exchange compatibility assessment.
 - [ ] External integration adapters.
 - [ ] Open data publication controls.

@@ -11,7 +11,7 @@ The table summarizes the implementation sequence. See [project status](PROJECT_S
 | 6 · Field reporting | Inspections, incidents, resolution notes and structured evidence | Validate field vocabulary and evidence rules |
 | 7 · Maintenance | Work orders, assignment, repair tracking and per-order history | [Check the register](docs/guide/field-guide.md#find-an-activity), [review linked work](docs/guide/field-guide.md#check-linked-work) and agree independent verification roles |
 | 8 · Dashboards | [Current service status](docs/guide/field-guide.md#check-service-status), [incident reports](docs/guide/field-guide.md#review-incident-reports), [maintenance](docs/guide/field-guide.md#review-maintenance-performance) and [area comparisons](docs/guide/field-guide.md#compare-areas) | [Institutional reporting](docs/guide/field-guide.md#generate-an-institutional-report) and [asset exports](docs/guide/field-guide.md#export-assets) available. Confirm disclosure permissions before pilot use |
-| 9 · Interoperability | Versioned API and schema generation exist | Assess exchange mappings, adapters and publication rights |
+| 9 · Interoperability | [v1 compatibility and publication policy](docs/interoperability/api-policy.md) | Next assess Water Point Data Exchange compatibility |
 | 10 · Security and DPG readiness | Threat model and review materials exist | Test recovery, assess accessibility and obtain independent reviews |
 | 11 · Institutional pilot | Proposed discovery and pilot materials | Confirm participants, authority, support capacity and evaluation plan |
 

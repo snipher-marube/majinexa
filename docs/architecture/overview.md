@@ -18,6 +18,8 @@ flowchart TB
     UI -. Optional raster requests .-> Tiles[Approved tile provider]
 ```
 
+The [v1 policy](../interoperability/api-policy.md) covers the HTTP contract, offline retry behavior, report definitions and downloadable file layouts. Review changes against both the generated schema and client behavior.
+
 ## Where to look in the code
 
 | Concern | Entry points relative to repository root |

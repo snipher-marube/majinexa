@@ -286,3 +286,13 @@ PR #38 merged. Plan manager-only CSV and GeoJSON downloads across all matching r
 Shared register filtering and added streaming CSV and GeoJSON responses, bilingual manager links and synthetic examples. No migrations or dependencies. Passed 50 backend tests, schema and typing checks, 17 Chromium tests and live Django downloads with matching asset IDs. Distinguished boundary and point download labels after a browser test found ambiguity. Exact coordinates require disclosure review before pilot use. Phase 9 starts with API compatibility and publication policy.
 
 Suggested commit — feat: export filtered register assets as CSV and GeoJSON
+
+### 2026-12-21 • Phase 9 API compatibility and publication
+
+PR #39 merged. Plan to define the v1 compatibility boundary, migration process and publication decisions. Verify the policy against the generated contract, access rules and current CI, and link it from contributor and integration guidance.
+
+Added interoperability/api-policy.md and linked it from the API reference, integration strategy, architecture, testing, handbook navigation, README and contributor guide. Updated project trackers. Documented the version boundary, deprecation process and separate review of schema distribution, partner access and record publication. No runtime changes or institutional promises.
+
+Regenerated the contract with uv run backend/manage.py spectacular --validate --fail-on-warn and compared it with the retained Phase 8 schema using diff. Identical across 26 paths and 38 operations. Seven targeted pytest checks passed. CI validates structure but cannot detect meaning changes, so the policy includes manual behavior checks. Strict MkDocs build passed. Checked 47 pages with zero broken internal links. Next assess Water Point Data Exchange compatibility.
+
+Suggested commit — docs: define v1 compatibility and publication policy

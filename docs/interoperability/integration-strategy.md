@@ -10,4 +10,4 @@ WPDx, Kenya WARIS and mWater are candidates for discovery. The application has n
 4. Rehearse a small import in an isolated organization. Repeat it to check duplicates. Compare counts, location precision, permission failures and round-trip meaning.
 5. Obtain a publication decision separately from the import decision. An authenticated API grant alone does not establish authority to redistribute records.
 
-Current exchange is limited to [the application API](api.md) and the documented [boundary profile](standards.md).
+Review the [compatibility and publication policy](api-policy.md) before planning access. Current exchange options include the [application API](api.md), [boundary profile](standards.md) and [filtered asset exports](api.md#asset-exports).

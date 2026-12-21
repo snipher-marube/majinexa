@@ -1,6 +1,6 @@
 # Project status · 21 December 2026
 
-**Phase 8 is ready for review.** [PR #38](https://github.com/snipher-marube/majinexa/pull/38) merged institutional reporting. Managers can [export matching assets](docs/guide/field-guide.md#export-assets) across all register pages. Phase 9 starts with API compatibility and publication policy. Use synthetic data for evaluation.
+**Phase 9 is underway.** [PR #39](https://github.com/snipher-marube/majinexa/pull/39) completed Phase 8 with filtered asset exports. The [API compatibility and publication policy](docs/interoperability/api-policy.md) is ready for review. Next assess Water Point Data Exchange compatibility using synthetic examples.
 
 ## Available now
 
@@ -8,6 +8,7 @@
 - Water asset registration, status history, coordinate and boundary filters, MapLibre and administrative GeoJSON exchange.
 - Encrypted drafts for new registrations in a prepared tab, manual review, bounded retries and stale status detection.
 - Inspections, incident progress, optional measurements and work orders linked to the same asset.
+- Institutional reports, area comparisons, service and maintenance dashboards, and manager-only CSV and GeoJSON register downloads.
 
 ## What still needs decisions
 
