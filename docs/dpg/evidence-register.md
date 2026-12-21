@@ -6,7 +6,7 @@
 | E02 | [Setup](../development/setup.md) and [architecture](../architecture/overview.md) | Installation instructions and system boundaries |
 | E03 | [Testing](../development/testing.md) and [journal](../project/development-journal.md) | Commands and historical engineering results |
 | E04 | [API](../interoperability/api.md) and [sample boundary](../examples/sample-boundary.geojson) | Documented local exchange formats |
-| E05 | [Threat model](../security/threat-model.md) and [data protection review](../security/data-protection.md) | Known risks and questions for review |
+| E05 | [Threat model](../security/threat-model.md) and [data protection review](../security/data-protection.md) | Data inventory and proposed exercises. Qualified review and deployment evidence pending |
 | E06 | [Field guide](../guide/field-guide.md) and [Kiswahili guide](../guide/kiswahili.md) | Bilingual task instructions |
 | E07 | [Pilot proposal](../institutional-co-design/pilot-strategy.md) | Evaluation design only |
 
