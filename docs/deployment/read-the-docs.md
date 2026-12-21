@@ -10,7 +10,7 @@ This configuration publishes the **handbook only**. The application, database an
 4. Confirm the project name, the available slug and `main` as the default branch. Use the existing repository configuration when prompted. Leave the configuration path at its root default.
 5. Open the first build log. Confirm the expected commit, Python installation, documentation dependencies and successful MkDocs build. Open the published version using the dashboard link.
 
-The chosen project slug determines the hostname. For a slug of `majinexa` the expected default address is `https://majinexa.readthedocs.io/en/latest/`. Verify the actual address before adding a badge or sharing a link.
+The [published MajiNexa handbook](https://majinexa.readthedocs.io/en/latest/) uses the `majinexa` project. For a fork, replace the project URL, badge and repository links with your own before sharing.
 
 ## What runs on each build
 
@@ -19,7 +19,8 @@ The chosen project slug determines the hostname. For a slug of `majinexa` the ex
 | .readthedocs.yaml | Selects the version 2 build environment, Python 3.14, MkDocs and strict warnings |
 | requirements-docs.txt | Pins the builder, Material theme and Markdown extensions separately from the application |
 | mkdocs.yml | Defines navigation, source repository, search, diagrams and the canonical URL supplied by the host |
-| docs/ | Contains public source pages and the synthetic GeoJSON sample |
+| docs/ | Contains public pages, screenshots and [synthetic downloads](../guide/examples.md) |
+| docs/assets/ | Supplies the water-drop logo and favicon, contour illustration and handbook stylesheet |
 
 A connected GitHub integration can trigger builds on pushes. For manual imports configure the webhook as described in the import guide. After a merge, compare the build commit with the latest commit on main. GitHub’s preview artifact and Read the Docs publication are separate checks.
 
@@ -29,9 +30,18 @@ From the repository root with uv and Python 3.14 available, run
 
 ```sh
 uv run --no-project --isolated --python 3.14 --with-requirements requirements-docs.txt mkdocs build --strict
+python3 scripts/check_handbook.py
 ```
 
+The normal development shortcut is `make docs-check`. It builds with strict warnings, resolves links and fragments under a version prefix, checks local images, scripts and stylesheets, and compares the published logo with the application icon. It does not contact external websites.
+
 For live editing on a configured development checkout, run `make docs` and open [the local handbook](http://127.0.0.1:8001). Keep the three tool versions aligned with uv.lock when updating dependencies.
+
+## Review a pull request
+
+Open the Read the Docs check on the pull request and follow the preview link for that revision. Check the displayed version before sharing feedback. Use relative links between handbook pages so a reader stays in the preview. A successful preview leaves the main handbook unchanged. After merge, verify the commit in the main build log and check the latest site.
+
+The header and favicon share `docs/assets/majinexa.svg`. Keep that file identical to `frontend/public/majinexa.svg`. The site uses system fonts. Colors and responsive layouts live in `docs/assets/handbook.css`. Add new Markdown pages to the appropriate section of `mkdocs.yml`.
 
 ## Check the published site
 

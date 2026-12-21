@@ -1,29 +1,41 @@
-# MajiNexa
+<p align="center">
+  <a href="https://majinexa.readthedocs.io/en/latest/"><img src="docs/assets/majinexa.svg" width="84" height="84" alt="MajiNexa water drop"></a>
+</p>
 
-MajiNexa helps water teams register infrastructure, record inspections, follow breakdowns and request maintenance. It combines an English and Kiswahili web client with a Django API and a spatial PostgreSQL database.
+<h1 align="center">MajiNexa</h1>
 
-**Development preview · Phase 10** — Read the [API compatibility and publication policy](docs/interoperability/api-policy.md) and [WPdx compatibility assessment](docs/interoperability/wpdx.md) before planning an integration. Use synthetic data while institutional access, retention and recovery procedures are under review.
+<p align="center">A bilingual water infrastructure register for field teams and maintenance managers.</p>
 
-Under **Water assets**, choose a task.
+<p align="center">
+  <a href="https://majinexa.readthedocs.io/en/latest/"><img src="https://readthedocs.org/projects/majinexa/badge/?version=latest" alt="Read the Docs build"></a>
+  <a href="https://github.com/snipher-marube/majinexa/actions/workflows/check.yml"><img src="https://github.com/snipher-marube/majinexa/actions/workflows/check.yml/badge.svg?branch=main" alt="Main branch checks"></a>
+</p>
 
-| Task | Where to start |
-| --- | --- |
-| Check the register and map | [Service status](docs/guide/field-guide.md#check-service-status) or [Compare areas](docs/guide/field-guide.md#compare-areas) |
-| Follow a breakdown or repair | [Incident reports](docs/guide/field-guide.md#review-incident-reports) or [Maintenance](docs/guide/field-guide.md#review-maintenance-performance) |
-| Print activity for a date range | [Institutional report](docs/guide/field-guide.md#generate-an-institutional-report) |
-| Download matching points as a manager | [Export assets](docs/guide/field-guide.md#export-assets) |
-| Transfer organization records | [Private ZIP](docs/guide/field-guide.md#transfer-organization-records) |
-| Review or withdraw a summary | [Open data controls](docs/interoperability/api-policy.md#open-data-publication-controls) |
-| Assess institutional sign-in | [Identity federation decision](docs/interoperability/identity.md) |
-| Prepare a Kenyan privacy review | [Data flows and DPIA screening](docs/security/data-protection.md) |
-| Review database upgrades | [Image findings and migration precautions](docs/security/dependencies.md) |
-| Navigate by keyboard | [Accessibility checks](docs/development/accessibility.md) |
+<p align="center">
+  <a href="https://majinexa.readthedocs.io/en/latest/"><strong>Read the handbook</strong></a> ·
+  <a href="docs/guide/first-session.md">First session</a> ·
+  <a href="docs/guide/kiswahili.md">Kiswahili</a> ·
+  <a href="docs/interoperability/first-request.md">API quickstart</a> ·
+  <a href="CONTRIBUTING.md">Contribute</a>
+</p>
 
-[Handbook](docs/index.md) · [Field guide](docs/guide/field-guide.md) · [Kiswahili](docs/guide/kiswahili.md) · [API](docs/interoperability/api.md) · [Roadmap](ROADMAP.md)
+MajiNexa connects a water point on a map to the people responsible for its maintenance. Register a borehole, record an inspection, report a leak and follow a work order through completion. Teams record service restoration separately so a closed order cannot silently change the reported water supply.
 
-## Explore the API
+**Development preview · Phase 10.** Use synthetic data. [Production readiness](docs/deployment/production.md), [privacy review](docs/security/data-protection.md) and [database recovery](docs/deployment/backup-recovery.md) remain open.
 
-Read the [published API reference](https://majinexa.readthedocs.io/en/latest/interoperability/api/) without an account. For interactive access, start the app, sign in and expand **API documentation** below **Members**. Open [Swagger UI](http://127.0.0.1:5173/api/docs/), [ReDoc](http://127.0.0.1:5173/api/redoc/) or [OpenAPI YAML](http://127.0.0.1:5173/api/schema/) on the default local server. Swagger actions use your current permissions and can change stored records.
+[![Desktop water asset register with synthetic service records](docs/guide/images/register-desktop.png)](docs/guide/field-guide.md)
+
+[Phone view](docs/guide/images/register-mobile.png) · [Area comparison](docs/guide/images/area-comparison.png) · [Sample files](docs/guide/examples.md)
+
+## Start here
+
+| Your goal | First step | Check the result |
+| --- | --- | --- |
+| Run a new instance | [Install and configure](docs/development/setup.md#first-run) | [Provision the first manager](docs/development/setup.md#first-manager) |
+| Try a field visit | [Training borehole](docs/guide/first-session.md) | [Status meanings](docs/guide/glossary.md) |
+| Manage a water team | [Roles and permissions](docs/guide/roles.md) | [Reports and downloads](docs/guide/reports.md) |
+| Build an integration | [First API request](docs/interoperability/first-request.md) | [API compatibility](docs/interoperability/api-policy.md) and [WPdx](docs/interoperability/wpdx.md) |
+| Assess a pilot | [Proposed exercise](docs/institutional-co-design/pilot-strategy.md) | [Evidence and gaps](docs/dpg/evidence-register.md) |
 
 ## Start locally
 
@@ -43,6 +55,7 @@ Open [the app](http://127.0.0.1:5173) and check [database readiness](http://127.
 | `make pwa` | Preview the production web client on port 4178 with Django running |
 | `make db` / `make stop-db` | Start or stop PostGIS while keeping the data volume |
 | `make docs` | Browse the handbook on [port 8001](http://127.0.0.1:8001) |
+| `make docs-check` | Build the handbook and verify links, images and logo consistency |
 
 ## Try one complete workflow
 
@@ -50,7 +63,27 @@ See the [register previews](docs/guide/field-guide.md#find-an-activity). Choose 
 
 **Offline scope** — Managers can prepare a tab online and save encrypted new asset drafts during a connection loss. Review and send them online from the same browser and organization. Inspections, incidents and work orders require connectivity. [Read the device precautions](docs/guide/field-guide.md#collect-new-assets-offline) before disconnecting.
 
+## Explore the API
+
+Read the [published API reference](https://majinexa.readthedocs.io/en/latest/interoperability/api/) without an account. For interactive access, start the app, sign in and expand **API documentation** below **Members**. Open [Swagger UI](http://127.0.0.1:5173/api/docs/), [ReDoc](http://127.0.0.1:5173/api/redoc/) or [OpenAPI YAML](http://127.0.0.1:5173/api/schema/) on the default local server. Swagger actions use your current permissions and can change stored records.
+
+## Find a specific task
+
+| Task | Where to start |
+| --- | --- |
+| Check the register and map | [Service status](docs/guide/field-guide.md#check-service-status) or [Compare areas](docs/guide/field-guide.md#compare-areas) |
+| Follow a breakdown or repair | [Incident reports](docs/guide/field-guide.md#review-incident-reports) or [Maintenance](docs/guide/field-guide.md#review-maintenance-performance) |
+| Print activity for a date range | [Institutional report](docs/guide/field-guide.md#generate-an-institutional-report) |
+| Download matching points as a manager | [Export assets](docs/guide/field-guide.md#export-assets) |
+| Transfer organization records | [Private ZIP](docs/guide/field-guide.md#transfer-organization-records) |
+| Review or withdraw a summary | [Open data controls](docs/interoperability/api-policy.md#open-data-publication-controls) |
+| Assess institutional sign-in | [Identity federation decision](docs/interoperability/identity.md) |
+| Prepare a Kenyan privacy review | [Data flows and DPIA screening](docs/security/data-protection.md) |
+| Review database upgrades | [Image findings and migration precautions](docs/security/dependencies.md) |
+| Navigate by keyboard | [Accessibility checks](docs/development/accessibility.md) |
+
 ## Publish the handbook
+Run `make docs` for a live preview and `make docs-check` before submitting changes. The [published handbook](https://majinexa.readthedocs.io/en/latest/) includes a searchable [task directory](docs/guide/tasks.md). Pull requests get a separate Read the Docs preview.
 
 The repository includes a [Read the Docs configuration](.readthedocs.yaml) and a separate [documentation dependency list](requirements-docs.txt). Follow the [publishing guide](docs/deployment/read-the-docs.md) for first import, automatic rebuilds and troubleshooting.
 

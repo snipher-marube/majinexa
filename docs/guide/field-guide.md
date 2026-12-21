@@ -2,6 +2,8 @@
 
 [Muhtasari kwa Kiswahili](kiswahili.md) · [Set up a local account](../development/setup.md#first-manager) · [Solve a problem](../development/troubleshooting.md)
 
+[First session](first-session.md) · [Status guide](glossary.md) · [Reports and downloads](reports.md) · [Task directory](tasks.md)
+
 ## From an empty register to a work order
 
 Use this walkthrough with a synthetic organization. It creates persistent development records. The examples do not describe real infrastructure.

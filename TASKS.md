@@ -134,6 +134,7 @@
 - [x] [Institutional identity federation assessment](docs/interoperability/identity.md).
 
 ### Phase 10 — Security and DPG readiness
+- [x] Publish a branded handbook preview with onboarding, technical references and automated link checks.
 
 - [x] Document the initial threat model and candidate evidence register.
 - [x] Prepare the [Kenyan privacy and DPIA review worksheet](docs/security/data-protection.md) and synthetic exercises.

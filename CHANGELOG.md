@@ -2,6 +2,7 @@
 Planning and discovery started.
 
 ## 2026-12-21
+- Refreshed the README and Read the Docs handbook with the application logo, task directory, first-session and API walkthroughs, report guidance and an automated link check.
 - Pinned database images and CI actions, added advisory checks and updated the Workbox build dependency. Fresh setups and CI use PostGIS 3.6 on a separate volume. Existing volumes remain on 3.5 pending recovery rehearsal.
 - Added a bilingual skip link and predictable focus after sign-in, sign-out and connection retries.
 - Prepared Phase 10 privacy screening, data flow inventory and synthetic exercises for qualified review.

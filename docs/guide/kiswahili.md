@@ -1,6 +1,12 @@
+<div markdown="1" lang="sw">
+
 # Mwongozo wa matumizi
 
-[English field guide](field-guide.md)
+[English field guide](field-guide.md){ lang=en } · [Ripoti ya mfano](../examples/institutional-report.pdf)
+
+**Kwa mazoezi**, tumia taarifa za kubuni. Ikiwa huna akaunti, wasiliana na mhudumu wa mfumo wa taasisi yako. Hakuna nenosiri la pamoja la majaribio.
+
+Kwa kibodi, bonyeza Tab na uchague **Ruka hadi maudhui makuu**. Bonyeza Enter kisha Tab ili kufikia sehemu ya jina la mtumiaji.
 
 Chagua **Kiswahili** kisha uingie kwa akaunti uliyopewa. Hakikisha umechagua taasisi sahihi. Msimamizi anaweza kuongeza taarifa. Mtazamaji anaweza kusoma taarifa na historia ya vifaa vya taasisi yake.
 
@@ -85,3 +91,9 @@ Kama msimamizi, hakiki taasisi na vichujio vya eneo, huduma, hitilafu na matenge
 ### Hamisha rekodi za taasisi
 
 Kama msimamizi, hakiki taasisi kisha chagua **Pakua vifaa** na **Rekodi za taasisi · ZIP**. Faili inajumuisha maeneo yote, viwianishi kamili na historia ya matengenezo hata kama umechagua vichujio. Hakiki idadi ya rekodi katika `manifest.json`. Tumia hifadhi na njia ya uhamisho iliyosimbwa kwa njia fiche. Shiriki na walioidhinishwa pekee.
+
+### Muhtasari wa data huria
+
+Chini ya **Pakua vifaa**, chagua **Muhtasari ulioidhinishwa · JSON** ikiwa unapatikana. Muhtasari unaonyesha jumla za taasisi nzima wakati taarifa zilipotayarishwa. Kagua tarehe, masharti ya matumizi na jina la mtoa taarifa kabla ya kushiriki. Idhini ya muhtasari haihusu faili za maeneo halisi au rekodi za taasisi.
+
+</div>

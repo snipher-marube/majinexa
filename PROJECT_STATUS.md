@@ -1,6 +1,7 @@
 # Project status · 21 December 2026
 
 **Phase 10 is underway.** [PR #41](https://github.com/snipher-marube/majinexa/pull/41) merged the WPdx assessment. Signed-in users can [browse and download the API contract](docs/interoperability/api.md#interactive-documentation). The [local adapter](docs/interoperability/wpdx.md#local-adapter) maps synthetic visits. [Publication controls](docs/interoperability/api-policy.md#open-data-publication-controls) cover frozen status summaries. [Private register transfers](docs/interoperability/standards.md#portable-register-version-1) are available. [Identity federation assessed](docs/interoperability/identity.md). Retain verified local accounts. The [privacy review worksheet](docs/security/data-protection.md) awaits qualified review. [Keyboard and Orca checks](docs/development/accessibility.md) cover sign-in. Physical device review remains open. [Image review](docs/security/dependencies.md) found outstanding critical and high advisories. Next rehearse backup and recovery. Partner delivery awaits approval.
+Start with the [published handbook](https://majinexa.readthedocs.io/en/latest/) or the [task directory](docs/guide/tasks.md). Run `make docs-check` to verify the local build.
 
 ## Available now
 

@@ -1,5 +1,7 @@
 # API reference
 
+[First request](first-request.md) · [Response codes](#response-codes) · [Asset endpoints](#water-asset-registry) · [Downloads](#asset-exports)
+
 Application endpoints use the /api/v1/ prefix. Documentation pages use /api/ directly. Preserve trailing slashes. The browser uses Django sessions and CSRF tokens. API clients should use the authenticated organization list to select a scope before constructing asset URLs.
 
 See [API compatibility and publication](api-policy.md) for version selection, change review and migration guidance.
@@ -29,6 +31,8 @@ uv run backend/manage.py spectacular --validate --fail-on-warn --file /tmp/majin
 ```
 
 This command generates the contract without starting the browser application. Keep generated files outside version control unless reviewed for distribution.
+
+## Response codes
 
 | Response | Typical meaning | Client action |
 | --- | --- | --- |
@@ -251,6 +255,7 @@ Both dates are required in YYYY-MM-DD format. The interval begins at midnight UT
 The response includes organization, area, start, end, generated_at and the selected unit ID when supplied. Inspections and incidents use recorded_at. Orders use created_at. Resolved and completed count distinct incident and work order IDs with a matching update recorded during the period. No notes, coordinates or staff identifiers are included. [Print the report](../guide/field-guide.md#generate-an-institutional-report).
 
 ## Asset exports
+
 When a release is active the register includes an optional `publication_id` for managers. Use it as `snapshot_id` in `GET /api/v1/organizations/{organization_id}/assets/publications/{snapshot_id}/`. The JSON attachment contains `id`, `captured_at`, `terms`, `attribution` and organization-wide `status_counts`. Filters do not change the snapshot. Anonymous requests return 403. An inaccessible, unapproved, expired or withdrawn version returns 404. See [publication controls](api-policy.md#open-data-publication-controls).
 
 Managers can request `GET /api/v1/organizations/{organization_id}/assets/export/csv/?status=limited` or `GET /api/v1/organizations/{organization_id}/assets/export/geojson/?status=limited`. The path selects the file type. Use the same unit, bbox, status, incident_status and repair_status filters as the register. Pagination does not apply. Invalid filters return 400 and inaccessible organizations or boundaries return 404.

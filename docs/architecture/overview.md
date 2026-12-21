@@ -37,6 +37,22 @@ The [local WPdx adapter](../interoperability/wpdx.md#local-adapter) accepts scop
 | Register navigation and work orders | `frontend/src/Register.tsx`, `Maintenance.tsx` |
 | Offline collection | `frontend/src/DraftQueue.tsx`, `drafts.ts`, `sendDraft.ts`, `frontend/vite.config.ts` |
 
+## Follow a record
+
+```mermaid
+flowchart LR
+    A[Water asset] --> S[Service status history]
+    A --> I[Inspection and condition]
+    A --> B[Breakdown report]
+    B --> H[Progress and resolution notes]
+    B -->|Optional link| W[Work order]
+    W --> M[Assignment history]
+    W --> R[Repair updates]
+    A -->|Standalone request| W
+```
+
+An asset can still supply water while its physical condition is poor. Changing an incident to resolved leaves the service status unchanged. A work order records a request. It provides no proof that a repair was completed.
+
 ## Trace a linked work order
 
 1. The manager selects a breakdown on an asset. The form keeps the report identifier until submission or unlinking.
