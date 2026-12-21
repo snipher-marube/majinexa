@@ -1,6 +1,6 @@
 # Project status · 21 December 2026
 
-**Phase 7 is in progress.** [PR #27](https://github.com/snipher-marube/majinexa/pull/27) merged the register shortcuts and source-report links. The next engineering task is maintenance assignment. This checkout is for local evaluation with synthetic records.
+**Phase 7 is in progress.** [PR #28](https://github.com/snipher-marube/majinexa/pull/28) merged the handbook. Maintenance assignment is implemented on feat/maintenance-assignment. Repair tracking is next. This checkout is for local evaluation with synthetic records.
 
 ## Available now
 
@@ -11,11 +11,11 @@
 
 ## What still needs decisions
 
-The browser uses register pages. The incremental feed is available to API clients. Offline inspection capture, maintenance assignment, repair completion and institutional dashboards are outstanding. Review role definitions, operational vocabulary, location disclosure, receipt retention, key rotation, device custody and recovery targets with the relevant owners before a pilot.
+The browser uses register pages. The incremental feed is available to API clients. Offline inspection capture, repair completion and institutional dashboards are outstanding. Review role definitions, operational vocabulary, location disclosure, receipt retention, key rotation, device custody and recovery targets with the relevant owners before a pilot.
 
 ## Verification baseline
 
-The navigation change passed 42 backend tests, 26 frontend unit tests, 11 browser checks and four production PWA checks. A separate isolated live test covered manager login, first registration, incident reporting and a linked work order. See the [journal](docs/project/development-journal.md) for the scope and the [testing guide](docs/development/testing.md) to repeat the automated checks.
+The assignment change passed 43 backend tests, 26 frontend unit tests, 11 browser checks. The prior navigation baseline also passed four production PWA checks. A separate isolated live test covered manager login, first registration, incident reporting and assignment of a linked work order. See the [journal](docs/project/development-journal.md) for the scope and the [testing guide](docs/development/testing.md) to repeat the automated checks.
 
 The repository includes Read the Docs build settings. The hosted URL still needs confirmation after import. The handbook review covers setup, daily use, engineering, operations and evaluation proposals. No institutional pilot, compliance certification or production deployment is claimed.
 

@@ -18,6 +18,7 @@ from rest_framework.exceptions import APIException
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from .assignments import Assignments
 from .boundaries import Boundaries, BoundaryFile, scoped
 from .drafts import DraftKey
 from .incident_updates import IncidentUpdates
@@ -366,9 +367,31 @@ class WorkOrderData(serializers.ModelSerializer):
         required=False, allow_null=True, min_value=1, max_value=2147483647
     )
 
+    assignment = serializers.SerializerMethodField()
+
+    def get_assignment(self, order) -> str:
+        if not order.assignee_id:
+            return "unassigned"
+        if not order.assignee.user.is_active:
+            return "inactive"
+        return (
+            "mine"
+            if order.assignee.user_id == self.context["request"].user.pk
+            else "assigned"
+        )
+
     class Meta:
         model = WorkOrder
-        fields = ("id", "priority", "instructions", "incident_id", "created_at")
+        fields = (
+            "id",
+            "priority",
+            "instructions",
+            "incident_id",
+            "created_at",
+            "assignment",
+            "assignment_revision",
+        )
+        read_only_fields = ("assignment_revision",)
 
 
 @method_decorator(never_cache, name="dispatch")
@@ -386,7 +409,11 @@ class WorkOrders(generics.ListCreateAPIView):
             visible_assets(self.request, self.kwargs["organization_id"]),
             pk=self.kwargs["asset_id"],
         )
-        return WorkOrder.objects.filter(asset=asset).order_by("-pk")
+        return (
+            WorkOrder.objects.filter(asset=asset)
+            .select_related("assignee__user")
+            .order_by("-pk")
+        )
 
     @transaction.atomic
     def create(self, request, *args, **kwargs):
@@ -408,6 +435,9 @@ class WorkOrders(generics.ListCreateAPIView):
 
 
 urlpatterns = [
+    path(
+        "<uuid:asset_id>/work-orders/<int:order_id>/assignments/", Assignments.as_view()
+    ),
     path("<uuid:asset_id>/work-orders/", WorkOrders.as_view()),
     path(
         "<uuid:asset_id>/incidents/<int:incident_id>/updates/",

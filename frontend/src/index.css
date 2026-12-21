@@ -465,6 +465,7 @@ footer span:before,
 .incident-progress {
   margin-top: 10px;
 }
+.assignment-event,
 .incident-progress > div {
   border-left: 2px solid var(--blue);
   padding-left: 12px;

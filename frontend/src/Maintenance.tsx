@@ -1,10 +1,11 @@
+import { Assignment, type Responsibility } from "./Assignment";
 import { useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { copy } from "./AssetFields";
 import AssetReports from "./AssetReports";
 import { useReportPost } from "./useReportPost";
 
-type Order = {
+type Order = Responsibility & {
   id: number;
   priority: "routine" | "urgent";
   instructions: string;
@@ -42,10 +43,12 @@ const labels = {
   },
 };
 export default function Maintenance({
+  roster,
   base,
   lang,
   manager,
 }: {
+  roster: string;
   base: string;
   lang: keyof typeof copy;
   manager: boolean;
@@ -227,6 +230,14 @@ export default function Maintenance({
                   </p>
                 )}
                 <p>{order.instructions}</p>
+                <Assignment
+                  order={order}
+                  manager={manager}
+                  lang={lang}
+                  url={url + order.id + "/assignments/"}
+                  roster={roster}
+                  refresh={() => orders.refetch()}
+                />
               </li>
             ))}
           </ol>

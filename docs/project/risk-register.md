@@ -9,7 +9,7 @@ These are candidate responsibilities. A pilot needs named owners and escalation 
 | Key replacement strands drafts | Online access check and recheck option | Reconcile every device and rehearse key migration | Host operator |
 | Location disclosure | Organization scope and optional tile configuration | Decide precision and export permissions | Data steward |
 | Incorrect service report | Separate asset, inspection and incident state | Define who confirms restoration | Operations lead |
-| Unassigned urgent work | Priority is visible in the list | Establish escalation outside the app until assignment exists | Maintenance lead |
+| Unassigned urgent work | Priority is visible in the list | Confirm receipt outside the app until acknowledgements exist | Maintenance lead |
 | Backup proves unusable | Recovery rehearsal design | Restore an isolated copy and measure recovery | Host operator |
 | Premature public claims | Provisional scope and evidence register | Verify project name, licence review and external claims before promotion | Project owner |
 

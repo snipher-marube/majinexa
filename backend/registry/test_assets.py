@@ -663,3 +663,79 @@ def test_work_orders(client, team):
     Membership.objects.filter(organization=org, user=viewer).delete()
     assert client.get(path).status_code == 404
     assert WorkOrder.objects.count() == 2
+
+
+def test_assignment_history(client, team):
+    from uuid import uuid4
+
+    from .models import Assignment, WorkOrder
+
+    org, other, viewer = team
+    manager = Membership.objects.get(organization=org, role="manager")
+    member = Membership.objects.get(organization=org, user=viewer)
+    foreign = Membership.objects.create(organization=other, user=viewer, role="manager")
+    asset = client.post(url(org), data).json()
+    orders = url(org) + asset["id"] + "/work-orders/"
+    order = client.post(
+        orders,
+        {"priority": "urgent", "instructions": "Fix seal", "assignment_revision": 42},
+    ).json()
+    assert order["assignment"] == "unassigned" and order["assignment_revision"] == 0
+    path = orders + str(order["id"]) + "/assignments/"
+    body = {"expected_revision": 0, "membership_id": member.pk, "reason": "On call"}
+    headers = {"HTTP_IDEMPOTENCY_KEY": str(uuid4())}
+    assert client.post(path, {**body, "membership_id": foreign.pk}).status_code == 404
+    assert client.post(path, {**body, "reason": " "}).status_code == 400
+    assert client.post(path.replace(asset["id"], str(uuid4())), body).status_code == 404
+    viewer.is_active = False
+    viewer.save()
+    roster = f"/api/v1/organizations/{org.pk}/memberships/?active_only=true"
+    assert client.get(roster).json()["count"] == 1
+    assert client.post(path, body).status_code == 404
+    viewer.is_active = True
+    viewer.save()
+    with (
+        patch.object(Assignment.objects, "create", side_effect=RuntimeError),
+        pytest.raises(RuntimeError),
+    ):
+        client.post(path, body)
+    assert WorkOrder.objects.get().assignment_revision == 0
+    result = client.post(path, body, **headers)
+    assert result.status_code == 201
+    assert result.json()["recipient_id"] == str(viewer.pk)
+    assert result.json()["actor_id"] == str(manager.user_id)
+    assert client.post(path, body).status_code == 409
+    assert client.post(path, {**body, "expected_revision": 1}).status_code == 400
+    assert client.get(orders).json()["results"][0]["assignment"] == "assigned"
+    client.force_login(viewer)
+    mine = client.get(orders).json()["results"][0]
+    assert mine["assignment"] == "mine" and "recipient_id" not in mine
+    assert client.get(path).status_code == 404
+    assert client.post(path, body).status_code == 403
+    assert client.post(path.replace(url(org), url(other)), body).status_code == 404
+    client.force_login(manager.user)
+    reassigned = {**body, "membership_id": manager.pk, "expected_revision": 1}
+    assert client.post(path, reassigned, **headers).status_code == 409
+    assert client.post(path, reassigned).status_code == 201
+    assert client.post(path, body, **headers)["Idempotency-Replayed"] == "true"
+    assert client.get(orders).json()["results"][0]["assignment"] == "mine"
+    assert (
+        client.post(
+            path,
+            {**body, "membership_id": None, "expected_revision": 2},
+            content_type="application/json",
+        ).status_code
+        == 201
+    )
+    assert client.post(path, {**body, "expected_revision": 3}).status_code == 201
+    member.delete()
+    Membership.objects.create(organization=org, user=viewer, role="viewer")
+    assert client.get(orders).json()["results"][0]["assignment"] == "unassigned"
+    history = client.get(path)
+    assert "no-store" in history["Cache-Control"]
+    assert [event["recipient_id"] for event in history.json()["results"]] == [
+        str(viewer.pk),
+        None,
+        str(manager.user_id),
+        str(viewer.pk),
+    ]

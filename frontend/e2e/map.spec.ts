@@ -11,7 +11,20 @@ async function register(page: Page) {
         results: [{ id: "team", name: "Field team", role: "viewer" }],
       });
     if (url.pathname.endsWith("/work-orders/"))
-      return send({ results: [], next: null });
+      return send({
+        results: [
+          {
+            id: 1,
+            priority: "routine",
+            instructions: "Inspect pump",
+            created_at: "2025-01-01T00:00:00Z",
+            incident_id: null,
+            assignment: "mine",
+            assignment_revision: 1,
+          },
+        ],
+        next: null,
+      });
     if (url.pathname.endsWith("/history/")) return send({ results: [] });
     const empty = url.searchParams.get("bbox") === "1,1,2,2";
     const assets = [
@@ -118,7 +131,8 @@ test("viewer shortcuts open the selected asset without manager actions", async (
   );
   await page.getByRole("button", { name: "Work orders" }).click();
   await request;
-  await expect(page.getByText("No work orders yet.")).toBeVisible();
+  await expect(page.getByText("Assigned to you")).toBeVisible();
+  await expect(page.locator(".assignment")).toHaveCount(0);
   await expect(
     page.getByRole("button", { name: "Create work order" }),
   ).toHaveCount(0);

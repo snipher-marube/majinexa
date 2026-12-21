@@ -2,6 +2,7 @@
 Planning and discovery started.
 
 ## 2026-12-21
+- Added work order assignment and manager-only change history. Apply registry migration 0009 before use.
 - Reorganized the project handbook with English and Kiswahili field guides, a documented local preview, updated engineering and operations notes, and a standalone Read the Docs build configuration.
 
 - Added register shortcuts for inspections, breakdowns and work orders. Managers can start with an empty register. Linked orders open the original breakdown and status history.

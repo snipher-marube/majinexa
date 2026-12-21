@@ -9,6 +9,8 @@ Start with the organization selector. A person can manage one organization and h
 | Register assets, collect drafts and change asset status | No | Yes |
 | Record inspections, report incidents and update progress | No | Yes |
 | Create work orders or import boundaries | No | Yes |
+| Assign work and read assignment reasons | No | Yes |
+| See whether an order is assigned to you | Yes | Yes |
 | Manage other members and read membership history | No | Yes |
 | Review personal account activity | Own account | Own account |
 

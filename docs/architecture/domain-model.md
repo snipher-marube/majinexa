@@ -33,3 +33,11 @@ Inspections and incidents share optional flow_lpm and pressure_kpa decimal colum
 An order belongs to one asset and may reference an incident on that same asset. Multiple orders may address a report, including follow-up work after resolution. A manager creates the order and the server records the creator and creation time. Organization members can view instructions and priority without creator identity. The API checks the incident against the authorized asset during the write transaction. Work orders have a separate list and do not appear in the registration and status feed.
 
 Routine and urgent are provisional planning priorities. Assignment, notifications, repair progress and completion are separate decisions.
+
+## Assignment and accountability
+
+A work order holds at most one current membership grant. This provisional design allows any active member of the asset organization to receive work. Only current managers can change the grant or read assignment events. Assigning a viewer leaves their access read-only.
+
+Each manual change increments the order’s assignment revision and stores the actor, recipient UUID, grant ID, time and reason. Clearing uses a null recipient. Organization and order locks serialize writes. The current assignment, event and optional replay receipt commit together.
+
+Revoking a grant or replacing a role deletes the grant and clears its order links. This automatic action is recorded in membership history. It does not add a manual assignment revision. Regranting access cannot restore an old link. Account deactivation alone retains the link and marks it inactive. Consult the current order for present responsibility and the manager history for previous decisions.

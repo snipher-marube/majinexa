@@ -2,7 +2,7 @@
 
 MajiNexa helps a water team answer three questions. Which assets are operating? What did the last inspection find? What work has been requested?
 
-**Development preview · December 2026** — The register, reports and work orders are available for local evaluation with synthetic records. Maintenance assignment is the next engineering task. The project has yet to validate operations with an institution.
+**Development preview · December 2026** — The register, reports and work orders are available for local evaluation with synthetic records. Managers can assign work to active members. Repair tracking is the next engineering task. The project has yet to validate operations with an institution.
 
 [Publish this handbook on Read the Docs](deployment/read-the-docs.md) · [Local preview](development/engineering-standards.md)
 
@@ -27,6 +27,7 @@ flowchart LR
     A --> B[Breakdown report]
     B --> H[Progress and resolution notes]
     B -->|Optional link| W[Work order]
+    W --> M[Assignment history]
     A -->|Standalone request| W
 ```
 

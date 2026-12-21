@@ -158,6 +158,11 @@ class IncidentUpdate(models.Model):
 
 
 class WorkOrder(models.Model):
+    assignee = models.ForeignKey(
+        "accounts.Membership", null=True, blank=True, on_delete=models.SET_NULL
+    )
+    assignment_revision = models.PositiveIntegerField(default=0)
+
     class Priority(models.TextChoices):
         ROUTINE = "routine"
         URGENT = "urgent"
@@ -173,3 +178,20 @@ class WorkOrder(models.Model):
 
     class Meta:
         indexes = [models.Index(fields=["asset", "-id"], name="asset_work_orders")]
+
+
+class Assignment(models.Model):
+    order = models.ForeignKey(WorkOrder, on_delete=models.PROTECT)
+    actor = models.ForeignKey(User, on_delete=models.PROTECT)
+    recipient_id = models.UUIDField(null=True)
+    membership_id = models.PositiveIntegerField(null=True)
+    revision = models.PositiveIntegerField()
+    reason = models.CharField(max_length=500)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["order", "revision"], name="order_assignment_revision"
+            )
+        ]

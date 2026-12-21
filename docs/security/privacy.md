@@ -11,3 +11,5 @@ Use a synthetic account, fictional organization names and approved example coord
 ## Before device handover
 
 Reconcile saved drafts in the original browser profile. Finish collection, close any review list and sign out while connected. Confirm the sign-in screen appears. Do not remove browser data as a troubleshooting shortcut. If the device is lost, follow the operator’s incident process and account for unsent work separately from server records.
+
+Assignment events and keyed receipts retain staff identifiers and reasons even after grant removal. Restrict history to active managers and include these copies in retention review. Assignment alone does not authorize changes to an order, asset or incident.

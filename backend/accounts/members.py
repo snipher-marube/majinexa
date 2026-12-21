@@ -3,7 +3,7 @@ from django.http import Http404
 from django.shortcuts import get_object_or_404
 from django.utils.decorators import method_decorator
 from django.views.decorators.cache import never_cache
-from drf_spectacular.utils import extend_schema
+from drf_spectacular.utils import OpenApiParameter, extend_schema, extend_schema_view
 from rest_framework import generics, serializers
 from rest_framework.pagination import PageNumberPagination
 from rest_framework.response import Response
@@ -38,13 +38,21 @@ class Member(RoleInput):
 
 
 @method_decorator(never_cache, name="dispatch")
+@extend_schema_view(
+    get=extend_schema(parameters=[OpenApiParameter("active_only", bool)])
+)
 class Members(generics.ListCreateAPIView):
     serializer_class = Member
     pagination_class = Page
 
     def get_queryset(self):
         org = managed_org(self.request.user, self.kwargs["organization_id"])
-        return Membership.objects.filter(organization=org).order_by("pk")
+        members = Membership.objects.filter(organization=org)
+        if serializers.BooleanField().run_validation(
+            self.request.query_params.get("active_only", False)
+        ):
+            members = members.filter(user__is_active=True)
+        return members.order_by("pk")
 
     def perform_create(self, serializer):
         org = managed_org(self.request.user, self.kwargs["organization_id"])

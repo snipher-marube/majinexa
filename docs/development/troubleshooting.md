@@ -22,7 +22,7 @@ Use http://127.0.0.1:5173 and refresh after proxy changes. The Vite /api proxy m
 | Only histories appear | Read the role beside the organization | Ask an authorized manager to review the grant |
 | One breakdown appears | Look for Show all breakdowns | Clear the report link filter to return to the full history |
 | A status change is rejected | Another person may have changed the record | Reopen the asset or review the latest incident note before retrying |
-| Work order has no assignee | Assignment is a future increment | Use the institution’s existing dispatch procedure |
+| Work order has no assignee | Check if the previous grant was revoked or replaced | A manager can open Assignment and select a current member |
 | Drafts seem missing | Check account, organization, browser profile, protocol, host and port | Return to the original origin and review online. Do not clear site data. |
 | Map is blank | Confirm WebGL availability and the selected region | Use the register and coordinate filter. The default map has no external tiles. |
 

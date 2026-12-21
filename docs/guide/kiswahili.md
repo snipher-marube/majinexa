@@ -29,3 +29,9 @@ Usajili wa vifaa vipya pekee unaweza kuendelea bila mtandao baada ya maandalizi.
 4. Chagua **Kagua rasimu**. Hakiki kila rasimu kabla ya kuchagua **Tuma kwenye rejista**. Ikiwa utumaji umeshindwa, tumia tena rasimu ileile.
 
 Usifute data ya tovuti ikiwa kuna rasimu ambazo hujatuma. Ukishindwa kufungua rasimu, wasiliana na msimamizi. Ondoka kwenye akaunti ukiwa mtandaoni kabla ya kumpa mtu mwingine kifaa.
+
+## Kukabidhi kazi
+
+Fungua **Maagizo ya kazi** na uchague **Ugawaji wa kazi** kwenye agizo husika. Hakikisha kitambulisho cha akaunti katika **Wanachama**. Chagua **Mwanachama anayewajibika**, andika sababu na uchague **Hifadhi mgawo**. Msimamizi anaweza kuona historia ya ugawaji.
+
+Ili kubadili anayewajibika, chagua mwanachama mwingine. Chagua **Ondoa mgawo** ili kuacha kazi bila mhusika. Ujumbe **Umepangiwa kazi hii** unaonyesha kuwa kazi ni yako. Mfumo hautumi arifa na haubadili ruhusa za mtumiaji. Thibitisha kupokelewa kwa kazi kupitia njia iliyokubaliwa.
