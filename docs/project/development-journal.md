@@ -513,3 +513,11 @@ Extend prepared asset visits to new breakdown reports. Preserve earlier drafts, 
 Implemented bilingual record selection and review in prepared visits, strict observation validation, owner checks before incident creation and replay, and refresh of the incident history and register counts. No new dependencies or migration. Passed 67 backend tests on disposable PostGIS, OpenAPI validation, Ruff, mypy, 29 frontend tests, lint, build and six offline browser checks. A simulated dropped response reused the incident operation ID while two inspections retained distinct IDs. Local drafts cannot notify responders. Physical device validation remains open.
 
 Suggested commit — feat: capture breakdown reports on prepared offline visits
+
+## 2026-12-21 — Draft synchronization dashboard
+
+Show bilingual counts and individual upload outcomes during authorized review. Separate incomplete local cleanup from failed uploads, preserve manual retry and discard behavior, and avoid persistent history. Test interrupted requests, retransmission, successful cleanup, privacy resets and small screens.
+
+Added current-review counts and an attention filter. The mixed-queue rehearsal isolated one failed breakdown, retained two pending inspections, retried the breakdown with the same operation ID and reached three completions. Verified cleanup classification, reset on reopening and Kiswahili width at 320, 420, 768 and 1280 pixels. Passed six PWA checks, 29 unit tests, lint, build and the Unslop UI scan. No API or storage change. Physical device testing remains open.
+
+Suggested commit — feat: show draft upload outcomes during review

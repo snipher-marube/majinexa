@@ -17,6 +17,15 @@ import type { Language } from "./preferences";
 
 const labels = {
   en: {
+    sync: "Uploads this review",
+    pendingUpload: "Pending",
+    failedUpload: "Failed",
+    complete: "Completed",
+    cleanupNeeded: "Accepted · cleanup pending",
+    interrupted: "Stopped · check register",
+    sending: "Sending…",
+    attention: "Show drafts needing attention",
+    showAll: "Show all drafts",
     round: "Inspection round",
     select:
       "Select an asset on the register, then add it here. Repeat for each stop before going offline.",
@@ -73,6 +82,15 @@ const labels = {
     close: "Close drafts",
   },
   sw: {
+    sync: "Utumaji katika ukaguzi huu",
+    pendingUpload: "Zinasubiri",
+    failedUpload: "Zimeshindwa",
+    complete: "Zimekamilika",
+    cleanupNeeded: "Imepokelewa · bado ipo kwenye kifaa",
+    interrupted: "Imesimamishwa · kagua rejista",
+    sending: "Inatumwa…",
+    attention: "Onyesha rasimu zinazohitaji uangalizi",
+    showAll: "Onyesha rasimu zote",
     round: "Ziara ya ukaguzi",
     select:
       "Chagua kifaa kwenye rejista, kisha ukiongeze hapa. Rudia kwa kila kifaa kabla ya kuondoka mtandaoni.",
@@ -286,7 +304,9 @@ export function FieldForm({
   );
 }
 
-type Item = Awaited<ReturnType<typeof readDrafts>>[number];
+type Item = Awaited<ReturnType<typeof readDrafts>>[number] & {
+  outcome?: "failedUpload" | "interrupted" | "cleanupNeeded";
+};
 export function DraftQueue({
   user,
   org,
@@ -305,6 +325,21 @@ export function DraftQueue({
   const scope = user + "/" + org.id;
   const [round, setRound] = useState<ObservationTarget[]>([]);
   const [items, setItems] = useState<Item[] | null>(null);
+  const [completed, setCompleted] = useState(0);
+  const [attentionOnly, setAttentionOnly] = useState(false);
+  const attention = items?.filter((item) => item.outcome) ?? [];
+  const filtered = attentionOnly && attention.length > 0;
+  const failed = attention.filter(
+    (item) => item.outcome === "failedUpload",
+  ).length;
+  const cleanup = attention.filter(
+    (item) => item.outcome === "cleanupNeeded",
+  ).length;
+  const pending =
+    items?.filter(
+      (item) =>
+        item.fields && (!item.outcome || item.outcome === "interrupted"),
+    ).length ?? 0;
   const upload = useRef<AbortController | null>(null);
   const [sending, setSending] = useState(false);
   const [retrying, setRetrying] = useState(false);
@@ -350,8 +385,11 @@ export function DraftQueue({
           scope,
           await access(user, org.id, "decrypt"),
         );
-        if (version === reviewVersion.current && !document.hidden)
+        if (version === reviewVersion.current && !document.hidden) {
           setItems(rows);
+          setCompleted(0);
+          setAttentionOnly(false);
+        }
         return;
       }
       const { item, send } = op;
@@ -416,9 +454,28 @@ export function DraftQueue({
         throw Error("cleanup", { cause: error });
       }
       return () => {
+        if (send) setCompleted((count) => count + 1);
+        setAttentionOnly(false);
         setItems((current) => current?.filter((i) => i.id !== item.id) ?? null);
         if (send) refresh(observation?.assetId, endpoint);
       };
+    },
+    onError: (error, op) => {
+      if (typeof op !== "object" || !("item" in op) || !op.send) return;
+      const outcome =
+        error.message === "cleanup"
+          ? "cleanupNeeded"
+          : error.message === "stopped"
+            ? "interrupted"
+            : "failedUpload";
+      setItems(
+        (current) =>
+          current?.map((item) =>
+            item.id === op.item.id && item.outcome !== "cleanupNeeded"
+              ? { ...item, outcome }
+              : item,
+          ) ?? null,
+      );
     },
     onSuccess: (apply) => apply?.(),
   });
@@ -501,6 +558,38 @@ export function DraftQueue({
           </ol>
         )}
       </details>
+      {items && (
+        <section className="sync-review" aria-label={t.sync}>
+          <h3>{t.sync}</h3>
+          <dl aria-live="polite" aria-atomic="true">
+            <div>
+              <dt>{t.pendingUpload}</dt>
+              <dd>{pending}</dd>
+            </div>
+            <div>
+              <dt>{t.failedUpload}</dt>
+              <dd>{failed}</dd>
+            </div>
+            <div>
+              <dt>{t.complete}</dt>
+              <dd>{completed}</dd>
+            </div>
+          </dl>
+          {cleanup > 0 && (
+            <p>
+              {t.cleanupNeeded} · {cleanup}
+            </p>
+          )}
+          {attention.length > 0 && (
+            <button type="button" onClick={() => setAttentionOnly(!filtered)}>
+              {filtered ? t.showAll : t.attention} ·{" "}
+              {filtered
+                ? items.filter((item) => item.fields).length
+                : attention.length}
+            </button>
+          )}
+        </section>
+      )}
       {retrying && <p role="status">{t.retry}</p>}
       {action.isError && (
         <p role="alert">
@@ -533,7 +622,7 @@ export function DraftQueue({
           </button>
         </>
       )}
-      {items?.map(({ id, fields }) =>
+      {(filtered ? attention : items)?.map(({ id, fields, outcome }) =>
         fields ? (
           <div key={id} className="detail">
             {"assetId" in fields ? (
@@ -556,6 +645,15 @@ export function DraftQueue({
               </>
             )}
             <div>
+              <p className={outcome ? "sync-warning" : "sync-label"}>
+                {sending &&
+                action.variables &&
+                typeof action.variables === "object" &&
+                "item" in action.variables &&
+                action.variables.item.id === id
+                  ? t.sending
+                  : t[outcome ?? "pendingUpload"]}
+              </p>
               <button
                 onClick={() =>
                   action.mutate({ item: { id, fields }, send: true })

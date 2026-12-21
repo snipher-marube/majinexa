@@ -29,3 +29,7 @@ Selecting Send starts at most three POST attempts, each with a 15-second timeout
 Each attempt reuses the same request body, account, organization, CSRF token and operation UUID. Leaving the queue cancels further attempts. A cancelled request may already have committed, so retry from the same saved draft. Reloading or reconnecting never starts a send by itself.
 
 Stop upload cancels an active request or clears the pending retry timer. An abort observed before accepting the response leaves the saved draft intact. A server write can still complete. When a 201 reaches the client but IndexedDB deletion fails, the browser refreshes the register and reports the cleanup problem separately. A manual replay uses the original UUID while the server retains the receipt.
+
+## Upload dashboard
+
+Counts are scoped to one authorized review in one tab. Only server acceptance followed by successful local deletion increments completion. Discarding a draft removes it from the queue without incrementing completion. Interrupted uploads stay pending. Cleanup failures and unreadable rows appear separately. A fresh review rebuilds the list from encrypted storage and resets outcome labels. No new history is persisted or shared between tabs.

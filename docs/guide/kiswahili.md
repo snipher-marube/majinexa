@@ -52,6 +52,12 @@ Chagua **Simamisha utumaji** juu ya orodha ili kusitisha utumaji. Huenda rejista
 
 Usifute data ya tovuti ikiwa kuna rasimu ambazo hujatuma. Ukishindwa kufungua rasimu, wasiliana na msimamizi. Ondoka kwenye akaunti ukiwa mtandaoni kabla ya kumpa mtu mwingine kifaa.
 
+## Kufuatilia utumaji
+
+Chagua **Kagua rasimu** ukiwa mtandaoni. **Utumaji katika ukaguzi huu** unaonyesha rasimu zinazosubiri, zilizoshindwa kutumwa na zilizokamilika. Chagua **Onyesha rasimu zinazohitaji uangalizi** ili kuona zilizoshindwa, zilizosimamishwa au zilizopokelewa lakini bado zipo kwenye kifaa. Kagua rejista kabla ya kutuma tena rasimu ileile.
+
+Ukifunga au kuficha ukurasa wa ukaguzi, idadi huanza upya. Rasimu ambazo hazijatumwa hubaki kwenye kifaa.
+
 ## Kukabidhi kazi
 
 Fungua **Maagizo ya kazi** na uchague **Ugawaji wa kazi** kwenye agizo husika. Hakikisha kitambulisho cha akaunti katika **Wanachama**. Chagua **Mwanachama anayewajibika**, andika sababu na uchague **Hifadhi mgawo**. Msimamizi anaweza kuona historia ya ugawaji.
