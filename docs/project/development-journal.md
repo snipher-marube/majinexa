@@ -374,3 +374,13 @@ Reproduced focus loss on service retry. Kept controls focusable while preventing
 Verified Orca 51.2 speech output and retry focus in isolated Chromium 156, 18 local browser tests with one CI proxy test skipped, 26 unit tests, lint and production build. Physical devices, pronunciation and broader workflow testing remain open. Next review dependency and container risks.
 
 Suggested commit — fix: preserve keyboard focus and add bilingual skip navigation
+
+## 2026-12-21 — Phase 10 dependency and container review
+
+Check locked dependencies and the actual PostGIS image separately from the inventory. Record scanner coverage, findings and remediation priorities. Preserve the local database and test the review workflow without exposing credentials.
+
+Pinned direct CI actions and Compose images. The Workbox override cleared four moderate development advisories. Trivy flagged the original Debian 11 base as unsupported. Fresh setup and CI now select a separate PostGIS 3.6 volume. The newer image still has six critical and 298 high package findings. Release review remains open. No existing database was attached or migrated.
+
+Verified the image policy against both digests, clean migrations and 60 backend tests on isolated PostGIS 3.6, frozen pnpm install, 26 frontend unit tests, production build, four offline browser tests, Python and frontend audits, and strict handbook checks with zero broken links. Next rehearse logical backup, restore and rollback before moving existing databases.
+
+Suggested commit — ci: audit dependencies and review pinned database images

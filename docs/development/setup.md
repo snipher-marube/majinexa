@@ -3,13 +3,14 @@
 Use Linux with GNU Make, Bash 4.3+, setsid, OpenSSL, uv, Python 3.14 managed by uv, GDAL and GEOS shared libraries, Docker Compose, Node.js 26 and pnpm 10.34.10. Run commands from the repository root. Make prefers a local .tools/bin/pnpm when present. Fresh clones need pnpm on PATH.
 
 ## First run
+Fresh Linux setups use PostgreSQL 17 with PostGIS 3.6 on a separate `data36` volume. Existing PostGIS 3.5 users should preserve their original environment and volume. Changing `COMPOSE_FILE` selects a different database and does not transfer records. Review the [database migration precautions](../security/dependencies.md#existing-databases) first.
 
 Generate secrets only on a new checkout. Keep the original .env for an existing database volume.
 
 ```sh
 if [ ! -e .env ]; then
   (umask 077
-   printf 'DJANGO_SECRET_KEY=%s\nPOSTGRES_PASSWORD=%s\nDB_PORT=55437\n' "$(openssl rand -hex 48)" "$(openssl rand -hex 24)" > .env)
+   printf 'DJANGO_SECRET_KEY=%s\nPOSTGRES_PASSWORD=%s\nDB_PORT=55437\nCOMPOSE_FILE=compose.yaml:compose.postgis36.yaml\n' "$(openssl rand -hex 48)" "$(openssl rand -hex 24)" > .env)
 fi
 make setup
 make dev

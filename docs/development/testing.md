@@ -53,4 +53,4 @@ An exit code of 1 from diff means the files differ. Classify each difference wit
 
 Follow the [field exercise](../guide/field-guide.md) with a synthetic manager. Repeat with a viewer and confirm creation controls are absent. Switch languages, use keyboard navigation and check at mobile width. On a separate test profile, disconnect after saving a field draft. Reconnect, confirm the same organization and send once. Record browser, version and scope with the result.
 
-The Foundation workflow checks pushes and pull requests. It bundles frontend/dist, site and a CycloneDX inventory as the preview artifact. This is a build artifact. Release approval, vulnerability review and accessibility assessment remain separate work.
+The Foundation workflow checks pushes and pull requests. It bundles frontend/dist, site and a CycloneDX inventory as the preview artifact. This is a build artifact. See the [dependency and image review](../security/dependencies.md) for audit coverage and remaining release risks.

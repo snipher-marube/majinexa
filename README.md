@@ -16,6 +16,7 @@ Under **Water assets**, choose a task.
 | Review or withdraw a summary | [Open data controls](docs/interoperability/api-policy.md#open-data-publication-controls) |
 | Assess institutional sign-in | [Identity federation decision](docs/interoperability/identity.md) |
 | Prepare a Kenyan privacy review | [Data flows and DPIA screening](docs/security/data-protection.md) |
+| Review database upgrades | [Image findings and migration precautions](docs/security/dependencies.md) |
 | Navigate by keyboard | [Accessibility checks](docs/development/accessibility.md) |
 
 [Handbook](docs/index.md) · [Field guide](docs/guide/field-guide.md) · [Kiswahili](docs/guide/kiswahili.md) · [API](docs/interoperability/api.md) · [Roadmap](ROADMAP.md)
