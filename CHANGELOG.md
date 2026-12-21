@@ -2,6 +2,7 @@
 Planning and discovery started.
 
 ## 2026-12-21
+- Added a bilingual skip link and predictable focus after sign-in, sign-out and connection retries.
 - Prepared Phase 10 privacy screening, data flow inventory and synthetic exercises for qualified review.
 - Assessed institutional sign-in options and documented prerequisites for a future pilot. Authentication remains local.
 - Added a manager-only ZIP of linked organization records with a versioned manifest and per-file counts.

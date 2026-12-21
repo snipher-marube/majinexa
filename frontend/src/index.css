@@ -18,6 +18,19 @@
   width: min(1120px, 92%);
   margin: auto;
 }
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: 1rem;
+  z-index: 10;
+  padding: 12px;
+  background: var(--ink);
+  color: white;
+  text-decoration: underline;
+}
+.skip-link:not(:focus) {
+  transform: translateY(calc(-100% - 2rem));
+}
 .mast {
   background: var(--paper);
   border-bottom: 1px solid var(--line);
@@ -62,7 +75,8 @@ button:hover,
 summary:hover {
   background: var(--ground);
 }
-button:disabled {
+button:disabled,
+button[aria-disabled="true"] {
   cursor: default;
   opacity: 0.75;
 }

@@ -77,7 +77,10 @@ function Home() {
     networkMode: "always",
   });
   return (
-    <main>
+    <>
+      <a className="skip-link" href="#content">
+        {lang === "en" ? "Skip to main content" : "Ruka hadi maudhui makuu"}
+      </a>
       <header className="mast">
         <div className="wrap">
           <strong>
@@ -121,7 +124,7 @@ function Home() {
           </button>
         </div>
       </header>
-      <div className="wrap">
+      <main id="content" tabIndex={-1} className="wrap">
         <FieldMode.Provider value={setCapture}>
           {capture ? (
             <FieldForm capture={capture} lang={lang} online={online} />
@@ -131,21 +134,23 @@ function Home() {
             <Offline lang={lang} />
           )}
         </FieldMode.Provider>
-        {online && (
-          <footer>
-            <span role="status" className={query.isSuccess ? "online" : ""}>
-              {query.isFetching ? checking : query.isSuccess ? ready : down}
-            </span>
-            <button
-              disabled={query.isFetching}
-              onClick={() => void query.refetch()}
-            >
-              {retry}
-            </button>
-          </footer>
-        )}
-      </div>
-    </main>
+      </main>
+      {online && (
+        <footer className="wrap">
+          <span role="status" className={query.isSuccess ? "online" : ""}>
+            {query.isFetching ? checking : query.isSuccess ? ready : down}
+          </span>
+          <button
+            aria-disabled={query.isFetching}
+            onClick={() => {
+              if (!query.isFetching) void query.refetch();
+            }}
+          >
+            {retry}
+          </button>
+        </footer>
+      )}
+    </>
   );
 }
 export default function App() {

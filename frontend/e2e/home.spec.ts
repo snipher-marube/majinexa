@@ -40,6 +40,7 @@ test("institutional sign-in and logout", async ({ page }) => {
   await page.getByLabel("Username").fill("demo");
   await page.getByLabel("Password").fill("fake");
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  await expect(page.getByText("Signed in", { exact: true })).toBeFocused();
   await page.getByText("API documentation").click();
   for (const [name, href] of [
     ["Swagger UI", "/api/docs/"],
@@ -54,7 +55,7 @@ test("institutional sign-in and logout", async ({ page }) => {
   }
   await page.getByRole("button", { name: "Sign out" }).click();
   await expect(page.getByText("API documentation")).toHaveCount(0);
-  await expect(page.getByLabel("Username")).toBeVisible();
+  await expect(page.getByLabel("Username")).toBeFocused();
 });
 
 test("manager grants, changes and revokes another account", async ({
@@ -184,4 +185,54 @@ test("sign-in returns to the requested API viewer", async ({ page }) => {
   await page.getByLabel("Password").fill("test");
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page).toHaveURL("/api/docs/");
+});
+
+test("keyboard access and focus at 320 pixels in both languages", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.route("**/api/v1/session/", (r) => r.fulfill({ status: 403 }));
+  await page.route("**/api/v1/ready/", (r) =>
+    r.fulfill({ json: { status: "ready" } }),
+  );
+  await page.goto("/");
+  await expect(page.getByLabel("Username")).toBeVisible();
+  const tab = () => page.keyboard.press("Tab");
+  const enter = () => page.keyboard.press("Enter");
+  const fits = () =>
+    page.evaluate(
+      () =>
+        document.documentElement.scrollWidth <=
+        document.documentElement.clientWidth,
+    );
+  expect(await fits()).toBe(true);
+  await tab();
+  await expect(
+    page.getByRole("link", { name: "Skip to main content" }),
+  ).toBeFocused();
+  await tab();
+  await expect(page.getByRole("button", { name: "Kiswahili" })).toBeFocused();
+  await enter();
+  await expect(page.locator("html")).toHaveAttribute("lang", "sw");
+  await expect(page.getByRole("button", { name: "English" })).toHaveAttribute(
+    "lang",
+    "en",
+  );
+  await page.keyboard.press("Shift+Tab");
+  await expect(
+    page.getByRole("link", { name: "Ruka hadi maudhui makuu" }),
+  ).toBeFocused();
+  await enter();
+  await expect(page.getByRole("main")).toBeFocused();
+  for (const label of ["Jina la mtumiaji", "Nenosiri"]) {
+    await tab();
+    await expect(page.getByLabel(label)).toBeFocused();
+  }
+  await tab();
+  await expect(page.getByRole("button", { name: "Ingia" })).toBeFocused();
+  await tab();
+  await enter();
+  await expect(page.getByRole("status")).toHaveText("Huduma inapatikana");
+  await expect(page.getByRole("button", { name: "Kagua tena" })).toBeFocused();
+  expect(await fits()).toBe(true);
 });

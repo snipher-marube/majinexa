@@ -364,3 +364,13 @@ Prepared the review against the Data Protection Act and General Regulations. The
 Passed 13 selected backend tests and a strict 49-page handbook build with no broken internal links. The proposed institutional exercises have not been conducted. Next assess accessibility while qualified privacy review remains open.
 
 Suggested commit — docs: prepare Kenya privacy and impact assessment review
+
+## 2026-12-21 — Phase 10 accessibility
+
+Check keyboard entry, sign-in transitions, language changes, narrow layouts and screen-reader output with synthetic data. Add regression coverage and separate automated evidence from physical device review.
+
+Reproduced focus loss on service retry. Kept controls focusable while preventing duplicate actions, added a bilingual skip link, landmark structure, named form and explicit focus after session changes. No new dependencies.
+
+Verified Orca 51.2 speech output and retry focus in isolated Chromium 156, 18 local browser tests with one CI proxy test skipped, 26 unit tests, lint and production build. Physical devices, pronunciation and broader workflow testing remain open. Next review dependency and container risks.
+
+Suggested commit — fix: preserve keyboard focus and add bilingual skip navigation
