@@ -14,6 +14,7 @@ Under **Water assets**, choose a task.
 | Download matching points as a manager | [Export assets](docs/guide/field-guide.md#export-assets) |
 | Transfer organization records | [Private ZIP](docs/guide/field-guide.md#transfer-organization-records) |
 | Review or withdraw a summary | [Open data controls](docs/interoperability/api-policy.md#open-data-publication-controls) |
+| Assess institutional sign-in | [Identity federation decision](docs/interoperability/identity.md) |
 
 [Handbook](docs/index.md) · [Field guide](docs/guide/field-guide.md) · [Kiswahili](docs/guide/kiswahili.md) · [API](docs/interoperability/api.md) · [Roadmap](ROADMAP.md)
 

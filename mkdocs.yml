@@ -60,6 +60,7 @@ nav:
       - interoperability/api.md
       - interoperability/api-policy.md
       - interoperability/integration-strategy.md
+      - interoperability/identity.md
       - interoperability/standards.md
       - interoperability/wpdx.md
   - Digital public goods:
