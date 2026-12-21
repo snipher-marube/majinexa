@@ -309,7 +309,18 @@ def main():
         DB_PORT="5432",
     )
     django.setup()
-    refs = {major: image(major) for major in (17, 18)}
+    require(sys.argv[1:] in ([], ["--alpine"]), "Usage: recovery.py [--alpine]")
+    alpine = "--alpine" in sys.argv
+    target = (
+        docker("build", "--no-cache", "-q", "deploy/database").decode().strip()
+        if alpine
+        else image(18)
+    )
+    if alpine:
+        import re
+
+        require(re.fullmatch(r"sha256:[a-f0-9]{64}", target), "Expected local image ID")
+    refs = {17: image(17), 18: target}
     print("Images", refs)
     with cluster(refs[17], 17) as pg:
         call_command("migrate", interactive=False, verbosity=0)
@@ -336,6 +347,13 @@ def main():
     for major in (18, 17):
         provision = time.monotonic()
         with cluster(refs[major], major) as pg:
+            if alpine and major == 18:
+                uid = pg("id", "-u", "postgres").strip()
+                status = pg("cat", "/proc/1/status").splitlines()
+                ids = next(
+                    line.split()[1:] for line in status if line.startswith(b"Uid:")
+                )
+                require(uid != b"0" and ids == [uid] * 4, "Unexpected PostgreSQL UID")
             restore = time.monotonic()
             check_archive(archive, digest)
             pg(
@@ -358,6 +376,13 @@ def main():
             print(
                 f"PG{major} PASS: provision {restore - provision:.2f}s, restore {restored - restore:.2f}s, checks {end - restored:.2f}s, snapshot age {end - start:.2f}s"
             )
+
+    if alpine:
+        subprocess.run(
+            ["bash", "scripts/review-image.sh", "--candidate", target],
+            check=True,
+            cwd=ROOT,
+        )
 
 
 if __name__ == "__main__":

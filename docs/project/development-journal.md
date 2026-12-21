@@ -447,3 +447,11 @@ Updated the PostgreSQL 18 development overlay to 5444531ee802. The same Trivy da
 Policy fixtures passed and the real release check rejected both builds as expected. The isolated recovery check restored to 18.7 in 0.42 seconds and back to 17.5 in 0.45 seconds. Existing volumes were untouched. Next assess remaining advisories privately and retest replacements.
 
 Suggested commit — security: refresh PostGIS and block releases with severe image findings
+
+## 2026-12-21 — Isolated database candidate and release status
+
+Compare the Alpine PostGIS build against the Debian baseline. Require isolated storage, a pinned image, a release scan and disposable restore checks. Document preview and release boundaries.
+
+The updated Alpine image still had severe findings in gosu. Replaced it with su-exec in the isolated build. Trivy found no matching advisories on ad493f035815. PostgreSQL ran as postgres, restored in 0.66 seconds and rolled back to 17 in 0.48 seconds. All 67 backend tests passed on that image, along with Ruff, policy fixtures and the 57-page handbook check. The default image remains blocked. Next test application compatibility and collation. No tag, release or deployment was created.
+
+Suggested commit — security: build and verify an isolated Alpine database candidate

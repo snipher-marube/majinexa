@@ -2,6 +2,12 @@
 
 **Release on hold · 21 December 2026.** Use synthetic data only. The local HTTPS rehearsal passed with a temporary certificate and disposable PostgreSQL 18. It covered the frontend shell, database readiness, secure CSRF and session cookies, manager login, organization isolation and logout. The hosting environment and release procedure still need approval.
 
+## What a merge produces
+
+As of 21 December 2026 the repository has no release tags or published GitHub releases. The [CI workflow](https://github.com/snipher-marube/majinexa/actions/workflows/check.yml) uploads a preview containing the built web client, handbook and CycloneDX inventory. Read the Docs publishes documentation independently. Neither process publishes an application version or deploys a service.
+
+For a future release, identify the exact commit, record migration and rollback evidence, run the image check against the chosen digest and resolve the blockers below. Obtain explicit owner approval before tagging or publishing. Record the version, checksums, supported upgrade paths and known limitations in release notes. Deployment needs separate authorization.
+
 ## Reproduce the candidate configuration
 
 Build the frontend with `pnpm --dir frontend build` after installing locked dependencies. Use a dedicated service account and inject these settings through the service environment. Production ignores the repository .env file.

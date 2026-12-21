@@ -1,4 +1,4 @@
-.PHONY: release-image-check deploy-check recovery-check docs-check pwa help setup db backend frontend dev stop-db docs
+.PHONY: alpine-recovery-check release-image-check deploy-check recovery-check docs-check pwa help setup db backend frontend dev stop-db docs
 export BACKEND_PORT ?= 8000
 FRONTEND_PORT ?= 5173
 export PATH := $(CURDIR)/.tools/bin:$(PATH)
@@ -8,6 +8,7 @@ help:
 	@echo "make deploy-check  Check production settings with injected environment variables"
 	@echo "make docs      Serve the project handbook on port 8001"
 	@echo "make docs-check  Build and verify handbook links and assets"
+	@echo "make alpine-recovery-check  Rehearse a restore to the Alpine candidate"
 	@echo "make recovery-check  Test synthetic backup, upgrade and rollback in disposable containers"
 	@echo "make setup     Install locked dependencies"
 	@echo "make backend   Start PostGIS, migrate and serve Django on port $(BACKEND_PORT)"
@@ -55,3 +56,6 @@ deploy-check:
 
 release-image-check:
 	bash scripts/review-image.sh --release
+
+alpine-recovery-check:
+	uv run --locked python scripts/recovery.py --alpine
