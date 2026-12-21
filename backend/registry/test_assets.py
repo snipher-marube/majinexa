@@ -925,3 +925,75 @@ def test_incident_dashboard(client, team):
     for path in [base, reports]:
         assert client.get(path, {"incident_status": "open"}).status_code == 400
     assert client.get(url(other), {"incident_status": "reported"}).status_code == 404
+
+
+def test_maintenance_performance(client, team):
+    from datetime import timedelta
+
+    from .models import RepairUpdate, WorkOrder
+
+    org, other, viewer = team
+    base = url(org)
+    asset = client.post(base, data).json()
+    root = base + asset["id"] + "/"
+    report = client.post(
+        root + "incidents/",
+        {"category": "leak", "findings": "Leak", "observed_at": "2025-01-01T00:00:00Z"},
+    ).json()
+    orders = root + "work-orders/"
+    body = {"instructions": "Check seal", "priority": "routine"}
+    first = client.post(orders, {**body, "incident_id": report["id"]}).json()
+    second = client.post(orders, body).json()
+    client.post(orders, body)
+
+    def update(order, revision, state, hours):
+        path = orders + str(order["id"]) + "/repairs/"
+        assert (
+            client.post(
+                path,
+                {
+                    "expected_revision": revision,
+                    "expected_assignment_revision": 0,
+                    "status": state,
+                    "note": "Field check",
+                },
+            ).status_code
+            == 201
+        )
+        row = WorkOrder.objects.get(pk=order["id"])
+        RepairUpdate.objects.filter(order=row, revision=revision + 1).update(
+            recorded_at=row.created_at + timedelta(hours=hours)
+        )
+
+    update(first, 0, "completed", 1)
+    update(first, 1, "in_progress", 2)
+    assert client.get(base).json()["mean_completion_seconds"] is None
+    update(first, 2, "completed", 6)
+    update(second, 0, "completed", 4)
+    client.force_login(viewer)
+    result = client.get(base, {"repair_status": "completed"}).json()
+    assert result["count"] == 1
+    assert result["repair_counts"] == {
+        "completed": 2,
+        "requested": 1,
+        "in_progress": 0,
+        "blocked": 0,
+    }
+    assert result["mean_completion_seconds"] == 18000
+    linked = {"incident_status": "reported", "repair_status": "completed"}
+    assert client.get(base, linked).json()["mean_completion_seconds"] == 21600
+    assert [o["id"] for o in client.get(orders, linked).json()["results"]] == [
+        first["id"]
+    ]
+    assert client.get(base, {"repair_status": "blocked"}).json()["count"] == 0
+    for params in [
+        {"bbox": "0,0,1,1"},
+        {"status": "down"},
+        {"incident_status": "resolved"},
+    ]:
+        scoped = client.get(base, params).json()
+        assert scoped["mean_completion_seconds"] is None
+        assert sum(scoped["repair_counts"].values()) == 0
+    for path in [base, orders]:
+        assert client.get(path, {"repair_status": "invalid"}).status_code == 400
+    assert client.get(url(other), linked).status_code == 404

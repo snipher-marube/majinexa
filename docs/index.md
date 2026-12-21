@@ -14,6 +14,7 @@ MajiNexa helps a water team answer three questions. Which assets are operating? 
 | Use the register in Kiswahili | [Mwongozo wa matumizi](guide/kiswahili.md) | [Roles and accounts](guide/roles.md) |
 | Check functionality | [Service status dashboard](guide/field-guide.md#check-service-status) | [Count definitions](interoperability/api.md#service-status-counts) |
 | Review incidents | [Find matching breakdowns](guide/field-guide.md#review-incident-reports) | [Report counts](interoperability/api.md#incident-counts) |
+| Review maintenance | [Find matching orders](guide/field-guide.md#review-maintenance-performance) | [Performance measures](interoperability/api.md#maintenance-performance) |
 | Check a repair | [Follow linked orders](guide/field-guide.md#check-linked-work) | [Review role permissions](guide/roles.md) |
 | Work without a connection | [Prepare field mode](guide/field-guide.md#collect-new-assets-offline) | [Protect unsent drafts](architecture/offline-first.md#device-limits) |
 | Recover an account | [Operator verification](development/setup.md#account-recovery) | [Privacy and shared devices](security/privacy.md) |

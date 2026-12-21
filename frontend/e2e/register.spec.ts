@@ -170,6 +170,13 @@ test("mobile registration and status history in both languages", async ({
       });
     if (request.method() === "GET")
       return send({
+        repair_counts: {
+          requested: orders.length - repairs.length,
+          in_progress: 0,
+          blocked: 0,
+          completed: repairs.length,
+        },
+        mean_completion_seconds: repairs.length ? 7200 : null,
         incident_counts: {
           reported: incidents.length - updates.length,
           in_progress: 0,
@@ -261,13 +268,17 @@ test("mobile registration and status history in both languages", async ({
   await page.getByRole("button", { name: "Report breakdown" }).click();
   await expect(page.locator(".incidents li")).toContainText("Split pipe");
   await expect(row).toContainText("Operational");
-  await expect(page.locator(".incident-summary")).toContainText("Reported 1");
+  await expect(
+    page.getByRole("region", { name: /Incident reports/ }),
+  ).toContainText("Reported 1");
   await page.getByText("Status updates · Reported").click();
   await page.getByLabel("New incident status").selectOption("resolved");
   await page.getByLabel("Progress or resolution note").fill("Pipe replaced");
   await page.getByRole("button", { name: "Update incident" }).click();
   await expect(page.getByText("Status updates · Resolved")).toBeVisible();
-  await expect(page.locator(".incident-summary")).toContainText("Resolved 1");
+  await expect(
+    page.getByRole("region", { name: /Incident reports/ }),
+  ).toContainText("Resolved 1");
   await expect(page.getByText("Pipe replaced", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Plan work for this report" }).click();
   const work = page.locator(".work-orders");
@@ -295,6 +306,9 @@ test("mobile registration and status history in both languages", async ({
   await repair.getByLabel("Repair note").fill("Pump serviced");
   await repair.getByRole("button", { name: "Record repair update" }).click();
   await expect(repair.locator("summary")).toContainText("Completed");
+  const dashboard = page.getByRole("region", { name: /Maintenance/ });
+  await expect(dashboard).toContainText("Open 1 · Completed 50%");
+  await expect(dashboard).toContainText("2 hr");
   await expect(
     repair.getByText("Pump serviced", { exact: true }),
   ).toBeVisible();

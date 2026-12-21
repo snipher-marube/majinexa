@@ -70,16 +70,25 @@ async function register(page: Page) {
     const status = url.searchParams.get("status");
     const incident = url.searchParams.get("incident_status");
     const reported = !empty && (!status || status === "limited") ? 1 : 0;
+    const repair = url.searchParams.get("repair_status");
     const results = empty
       ? []
       : assets.filter(
           (a) =>
             (!status || a.status === status) &&
+            (!repair || (repair === "requested" && a.id === "id2")) &&
             (!incident || (incident === "reported" && a.id === "id2")),
         );
     return send({
       results,
       count: results.length,
+      repair_counts: {
+        requested: incident && incident !== "reported" ? 0 : reported,
+        in_progress: 0,
+        blocked: 0,
+        completed: 0,
+      },
+      mean_completion_seconds: null,
       incident_counts: { reported, in_progress: 0, resolved: 0 },
       status_counts: {
         working: empty ? 0 : 1,
@@ -271,4 +280,31 @@ test("incident counts link to matching reports and work, with separate service f
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth),
   ).toBeLessThanOrEqual(320);
+});
+
+test("maintenance drill-down preserves incident scope and opens repair history", async ({
+  page,
+}) => {
+  await register(page);
+  const dashboard = page.getByRole("region", { name: /Maintenance/ });
+  await page.getByRole("button", { name: "Reported 1" }).click();
+  await dashboard.getByRole("button", { name: "Requested 1" }).click();
+  const request = page.waitForRequest((r) =>
+    r
+      .url()
+      .includes(
+        "/id2/work-orders/?page=1&repair_status=requested&incident_status=reported",
+      ),
+  );
+  await page.locator("#asset-id2").click();
+  await request;
+  await page.getByText("Repair history · Requested").click();
+  await expect(page.getByLabel("Repair note")).toHaveCount(0);
+  await page.getByText("Show all work orders").click();
+  await dashboard.getByRole("button", { name: "Blocked 0" }).click();
+  await expect(page.getByText("No matching assets · Blocked")).toBeVisible();
+  await dashboard.getByText("All repair states").click();
+  await expect(page.locator(".record")).toHaveCount(1);
+  await page.getByText("Any incident status").click();
+  await expect(page.locator(".record")).toHaveCount(2);
 });

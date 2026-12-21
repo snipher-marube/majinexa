@@ -212,3 +212,9 @@ The paginated response adds `status_counts`, for example `{"working":6,"limited"
 Use `GET /api/v1/organizations/{organization_id}/assets/?incident_status=reported`. The register returns distinct assets with matching reports. Its `incident_counts` object counts all reports by current state after organization, unit, bbox and service status filters and before the incident filter. For example, `{"reported":2,"in_progress":0,"resolved":1}` can describe three reports on one asset. The service distribution in `status_counts` stays independent of both status filters.
 
 Use `GET assets/{asset_id}/incidents/?incident_status=reported` under the same organization to fetch matching reports. Both endpoints accept reported, in_progress and resolved. Invalid values return 400. Omit the parameter to remove this filter. [Field walkthrough](../guide/field-guide.md#review-incident-reports).
+
+## Maintenance performance
+
+Use `GET /api/v1/organizations/{organization_id}/assets/?repair_status=blocked`. The register returns distinct assets. Use `GET assets/{asset_id}/work-orders/?repair_status=blocked` under the organization to fetch orders. Both accept requested, in_progress, blocked and completed. Invalid values return 400. Pass the same optional incident_status to both endpoints to restrict orders to linked incidents in that state.
+
+The register returns `repair_counts` across all pages after geography, service and incident filters, before repair filtering. Divide completed by the sum of the four counts for the completion share. Zero orders leaves this share undefined. `mean_completion_seconds` averages the elapsed seconds between order creation and the latest completion revision for currently completed orders with a matching update. It is null when no such updates exist. [Dashboard walkthrough](../guide/field-guide.md#review-maintenance-performance).

@@ -10,7 +10,7 @@ The table summarizes the implementation sequence. See [project status](PROJECT_S
 | 5 · Offline collection | Encrypted new registrations, review queue and incremental API | Decide device policy, browser feed use and retention |
 | 6 · Field reporting | Inspections, incidents, resolution notes and structured evidence | Validate field vocabulary and evidence rules |
 | 7 · Maintenance | Work orders, assignment, repair tracking and per-order history | [Check the register](docs/guide/field-guide.md#find-an-activity), [review linked work](docs/guide/field-guide.md#check-linked-work) and agree independent verification roles |
-| 8 · Dashboards | [Current service status](docs/guide/field-guide.md#check-service-status) and [incident reports](docs/guide/field-guide.md#review-incident-reports) | Next define maintenance performance measures |
+| 8 · Dashboards | [Current service status](docs/guide/field-guide.md#check-service-status) and [incident reports](docs/guide/field-guide.md#review-incident-reports) and [maintenance](docs/guide/field-guide.md#review-maintenance-performance) | Next add geographic summaries |
 | 9 · Interoperability | Versioned API and schema generation exist | Assess exchange mappings, adapters and publication rights |
 | 10 · Security and DPG readiness | Threat model and review materials exist | Test recovery, assess accessibility and obtain independent reviews |
 | 11 · Institutional pilot | Proposed discovery and pilot materials | Confirm participants, authority, support capacity and evaluation plan |
@@ -20,6 +20,6 @@ The table summarizes the implementation sequence. See [project status](PROJECT_S
 1. Review the provisional active-member rule and grant removal behavior with operations leads.
 2. Agree how workers acknowledge assigned work. Verify concurrent edits and organization isolation.
 3. Define repair evidence and who can confirm service restoration. Keep order completion, incident resolution and asset status explicit.
-4. Only then define dashboard measures for assignment time, repair duration and unresolved work.
+4. Validate the provisional order measures with field leads before institutional use. Agree how to measure assignment time.
 
 No dates or partner commitments are assumed. See the [pilot proposal](docs/institutional-co-design/pilot-strategy.md) for the proposed evaluation sequence.

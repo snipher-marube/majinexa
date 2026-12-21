@@ -7,7 +7,7 @@ from accounts.services import _lock_managed_org
 from django.contrib.gis.geos import Point
 from django.core.exceptions import PermissionDenied
 from django.db import transaction
-from django.db.models import Count
+from django.db.models import Avg, Count, F
 from django.shortcuts import get_object_or_404
 from django.urls import path
 from django.utils import timezone
@@ -23,7 +23,15 @@ from .assignments import Assignments
 from .boundaries import Boundaries, BoundaryFile, scoped
 from .drafts import DraftKey
 from .incident_updates import IncidentUpdates
-from .models import Asset, Incident, Inspection, Status, StatusEvent, WorkOrder
+from .models import (
+    Asset,
+    Incident,
+    Inspection,
+    RepairUpdate,
+    Status,
+    StatusEvent,
+    WorkOrder,
+)
 from .receipts import KEY_HEADER, write_once
 from .repairs import Repairs
 from .spatial import within_bounds
@@ -99,10 +107,18 @@ def incident_status(request):
     return None
 
 
-def status_counts(queryset, states):
+def repair_status(request):
+    if "repair_status" in request.query_params:
+        return serializers.ChoiceField(
+            choices=WorkOrder.RepairState.choices
+        ).run_validation(request.query_params["repair_status"])
+    return None
+
+
+def status_counts(queryset, states, field="status"):
     counts = dict.fromkeys(states.values, 0)
     counts.update(
-        dict(queryset.order_by().values_list("status").annotate(total=Count("pk")))
+        dict(queryset.order_by().values_list(field).annotate(total=Count("pk")))
     )
     return counts
 
@@ -118,26 +134,56 @@ class RegisterPage(Page):
         )
         # Keep the full geographic denominator when drilling into one status.
         state = incident_status(request)
+        repair = repair_status(request)
         self.counts = status_counts(queryset, Status)
         if selected:
             queryset = queryset.filter(status=selected)
         reports = Incident.objects.filter(asset__in=queryset)
         self.incidents = status_counts(reports, Incident.State)
+        orders = WorkOrder.objects.filter(asset__in=queryset)
         if state:
+            reports = reports.filter(status=state)
+            orders = orders.filter(incident__in=reports)
+            queryset = queryset.filter(pk__in=reports.values("asset_id"))
+        self.repairs = status_counts(orders, WorkOrder.RepairState, "repair_status")
+        self.mean_seconds = None
+        if self.repairs["completed"]:
+            duration = RepairUpdate.objects.filter(
+                order__in=orders,
+                revision=F("order__repair_revision"),
+                status="completed",
+                order__repair_status="completed",
+            ).aggregate(mean=Avg(F("recorded_at") - F("order__created_at")))["mean"]
+            if duration is not None:
+                self.mean_seconds = duration.total_seconds()
+        if repair:
             queryset = queryset.filter(
-                pk__in=reports.filter(status=state).values("asset_id")
+                pk__in=orders.filter(repair_status=repair).values("asset_id")
             )
         return super().paginate_queryset(queryset, request, view)
 
     def get_paginated_response(self, data):
         response = super().get_paginated_response(data)
         response.data["status_counts"] = self.counts
+        response.data["repair_counts"] = self.repairs
+        response.data["mean_completion_seconds"] = self.mean_seconds
         response.data["incident_counts"] = self.incidents
         return response
 
     def get_paginated_response_schema(self, schema):
         result = super().get_paginated_response_schema(schema)
+        result["properties"]["mean_completion_seconds"] = {
+            "type": "number",
+            "nullable": True,
+            "description": "Mean seconds from creation to latest completion for currently completed orders.",
+        }
+        result["required"].append("mean_completion_seconds")
         for key, states, description in [
+            (
+                "repair_counts",
+                WorkOrder.RepairState,
+                "Orders after service and incident filters, before repair filtering.",
+            ),
             (
                 "status_counts",
                 Status,
@@ -172,6 +218,7 @@ class RegisterPage(Page):
     ),
     get=extend_schema(
         parameters=[
+            OpenApiParameter("repair_status", str, enum=WorkOrder.RepairState.values),
             OpenApiParameter("status", str, enum=Status.values),
             OpenApiParameter("incident_status", str, enum=Incident.State.values),
             OpenApiParameter("unit", str, description="Administrative boundary UUID"),
@@ -480,7 +527,13 @@ class WorkOrderData(serializers.ModelSerializer):
 
 @method_decorator(never_cache, name="dispatch")
 @extend_schema_view(
-    get=extend_schema(parameters=[OpenApiParameter("incident_id", int)]),
+    get=extend_schema(
+        parameters=[
+            OpenApiParameter("repair_status", str, enum=WorkOrder.RepairState.values),
+            OpenApiParameter("incident_status", str, enum=Incident.State.values),
+            OpenApiParameter("incident_id", int),
+        ]
+    ),
     post=extend_schema(
         parameters=[KEY_HEADER], responses={201: WorkOrderData, 409: dict}
     ),
@@ -495,6 +548,12 @@ class WorkOrders(generics.ListCreateAPIView):
             pk=self.kwargs["asset_id"],
         )
         orders = WorkOrder.objects.filter(asset=asset)
+        state = incident_status(self.request)
+        repair = repair_status(self.request)
+        if state:
+            orders = orders.filter(incident__status=state)
+        if repair:
+            orders = orders.filter(repair_status=repair)
         if "incident_id" in self.request.query_params:
             target = serializers.IntegerField(
                 min_value=1, max_value=2147483647

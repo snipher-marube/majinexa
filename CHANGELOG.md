@@ -2,6 +2,7 @@
 Planning and discovery started.
 
 ## 2026-12-21
+- Linked maintenance counts to work orders and added completion share and mean elapsed time for currently completed orders.
 - Added incident counts and status filters linked to asset rows, map markers, breakdown reports and work orders.
 - Added service status counts and shares across all register pages. Select a status to filter records and the map.
 - Condensed the register controls, marked expandable rows and added keyboard return from long asset histories.

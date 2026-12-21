@@ -55,3 +55,9 @@ Chini ya **Miundombinu ya maji**, chagua **Inafanya kazi**, **Huduma finyu**, **
 ## Taarifa za hitilafu
 
 Chagua **Imeripotiwa**, **Inashughulikiwa** au **Imetatuliwa**. Hesabu zinajumuisha taarifa zote katika eneo na hali ya huduma uliyochagua. Taarifa mbili za pampu moja zinahesabiwa mara mbili lakini pampu inaonekana mara moja kwenye orodha. Fungua safu au alama kwenye ramani kuona taarifa zinazolingana. Chagua **Angalia maagizo ya kazi yanayohusiana** kukagua kazi. **Hali yoyote ya hitilafu** huondoa kichujio cha hitilafu.
+
+## Utendaji wa matengenezo
+
+Chini ya **Matengenezo**, chagua **Imeombwa**, **Inashughulikiwa**, **Imekwama** au **Imekamilika**. Fungua safu au alama kwenye ramani ili kuona maagizo yanayolingana. Chagua **Historia ya matengenezo** kukagua kazi. **Hali yoyote ya matengenezo** huondoa kichujio cha hali ya matengenezo. Ukichagua hali ya hitilafu, ni maagizo yanayohusiana na hitilafu hizo tu yanayohesabiwa.
+
+Asilimia inaonyesha sehemu ya maagizo yaliyokamilika. Wastani unahesabiwa kuanzia kuundwa kwa agizo hadi kukamilika kwake kwa mara ya mwisho. Agizo lililofunguliwa tena halijumuishwi katika wastani hadi likamilike tena.
