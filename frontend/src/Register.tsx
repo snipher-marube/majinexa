@@ -54,7 +54,12 @@ const shortcuts = {
   },
 };
 const noAssets: Asset[] = [];
-type Page<T> = { results: T[]; count: number; next: string | null };
+type Page<T> = {
+  status_counts?: Record<Status, number>;
+  results: T[];
+  count: number;
+  next: string | null;
+};
 async function load<T>(path: string, signal: AbortSignal): Promise<Page<T>> {
   const res = await fetch(path, { signal, cache: "no-store" });
   if (!res.ok) throw Error(String(res.status));
@@ -118,6 +123,7 @@ export default function Register({
   const [destination, setDestination] = useState<Tool | null>(null);
   const [opened, open] = useState("");
   const [showMap, show] = useState(false);
+  const [service, setService] = useState<Status | "">("");
   const [bbox, setBounds] = useState("");
   const [area, setArea] = useState<Area | null>(null);
   function filter(value: string) {
@@ -133,13 +139,14 @@ export default function Register({
     );
   }
   const q = useQuery({
-    queryKey: [base, page, bbox, area?.unit_id],
+    queryKey: [base, page, bbox, area?.unit_id, service],
     queryFn: ({ signal }) =>
       load<Asset>(
         base +
           "?page=" +
           page +
           (area ? "&unit=" + area.unit_id : "") +
+          (service ? "&status=" + service : "") +
           (bbox ? "&bbox=" + encodeURIComponent(bbox) : ""),
         signal,
       ),
@@ -147,11 +154,16 @@ export default function Register({
     retry: false,
     networkMode: "always",
   });
+  const counts = q.data?.status_counts;
+  const total = counts
+    ? Object.values(counts).reduce((sum, n) => sum + n, 0)
+    : undefined;
   const rows = q.isSuccess ? q.data.results : noAssets;
   const selected =
     rows.find((row) => row.id === opened) ??
     (rows.length === 1 ? rows[0] : undefined);
-  const emptyStart = manager && q.isSuccess && !q.data.count && !bbox && !area;
+  const emptyStart =
+    manager && q.isSuccess && !q.data.count && !bbox && !area && !service;
   useEffect(() => {
     if (!destination || adding || !opened || !q.isSuccess) return;
     const panel = document
@@ -213,6 +225,7 @@ export default function Register({
     },
     onSuccess: async (createdId) => {
       if (adding) {
+        setService("");
         setBounds("");
         setArea(null);
       }
@@ -242,6 +255,66 @@ export default function Register({
           </button>
         )}
       </div>
+      {!adding && (counts || service || q.isPending) && (
+        <section
+          className="functionality"
+          aria-labelledby="functionality-title"
+        >
+          <div>
+            <h2 id="functionality-title">
+              {lang === "en" ? "Service status" : "Hali ya huduma"} ·{" "}
+              {area || bbox
+                ? lang === "en"
+                  ? "Selected area"
+                  : "Eneo lililochaguliwa"
+                : org.name}
+            </h2>
+            <button
+              type="button"
+              aria-pressed={!service}
+              disabled={save.isPending}
+              onClick={() => {
+                if (!service) return;
+                setService("");
+                filter(bbox);
+              }}
+            >
+              {lang === "en" ? "All statuses" : "Hali zote"} {total ?? ""}
+            </button>
+          </div>
+          <div className="indicators" aria-busy={q.isPending}>
+            {(["working", "limited", "down", "unknown"] as const).map((key) => {
+              const share = total && counts ? counts[key] / total : 0;
+              return (
+                <button
+                  type="button"
+                  key={key}
+                  className={key}
+                  disabled={save.isPending}
+                  aria-pressed={service === key}
+                  onClick={() => {
+                    if (service === key) return;
+                    setService(key);
+                    filter(bbox);
+                  }}
+                >
+                  <span>{t[key]}</span>
+                  <strong>{counts?.[key] ?? "…"}</strong>{" "}
+                  {total
+                    ? new Intl.NumberFormat(lang, {
+                        style: "percent",
+                        maximumFractionDigits: 1,
+                      }).format(share)
+                    : "—"}
+                  <span className="track" aria-hidden="true">
+                    <span style={{ width: share * 100 + "%" }} />
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </section>
+      )}
       {!adding && (
         <nav className="asset-tools" aria-label={nav.label}>
           {rows.length > 0 && (
@@ -288,7 +361,7 @@ export default function Register({
             </button>
           ))}
           {emptyStart && <p>{nav.empty}</p>}
-          {!rows.length && (bbox || area) && q.isSuccess && (
+          {!rows.length && !service && (bbox || area) && q.isSuccess && (
             <p>{nav.filtered}</p>
           )}
         </nav>
@@ -429,8 +502,18 @@ export default function Register({
               >
                 <path d="M9 48h46M19 48V22h10v26M13 22h32v8h-7v-3H29M24 22V11l-17 5M24 11l12-4M40 39q4-9 8 0a4 4 0 1 1-8 0Z" />
               </svg>
-              <h2>{bbox || area ? t.none : t.empty}</h2>
-              {manager && !bbox && !area && <p>{t.first}</p>}
+              <h2>
+                {service
+                  ? (lang === "en"
+                      ? "No matching assets"
+                      : "Hakuna vifaa vinavyolingana") +
+                    " · " +
+                    t[service]
+                  : bbox || area
+                    ? t.none
+                    : t.empty}
+              </h2>
+              {manager && !service && !bbox && !area && <p>{t.first}</p>}
             </div>
           )}
           {q.data.count > 0 && (
@@ -533,8 +616,8 @@ export default function Register({
       )}
       <div className="actions">
         {q.isSuccess && (
-          <span>
-            {q.data.count} {t.count}
+          <span aria-live="polite">
+            {q.data.count} {t.count} {service && " · " + t[service]}
           </span>
         )}
         <button onClick={() => void q.refetch()}>{t.refresh}</button>

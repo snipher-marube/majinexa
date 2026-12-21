@@ -625,10 +625,67 @@ footer span:before,
     flex-basis: 100%;
   }
   .asset-tools button {
-    flex: 1 1 0;
+    flex: 1 1 96px;
     flex-direction: column;
     font-size: 14px;
     line-height: 1.25;
     padding: 8px 3px;
+  }
+}
+.functionality {
+  margin-bottom: 16px;
+  border-block: 1px solid var(--line);
+  padding-bottom: 12px;
+}
+.functionality > div:first-child {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.functionality h2 {
+  font-weight: 600;
+}
+.indicators {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+.indicators button {
+  text-align: left;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  border: 1px solid transparent;
+}
+.indicators .unknown {
+  color: var(--muted);
+}
+.indicators button[aria-pressed="true"] {
+  background: var(--ground);
+  border-color: var(--blue);
+}
+.indicators button > span {
+  display: block;
+}
+.indicators strong {
+  font-size: 22px;
+  margin-right: 8px;
+}
+.track {
+  margin-top: 4px;
+  background: var(--line);
+}
+.track span {
+  display: block;
+  height: 5px;
+  background: currentColor;
+}
+@media (max-width: 760px) {
+  .indicators {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .indicators button {
+    padding: 6px;
   }
 }
