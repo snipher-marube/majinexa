@@ -324,3 +324,13 @@ Django now redirects anonymous viewers to the frontend. Only the two viewer path
 Passed 58 backend tests, Ruff, mypy, 26 frontend unit tests, lint, build and 17 Chromium tests on an alternate port. The proxy test requires CI configuration and was skipped locally.
 
 Suggested commit — fix documentation sign-in and rehearse WPdx visit mapping
+
+## 2026-12-21 — Phase 9 publication controls
+
+Plan a private status-count snapshot, explicit operator approval against a reviewed version, expiry and withdrawal. Test organization boundaries, role removal, snapshot stability and the manager download link. Keep existing asset exports private and avoid public delivery.
+
+Migration 0011 adds Publication. The operator command records the external decision for one frozen summary. The register exposes an active version link only to managers. Precise exports retain their existing private scope. No new dependencies. External approval verification and recall of downloaded copies remain institutional responsibilities.
+
+Verified 59 backend tests, 26 frontend unit tests, 17 local Chromium tests with the CI proxy test skipped, build, lint, Ruff, mypy, schema validation, migration check and strict handbook build with zero broken links. The expiry test uses an interval shorter than the session lifetime to isolate the download decision. Next address data portability.
+
+Suggested commit — feat: control approval and withdrawal of organization summaries

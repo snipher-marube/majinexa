@@ -29,6 +29,7 @@ from .models import (
     Asset,
     Incident,
     Inspection,
+    Publication,
     RepairUpdate,
     Status,
     StatusEvent,
@@ -168,13 +169,56 @@ def filtered_register(queryset, request, summary=None):
     return queryset
 
 
+def active_publications(user, organization_id):
+    now = timezone.now()
+    return Publication.objects.filter(
+        organization_id=organization_id,
+        organization__membership__user=user,
+        organization__membership__role="manager",
+        organization__membership__user__is_active=True,
+        approved_at__lte=now,
+        expires_at__gt=now,
+        withdrawn_at=None,
+    )
+
+
+class SummaryData(serializers.Serializer):
+    id = serializers.UUIDField()
+    captured_at = serializers.DateTimeField()
+    terms = serializers.CharField()
+    attribution = serializers.CharField()
+    status_counts = serializers.DictField(child=serializers.IntegerField(min_value=0))
+
+
+@method_decorator(never_cache, name="dispatch")
+class SummaryDownload(APIView):
+    @extend_schema(responses=SummaryData)
+    def get(self, request, organization_id, snapshot_id):
+        record = get_object_or_404(
+            active_publications(request.user, organization_id), pk=snapshot_id
+        )
+        return Response(
+            SummaryData(record.payload()).data,
+            headers={
+                "Content-Disposition": f'attachment; filename="majinexa-summary-{snapshot_id}.json"'
+            },
+        )
+
+
 class RegisterPage(Page):
     def paginate_queryset(self, queryset, request, view=None):
+        self.publication_id = (
+            active_publications(request.user, view.kwargs["organization_id"])
+            .values_list("pk", flat=True)
+            .first()
+        )
         queryset = filtered_register(queryset, request, self)
         return super().paginate_queryset(queryset, request, view)
 
     def get_paginated_response(self, data):
         response = super().get_paginated_response(data)
+        if self.publication_id:
+            response.data["publication_id"] = self.publication_id
         response.data["status_counts"] = self.counts
         response.data["repair_counts"] = self.repairs
         response.data["mean_completion_seconds"] = self.mean_seconds
@@ -183,6 +227,11 @@ class RegisterPage(Page):
 
     def get_paginated_response_schema(self, schema):
         result = super().get_paginated_response_schema(schema)
+        result["properties"]["publication_id"] = {
+            "type": "string",
+            "format": "uuid",
+            "description": "Active organization-wide summary for managers only.",
+        }
         result["properties"]["mean_completion_seconds"] = {
             "type": "number",
             "nullable": True,
@@ -633,6 +682,7 @@ urlpatterns = [
     ),
     path("<uuid:asset_id>/incidents/", Incidents.as_view()),
     path("<uuid:asset_id>/inspections/", Inspections.as_view()),
+    path("publications/<uuid:snapshot_id>/", SummaryDownload.as_view()),
     re_path(r"^export/(?P<extension>csv|geojson)/$", RegisterExport.as_view()),
     path("report/", InstitutionalReport.as_view()),
     path("changes/", Changes.as_view()),

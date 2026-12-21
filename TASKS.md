@@ -128,8 +128,8 @@
 - [x] [Water Point Data Exchange compatibility assessment](docs/interoperability/wpdx.md).
 - [x] [Signed-in Swagger UI, ReDoc and downloadable OpenAPI](docs/interoperability/api.md#interactive-documentation).
 - [x] [Local WPdx adapter for synthetic visits](docs/interoperability/wpdx.md#local-adapter).
-- [ ] Partner delivery pending evidence, publication controls and approval.
-- [ ] Open data publication controls.
+- [ ] Partner delivery pending evidence and owner approval.
+- [x] [Open data publication controls for organization summaries](docs/interoperability/api-policy.md#open-data-publication-controls).
 - [ ] Data portability.
 - [ ] Institutional identity federation assessment.
 

@@ -92,6 +92,7 @@ The base path is /api/v1/organizations/{organization_id}/assets/. All endpoints 
 | GET | boundaries/{unit_id}/ | Retrieve one boundary collection |
 | GET | export/csv/ | Manager download of [asset rows](#asset-exports) |
 | GET | export/geojson/ | Manager download of [asset points](#asset-exports) |
+| GET | publications/{snapshot_id}/ | Manager download of an approved organization summary |
 | GET | report/?start=2026-01-01&end=2026-01-31 | [Institutional report](#institutional-report) for members |
 | GET | changes/?after=0 | Current asset snapshots since a cursor |
 | GET | {asset_id}/history/ | Status and recorded time, newest first |
@@ -249,6 +250,7 @@ Both dates are required in YYYY-MM-DD format. The interval begins at midnight UT
 The response includes organization, area, start, end, generated_at and the selected unit ID when supplied. Inspections and incidents use recorded_at. Orders use created_at. Resolved and completed count distinct incident and work order IDs with a matching update recorded during the period. No notes, coordinates or staff identifiers are included. [Print the report](../guide/field-guide.md#generate-an-institutional-report).
 
 ## Asset exports
+When a release is active the register includes an optional `publication_id` for managers. Use it as `snapshot_id` in `GET /api/v1/organizations/{organization_id}/assets/publications/{snapshot_id}/`. The JSON attachment contains `id`, `captured_at`, `terms`, `attribution` and organization-wide `status_counts`. Filters do not change the snapshot. Anonymous requests return 403. An inaccessible, unapproved, expired or withdrawn version returns 404. See [publication controls](api-policy.md#open-data-publication-controls).
 
 Managers can request `GET /api/v1/organizations/{organization_id}/assets/export/csv/?status=limited` or `GET /api/v1/organizations/{organization_id}/assets/export/geojson/?status=limited`. The path selects the file type. Use the same unit, bbox, status, incident_status and repair_status filters as the register. Pagination does not apply. Invalid filters return 400 and inaccessible organizations or boundaries return 404.
 

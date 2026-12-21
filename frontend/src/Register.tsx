@@ -62,6 +62,7 @@ const shortcuts = {
 };
 const noAssets: Asset[] = [];
 type Page<T> = {
+  publication_id?: string;
   repair_counts?: Record<RepairState, number>;
   mean_completion_seconds?: number | null;
   incident_counts?: Record<IncidentState, number>;
@@ -575,6 +576,27 @@ export default function Register({
                     </a>
                   ))}
                 </div>
+                <p>
+                  {lang === "en"
+                    ? "Open data · Organization-wide status counts, independent of filters."
+                    : "Data huria · Jumla kwa hali katika taasisi nzima, bila vichujio."}
+                </p>
+                {q.data.publication_id ? (
+                  <a
+                    href={base + "publications/" + q.data.publication_id + "/"}
+                    download
+                  >
+                    {lang === "en"
+                      ? "Approved summary · JSON"
+                      : "Muhtasari ulioidhinishwa · JSON"}
+                  </a>
+                ) : (
+                  <p>
+                    {lang === "en"
+                      ? "No summary approved for release."
+                      : "Hakuna muhtasari ulioidhinishwa kutolewa."}
+                  </p>
+                )}
               </details>
             )}
           </div>

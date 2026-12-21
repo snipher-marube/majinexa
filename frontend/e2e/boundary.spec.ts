@@ -85,6 +85,7 @@ test("manager imports, filters, maps and downloads a boundary", async ({
     }
     if (path.endsWith("/north/")) return send(collection);
     return send({
+      publication_id: "approved",
       count: 0,
       results: [],
       status_counts: { working: 0, limited: 0, down: 0, unknown: 0 },
@@ -143,6 +144,9 @@ test("manager imports, filters, maps and downloads a boundary", async ({
   await expect(page.locator("#functionality-title")).toBeFocused();
   await page.locator(".functionality").getByText("Inafanya kazi").click();
   await page.getByText("Pakua vifaa", { exact: true }).click();
+  await expect(
+    page.getByRole("link", { name: "Muhtasari ulioidhinishwa · JSON" }),
+  ).toHaveAttribute("href", /\/assets\/publications\/approved\/$/);
   for (const ext of ["CSV", "GeoJSON"]) {
     const download = page.waitForEvent("download");
     await page.getByRole("link", { name: new RegExp(ext) }).click();
