@@ -2,7 +2,7 @@
 
 MajiNexa helps water teams register infrastructure, record inspections, follow breakdowns and request maintenance. It combines an English and Kiswahili web client with a Django API and a spatial PostgreSQL database.
 
-**Development preview · Phase 7** — Work orders and maintenance assignment are available. Repair tracking is next. Use synthetic data while institutional access, retention and recovery procedures are under review.
+**Development preview · Phase 7** — Open **Work orders → Repair history** to review progress. Managers can record repairs and reopen completed work. Use synthetic data while institutional access, retention and recovery procedures are under review.
 
 [Handbook](docs/index.md) · [Field guide](docs/guide/field-guide.md) · [Kiswahili](docs/guide/kiswahili.md) · [API](docs/interoperability/api.md) · [Roadmap](ROADMAP.md)
 

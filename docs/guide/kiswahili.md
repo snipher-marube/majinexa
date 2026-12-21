@@ -35,3 +35,9 @@ Usifute data ya tovuti ikiwa kuna rasimu ambazo hujatuma. Ukishindwa kufungua ra
 Fungua **Maagizo ya kazi** na uchague **Ugawaji wa kazi** kwenye agizo husika. Hakikisha kitambulisho cha akaunti katika **Wanachama**. Chagua **Mwanachama anayewajibika**, andika sababu na uchague **Hifadhi mgawo**. Msimamizi anaweza kuona historia ya ugawaji.
 
 Ili kubadili anayewajibika, chagua mwanachama mwingine. Chagua **Ondoa mgawo** ili kuacha kazi bila mhusika. Ujumbe **Umepangiwa kazi hii** unaonyesha kuwa kazi ni yako. Mfumo hautumi arifa na haubadili ruhusa za mtumiaji. Thibitisha kupokelewa kwa kazi kupitia njia iliyokubaliwa.
+
+## Kurekodi matengenezo
+
+Fungua **Historia ya matengenezo** kwenye agizo husika. Wanachama wanaweza kusoma taarifa kuanzia ya karibuni. Kama msimamizi, chagua **Hali ya matengenezo**, andika **Maelezo ya matengenezo** bila taarifa binafsi, kisha bonyeza **Hifadhi taarifa ya matengenezo**.
+
+Ikiwa kazi iliyokamilika inahitaji kufanywa tena, fungua agizo tena na ueleze sababu. Kukamilisha kazi hakubadilishi hali ya hitilafu au ya huduma. Thibitisha hali ya huduma kando.

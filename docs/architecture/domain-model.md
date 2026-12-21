@@ -41,3 +41,7 @@ A work order holds at most one current membership grant. This provisional design
 Each manual change increments the order’s assignment revision and stores the actor, recipient UUID, grant ID, time and reason. Clearing uses a null recipient. Organization and order locks serialize writes. The current assignment, event and optional replay receipt commit together.
 
 Revoking a grant or replacing a role deletes the grant and clears its order links. This automatic action is recorded in membership history. It does not add a manual assignment revision. Regranting access cannot restore an old link. Account deactivation alone retains the link and marks it inactive. Consult the current order for present responsibility and the manager history for previous decisions.
+
+## Repair history
+
+The request date comes from the order. Each manager update advances its repair revision and stores the actor, time, assignment revision, status and note. The order summary and history change in one transaction. Reopening preserves earlier completion entries. Members see operational notes, while assignment reasons remain restricted to managers.

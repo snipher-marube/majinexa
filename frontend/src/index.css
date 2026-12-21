@@ -462,10 +462,12 @@ footer span:before,
 .asset-reports li p {
   white-space: pre-wrap;
 }
+.repair-progress,
 .incident-progress {
   margin-top: 10px;
 }
 .assignment-event,
+.repair-progress > div,
 .incident-progress > div {
   border-left: 2px solid var(--blue);
   padding-left: 12px;

@@ -18,6 +18,7 @@ test("mobile registration and status history in both languages", async ({
   };
   const updates: object[] = [];
   const orders: object[] = [];
+  const repairs: object[] = [];
   const assignments: object[] = [];
   const incidents: object[] = [];
   const inspections: object[] = [];
@@ -42,6 +43,30 @@ test("mobile registration and status history in both languages", async ({
         results: [{ id: 7, user_id: "demo", role: "manager" }],
         next: null,
       });
+    if (path.endsWith("/work-orders/2/repairs/")) {
+      if (request.method() === "GET")
+        return send({ results: repairs, next: null });
+      const body = request.postDataJSON();
+      expect(request.headers()["idempotency-key"]).toMatch(/^[a-f0-9-]{36}$/);
+      expect(body).toEqual({
+        expected_revision: 0,
+        expected_assignment_revision: 1,
+        status: "completed",
+        note: "Pump serviced",
+      });
+      const event = {
+        revision: 1,
+        status: body.status,
+        note: body.note,
+        recorded_at: "2025-02-06T00:00:00Z",
+      };
+      repairs.unshift(event);
+      Object.assign(orders[0], {
+        repair_status: event.status,
+        repair_revision: 1,
+      });
+      return route.fulfill({ status: 201, json: event });
+    }
     if (path.endsWith("/work-orders/2/assignments/")) {
       if (request.method() === "GET")
         return send({ results: assignments, next: null });
@@ -94,6 +119,8 @@ test("mobile registration and status history in both languages", async ({
       expect(body.priority).toBe(orders.length ? "routine" : "urgent");
       const order = {
         id: orders.length + 1,
+        repair_status: "requested",
+        repair_revision: 0,
         assignment: "unassigned",
         assignment_revision: 0,
         created_at: "2025-02-04T00:00:00Z",
@@ -250,6 +277,18 @@ test("mobile registration and status history in both languages", async ({
   await expect(assignment.locator(".assignment-event")).toContainText(
     "Site visit",
   );
+  const repair = work.locator(".repair-progress").first();
+  await repair.locator("summary").click();
+  await repair.getByLabel("Repair status").selectOption("completed");
+  await repair.getByLabel("Repair note").fill("Pump serviced");
+  await repair.getByRole("button", { name: "Record repair update" }).click();
+  await expect(repair.locator("summary")).toContainText("Completed");
+  await expect(
+    repair.getByText("Pump serviced", { exact: true }),
+  ).toBeVisible();
+  await expect(
+    repair.getByLabel("Repair status").locator("option"),
+  ).toHaveCount(2);
   await work.locator(":scope > summary").click();
   await tools.getByRole("button", { name: "Work orders" }).click();
   const source = page.waitForRequest((r) =>
@@ -261,6 +300,7 @@ test("mobile registration and status history in both languages", async ({
   await incident.getByRole("button", { name: "Show all breakdowns" }).click();
   await page.getByText("Kiswahili").click();
   await expect(work.locator("li").last()).toContainText("Dharura");
+  await expect(repair.locator("summary")).toContainText("Imekamilika");
   await expect(assignment.locator("summary")).toContainText(
     "Umepangiwa kazi hii",
   );

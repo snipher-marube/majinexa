@@ -739,3 +739,107 @@ def test_assignment_history(client, team):
         str(manager.user_id),
         str(viewer.pk),
     ]
+
+
+def test_repair_timeline(client, team):
+    from uuid import uuid4
+
+    from .models import Incident, RepairUpdate, WorkOrder
+
+    org, other, viewer = team
+    asset = client.post(url(org), data).json()
+    base = url(org) + asset["id"] + "/"
+    incident = client.post(
+        base + "incidents/",
+        {"category": "leak", "observed_at": "2025-01-01T00:00:00Z", "findings": "Leak"},
+    ).json()
+    orders = base + "work-orders/"
+    order = client.post(
+        orders,
+        {
+            "priority": "urgent",
+            "instructions": "Fix seal",
+            "incident_id": incident["id"],
+            "repair_status": "completed",
+            "repair_revision": 4,
+        },
+    ).json()
+    assert (order["repair_status"], order["repair_revision"]) == ("requested", 0)
+    root = orders + str(order["id"]) + "/"
+    path = root + "repairs/"
+    member = Membership.objects.get(organization=org, user=viewer)
+    body = {
+        "expected_revision": 0,
+        "expected_assignment_revision": 0,
+        "status": "in_progress",
+        "note": "Removed seal",
+    }
+    assert (
+        client.post(
+            root + "assignments/",
+            {"membership_id": member.pk, "expected_revision": 0, "reason": "On site"},
+        ).status_code
+        == 201
+    )
+    assert client.post(path, body).status_code == 409
+    body["expected_assignment_revision"] = 1
+    for invalid in [{"status": "requested"}, {"note": "  "}, {"note": "a" * 1001}]:
+        assert client.post(path, {**body, **invalid}).status_code == 400
+    with (
+        patch.object(RepairUpdate.objects, "create", side_effect=RuntimeError),
+        pytest.raises(RuntimeError),
+    ):
+        client.post(path, body)
+    assert WorkOrder.objects.get().repair_revision == 0
+    headers = {"HTTP_IDEMPOTENCY_KEY": str(uuid4())}
+    assert client.post(path, body, **headers).status_code == 201
+    assert client.post(path, body).status_code == 409
+    blocked = {
+        **body,
+        "status": "blocked",
+        "note": "Waiting for part",
+        "expected_revision": 1,
+    }
+    assert client.post(path, blocked, **headers).status_code == 409
+    assert client.post(path, blocked).status_code == 201
+    done = {
+        **body,
+        "status": "completed",
+        "note": "Replaced seal",
+        "expected_revision": 2,
+    }
+    assert client.post(path, done).status_code == 201
+    assert client.post(path, body, **headers)["Idempotency-Replayed"] == "true"
+    assert client.get(orders).json()["results"][0]["repair_status"] == "completed"
+    assert client.post(path, {**done, "expected_revision": 3}).status_code == 400
+    assert (
+        client.post(
+            path, {**body, "expected_revision": 3, "note": "Leak returned"}
+        ).status_code
+        == 201
+    )
+    assert (
+        RepairUpdate.objects.filter(
+            actor__username="lead", assignment_revision=1
+        ).count()
+        == 4
+    )
+    assert Incident.objects.get().revision == 0
+    assert client.get(url(org)).json()["results"] == [asset]
+    wrong = path.replace(asset["id"], str(uuid4()))
+    assert client.get(wrong).status_code == 404
+    assert client.post(wrong, body).status_code == 404
+    Membership.objects.create(user=viewer, organization=other, role="manager")
+    client.force_login(viewer)
+    response = client.get(path)
+    assert "no-store" in response["Cache-Control"]
+    rows = response.json()["results"]
+    assert [row["revision"] for row in rows] == [4, 3, 2, 1]
+    assert "actor_id" not in rows[0]
+    assert client.post(path, body).status_code == 403
+    foreign = path.replace(url(org), url(other))
+    assert client.get(foreign).status_code == 404
+    assert client.post(foreign, body).status_code == 404
+    member.delete()
+    assert client.get(path).status_code == 404
+    assert RepairUpdate.objects.count() == 4

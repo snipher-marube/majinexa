@@ -1,6 +1,6 @@
 # Project status · 21 December 2026
 
-**Phase 7 is in progress.** [PR #28](https://github.com/snipher-marube/majinexa/pull/28) merged the handbook. Maintenance assignment is implemented on feat/maintenance-assignment. Repair tracking is next. This checkout is for local evaluation with synthetic records.
+**Phase 7 is in progress.** [PR #29](https://github.com/snipher-marube/majinexa/pull/29) merged assignment. Repair tracking and per-order history are ready for review. Operational accountability is next. This checkout is for local evaluation with synthetic records.
 
 ## Available now
 
@@ -11,7 +11,7 @@
 
 ## What still needs decisions
 
-The browser uses register pages. The incremental feed is available to API clients. Offline inspection capture, repair completion and institutional dashboards are outstanding. Review role definitions, operational vocabulary, location disclosure, receipt retention, key rotation, device custody and recovery targets with the relevant owners before a pilot.
+The browser uses register pages. The incremental feed is available to API clients. Offline inspection capture, independent verification of repairs and institutional dashboards are outstanding. Review role definitions, operational vocabulary, location disclosure, receipt retention, key rotation, device custody and recovery targets with the relevant owners before a pilot.
 
 ## Verification baseline
 
