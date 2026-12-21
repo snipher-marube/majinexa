@@ -22,6 +22,14 @@ Trivy 0.77.0 used the same 21 December 2026 13:07 UTC database for both Linux am
 
 **Release remains blocked.** The updated development pin passed a disposable PostgreSQL 17 restore into 18.7 and rollback to a clean 17 instance. Keep records synthetic. The release owner should assign private review of both critical findings first, then the high findings. Record package, exposure, replacement, deadline and retest evidence. Repeat the comparison when upstream publishes fixes.
 
+## Alpine evaluation
+
+Run `make alpine-recovery-check` with the same tools as the [image review](#repeat-the-checks) and a local Linux Docker builder. CI runs this separately from the Debian checks. The [Dockerfile](https://github.com/snipher-marube/majinexa/blob/main/deploy/database/Dockerfile) pins the upstream PostGIS 18-3.7 Alpine base, upgrades Alpine packages and replaces gosu with su-exec for the transition to the postgres user. The build needs repository access. Package updates vary over time, so retain the exact tested image ID and repeat checks after every rebuild.
+
+On 21 December 2026 the upstream Alpine image had one critical and 38 high findings. Package updates left one critical and 29 high findings in the Go runtime bundled with gosu. Trivy 0.77.0 reported no matching advisories for the rebuilt Linux amd64 candidate ad493f035815. The check confirmed the PostgreSQL process ran as the non-root postgres user and the same image passed synthetic restore and all 67 backend tests locally.
+
+Scanner coverage differs by distribution and packaging. Verify source-built PostgreSQL and PostGIS independently. Before adoption test collation, multilingual sorting, extensions, performance and full application compatibility. The candidate is local to each builder. The default Debian image remains blocked.
+
 ## Existing databases
 
 The original Compose configuration retains the pinned PostgreSQL 17/PostGIS 3.5 image for existing volumes. The [first-run configuration](../development/setup.md#first-run) and CI select the PostgreSQL 18/PostGIS 3.7 overlay with a separate volume. PostgreSQL 18 stores data under a major-version-specific directory, so the overlay mounts its volume at `/var/lib/postgresql` and replaces the base configuration's nested mount. This selects a fresh database. Existing records require a separate migration. The PostGIS 3.6 image passed clean migrations and the backend suite in a disposable instance. [PR #50](https://github.com/snipher-marube/majinexa/pull/50) passed CI with the 3.7 image. Consult the latest CI job summary for updated counts.

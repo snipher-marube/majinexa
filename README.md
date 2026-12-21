@@ -56,6 +56,7 @@ Open [the app](http://127.0.0.1:5173) and check [database readiness](http://127.
 | `make pwa` | Preview the production web client on port 4178 with Django running |
 | `make deploy-check` | Check [injected production settings](docs/deployment/production.md) without starting services |
 | `make release-image-check` | [Scan the selected database image](docs/security/dependencies.md#repeat-the-checks) and block release on high or critical findings |
+| `make alpine-recovery-check` | Build, restore and scan the [isolated Alpine candidate](docs/security/dependencies.md#alpine-evaluation) |
 | `make db` / `make stop-db` | Start or stop PostGIS while keeping the data volume |
 | `make docs` | Browse the handbook on [port 8001](http://127.0.0.1:8001) |
 | `make recovery-check` | [Rehearse synthetic database backup, upgrade and rollback](docs/deployment/backup-recovery.md) |

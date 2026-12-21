@@ -2,6 +2,8 @@
 
 **Synthetic recovery passed on 21 December 2026.** A PostgreSQL 17 archive restored into both PostgreSQL 18 and a fresh PostgreSQL 17 cluster. No existing deployment or data volume was migrated. Recovery objectives and an independently witnessed restore at deployment scale remain open.
 
+The separate [Alpine evaluation](../security/dependencies.md#alpine-evaluation) runs with `make alpine-recovery-check`. It builds a temporary candidate, checks process ownership and applies the strict image policy after rollback.
+
 ## Repeat the automated exercise
 
 Use a Linux host with the [development prerequisites](../development/setup.md), a local Docker daemon and Compose support for the overlay. Run from the project root.

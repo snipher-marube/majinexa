@@ -2,6 +2,7 @@
 Planning and discovery started.
 
 ## 2026-12-21
+- Added an isolated Alpine database build, non-root and recovery checks, and a strict candidate scan. Documented preview and release boundaries.
 - Updated the PostgreSQL 18 development image and added a release check for high and critical advisories and tested its policy in CI.
 - Added production Django settings, a Gunicorn entry point, an Nginx example and deployment checks in CI. Release remains on hold.
 - Assessed DPG Standard v1.1.6 against a pinned software revision. Documented gaps and proposed follow-up without claiming recognition.

@@ -62,6 +62,7 @@ jobs:
         run: |
           bash scripts/test-review-image.sh
           bash scripts/review-image.sh >> "$GITHUB_STEP_SUMMARY"
+          make alpine-recovery-check >> "$GITHUB_STEP_SUMMARY"
           uv audit --locked
           pnpm --dir frontend audit --audit-level high
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7

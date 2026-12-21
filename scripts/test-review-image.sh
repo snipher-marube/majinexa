@@ -14,9 +14,12 @@ export -f docker trivy
 export severity=MEDIUM eosl=false
 review() { bash scripts/review-image.sh "$@" >/dev/null; }
 review --release
+review --candidate "$(printf "sha256:%064d" 1)"
+if review --candidate mutable-tag 2>/dev/null; then exit 1; fi
 for severity in HIGH CRITICAL; do
   review
   if review --release 2>/dev/null; then exit 1; fi
+  if review --candidate "$(printf "sha256:%064d" 1)" 2>/dev/null; then exit 1; fi
 done
 severity=LOW
 eosl=true

@@ -13,3 +13,5 @@ The repository’s development servers and preview artifact do not constitute a 
 ## Image review
 
 The development workflow reports advisory counts so remediation work can continue. The separate [release check](../security/dependencies.md#repeat-the-checks) rejects high and critical findings. Both inspect the same Compose service without mounting its data. Repeat the release check against the actual candidate before approval.
+
+The [Alpine candidate](../security/dependencies.md#alpine-evaluation) uses disposable storage and a local image ID for both recovery and scanning. The default Compose topology remains unchanged.
