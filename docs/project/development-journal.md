@@ -278,3 +278,11 @@ Added registry/reporting.py, the report route, tests, InstitutionalReport dialog
 Passed 49 backend tests, 26 frontend tests, 17 browser tests, schema and type checks, lint, build and 46 documentation pages with no broken internal links. A browser test caught early keyboard focus. Moved focus to the rendered result. Verified a live Django report and extracted the one-page PDF text to check print isolation. Next add CSV and GeoJSON exports.
 
 Suggested commit — feat: add printable institutional activity reports
+
+### 2026-12-21 • Phase 8 register exports
+
+PR #38 merged. Plan manager-only CSV and GeoJSON downloads across all matching register pages. Reuse the register filters and limit columns to asset identity, type, status, coordinates and update time. Verify organization scope, formula-like CSV text, empty sets, geometry and bilingual controls.
+
+Shared register filtering and added streaming CSV and GeoJSON responses, bilingual manager links and synthetic examples. No migrations or dependencies. Passed 50 backend tests, schema and typing checks, 17 Chromium tests and live Django downloads with matching asset IDs. Distinguished boundary and point download labels after a browser test found ambiguity. Exact coordinates require disclosure review before pilot use. Phase 9 starts with API compatibility and publication policy.
+
+Suggested commit — feat: export filtered register assets as CSV and GeoJSON

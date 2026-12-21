@@ -12,6 +12,7 @@ MajiNexa helps a water team answer three questions. Which assets are operating? 
 | --- | --- | --- |
 | Try the app for the first time | [Install and sign in](development/setup.md) | [Practice with a sample borehole](guide/field-guide.md) |
 | Use the register in Kiswahili | [Mwongozo wa matumizi](guide/kiswahili.md) | [Roles and accounts](guide/roles.md) |
+| Download asset points | [Export assets](guide/field-guide.md#export-assets) | [CSV and GeoJSON formats](interoperability/api.md#asset-exports) |
 | Print an activity report | [Institutional report](guide/field-guide.md#generate-an-institutional-report) | [Period definitions](interoperability/api.md#institutional-report) |
 | Compare areas | [Compare service by boundary](guide/field-guide.md#compare-areas) | [Boundary counts](interoperability/api.md#administrative-boundary-exchange) |
 | Check functionality | [Service status dashboard](guide/field-guide.md#check-service-status) | [Count definitions](interoperability/api.md#service-status-counts) |

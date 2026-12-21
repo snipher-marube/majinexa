@@ -1,7 +1,7 @@
 import math
 from decimal import Decimal
 
-from accounts.members import Page
+from accounts.members import Page, managed_org
 from accounts.models import Organization
 from accounts.services import _lock_managed_org
 from django.contrib.gis.geos import Point
@@ -9,10 +9,11 @@ from django.core.exceptions import PermissionDenied
 from django.db import transaction
 from django.db.models import Avg, Count, F
 from django.shortcuts import get_object_or_404
-from django.urls import path
+from django.urls import path, re_path
 from django.utils import timezone
 from django.utils.decorators import method_decorator
 from django.views.decorators.cache import never_cache
+from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiParameter, extend_schema, extend_schema_view
 from rest_framework import generics, serializers
 from rest_framework.exceptions import APIException
@@ -22,6 +23,7 @@ from rest_framework.views import APIView
 from .assignments import Assignments
 from .boundaries import Boundaries, BoundaryFile, scoped
 from .drafts import DraftKey
+from .exports import download
 from .incident_updates import IncidentUpdates
 from .models import (
     Asset,
@@ -124,31 +126,33 @@ def status_counts(queryset, states, field="status"):
     return counts
 
 
-class RegisterPage(Page):
-    def paginate_queryset(self, queryset, request, view=None):
-        selected = (
-            serializers.ChoiceField(
-                choices=Status.choices, required=False
-            ).run_validation(request.query_params["status"])
-            if "status" in request.query_params
-            else None
+def filtered_register(queryset, request, summary=None):
+    selected = (
+        serializers.ChoiceField(choices=Status.choices, required=False).run_validation(
+            request.query_params["status"]
         )
-        # Keep the full geographic denominator when drilling into one status.
-        state = incident_status(request)
-        repair = repair_status(request)
-        self.counts = status_counts(queryset, Status)
-        if selected:
-            queryset = queryset.filter(status=selected)
-        reports = Incident.objects.filter(asset__in=queryset)
-        self.incidents = status_counts(reports, Incident.State)
-        orders = WorkOrder.objects.filter(asset__in=queryset)
-        if state:
-            reports = reports.filter(status=state)
-            orders = orders.filter(incident__in=reports)
-            queryset = queryset.filter(pk__in=reports.values("asset_id"))
-        self.repairs = status_counts(orders, WorkOrder.RepairState, "repair_status")
-        self.mean_seconds = None
-        if self.repairs["completed"]:
+        if "status" in request.query_params
+        else None
+    )
+    # Keep the full geographic denominator when drilling into one status.
+    state = incident_status(request)
+    repair = repair_status(request)
+    if summary is not None:
+        summary.counts = status_counts(queryset, Status)
+    if selected:
+        queryset = queryset.filter(status=selected)
+    reports = Incident.objects.filter(asset__in=queryset)
+    if summary is not None:
+        summary.incidents = status_counts(reports, Incident.State)
+    orders = WorkOrder.objects.filter(asset__in=queryset)
+    if state:
+        reports = reports.filter(status=state)
+        orders = orders.filter(incident__in=reports)
+        queryset = queryset.filter(pk__in=reports.values("asset_id"))
+    if summary is not None:
+        summary.repairs = status_counts(orders, WorkOrder.RepairState, "repair_status")
+        summary.mean_seconds = None
+        if summary.repairs["completed"]:
             duration = RepairUpdate.objects.filter(
                 order__in=orders,
                 revision=F("order__repair_revision"),
@@ -156,11 +160,17 @@ class RegisterPage(Page):
                 order__repair_status="completed",
             ).aggregate(mean=Avg(F("recorded_at") - F("order__created_at")))["mean"]
             if duration is not None:
-                self.mean_seconds = duration.total_seconds()
-        if repair:
-            queryset = queryset.filter(
-                pk__in=orders.filter(repair_status=repair).values("asset_id")
-            )
+                summary.mean_seconds = duration.total_seconds()
+    if repair:
+        queryset = queryset.filter(
+            pk__in=orders.filter(repair_status=repair).values("asset_id")
+        )
+    return queryset
+
+
+class RegisterPage(Page):
+    def paginate_queryset(self, queryset, request, view=None):
+        queryset = filtered_register(queryset, request, self)
         return super().paginate_queryset(queryset, request, view)
 
     def get_paginated_response(self, data):
@@ -208,6 +218,59 @@ class RegisterPage(Page):
         return result
 
 
+def geographic_register(request, organization_id):
+    assets = visible_assets(request, organization_id)
+    if "unit" in request.query_params:
+        unit = serializers.UUIDField().run_validation(request.query_params["unit"])
+        boundary = get_object_or_404(
+            scoped(request.user, organization_id), unit_id=unit
+        )
+        assets = assets.filter(location__intersects=boundary.geometry)
+    return within_bounds(assets, request.query_params.get("bbox")).order_by(
+        "-updated_at", "pk"
+    )
+
+
+REGISTER_FILTERS = [
+    OpenApiParameter("repair_status", str, enum=WorkOrder.RepairState.values),
+    OpenApiParameter("status", str, enum=Status.values),
+    OpenApiParameter("incident_status", str, enum=Incident.State.values),
+    OpenApiParameter("unit", str, description="Administrative boundary UUID"),
+    OpenApiParameter(
+        "bbox",
+        str,
+        description="WGS84 west,south,east,north, inclusive. West greater than east crosses the antimeridian.",
+    ),
+]
+
+
+@method_decorator(never_cache, name="dispatch")
+class RegisterExport(APIView):
+    def perform_content_negotiation(self, request, force=False):
+        # The URL selects the streamed file type. DRF renders only JSON errors.
+        return super().perform_content_negotiation(request, force=True)
+
+    @extend_schema(
+        parameters=[
+            *REGISTER_FILTERS,
+            OpenApiParameter(
+                "extension",
+                str,
+                location=OpenApiParameter.PATH,
+                enum=["csv", "geojson"],
+            ),
+        ],
+        responses={
+            (200, "text/csv"): OpenApiTypes.BINARY,
+            (200, "application/geo+json"): OpenApiTypes.BINARY,
+        },
+    )
+    def get(self, request, organization_id, extension):
+        managed_org(request.user, organization_id)
+        assets = geographic_register(request, organization_id)
+        return download(filtered_register(assets, request), extension)
+
+
 @method_decorator(never_cache, name="dispatch")
 @extend_schema_view(
     post=extend_schema(
@@ -217,37 +280,14 @@ class RegisterPage(Page):
         ],
         responses={201: AssetData, 409: dict},
     ),
-    get=extend_schema(
-        parameters=[
-            OpenApiParameter("repair_status", str, enum=WorkOrder.RepairState.values),
-            OpenApiParameter("status", str, enum=Status.values),
-            OpenApiParameter("incident_status", str, enum=Incident.State.values),
-            OpenApiParameter("unit", str, description="Administrative boundary UUID"),
-            OpenApiParameter(
-                "bbox",
-                str,
-                description="WGS84 west,south,east,north, inclusive. West greater than east crosses the antimeridian.",
-            ),
-        ]
-    ),
+    get=extend_schema(parameters=REGISTER_FILTERS),
 )
 class Register(generics.ListCreateAPIView):
     serializer_class = AssetData
     pagination_class = RegisterPage
 
     def get_queryset(self):
-        assets = visible_assets(self.request, self.kwargs["organization_id"])
-        if "unit" in self.request.query_params:
-            unit = serializers.UUIDField().run_validation(
-                self.request.query_params["unit"]
-            )
-            boundary = get_object_or_404(
-                scoped(self.request.user, self.kwargs["organization_id"]), unit_id=unit
-            )
-            assets = assets.filter(location__intersects=boundary.geometry)
-        return within_bounds(assets, self.request.query_params.get("bbox")).order_by(
-            "-updated_at", "pk"
-        )
+        return geographic_register(self.request, self.kwargs["organization_id"])
 
     @transaction.atomic
     def create(self, request, *args, **kwargs):
@@ -593,6 +633,7 @@ urlpatterns = [
     ),
     path("<uuid:asset_id>/incidents/", Incidents.as_view()),
     path("<uuid:asset_id>/inspections/", Inspections.as_view()),
+    re_path(r"^export/(?P<extension>csv|geojson)/$", RegisterExport.as_view()),
     path("report/", InstitutionalReport.as_view()),
     path("changes/", Changes.as_view()),
     path("draft-key/", DraftKey.as_view()),

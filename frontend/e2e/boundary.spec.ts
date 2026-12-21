@@ -68,6 +68,21 @@ test("manager imports, filters, maps and downloads a boundary", async ({
           : [],
       });
     }
+    if (path.includes("/export/")) {
+      const ext = path.split("/").at(-2);
+      expect(Object.fromEntries(url.searchParams)).toEqual({
+        unit: "north",
+        status: "working",
+      });
+      return route.fulfill({
+        headers: {
+          "Content-Disposition":
+            'attachment; filename="majinexa-assets.' + ext + '"',
+        },
+        contentType: ext === "csv" ? "text/csv" : "application/geo+json",
+        body: ext === "csv" ? "id,code" : "{}",
+      });
+    }
     if (path.endsWith("/north/")) return send(collection);
     return send({
       count: 0,
@@ -126,6 +141,15 @@ test("manager imports, filters, maps and downloads a boundary", async ({
     "Hali ya huduma · North",
   );
   await expect(page.locator("#functionality-title")).toBeFocused();
+  await page.locator(".functionality").getByText("Inafanya kazi").click();
+  await page.getByText("Pakua vifaa", { exact: true }).click();
+  for (const ext of ["CSV", "GeoJSON"]) {
+    const download = page.waitForEvent("download");
+    await page.getByRole("link", { name: new RegExp(ext) }).click();
+    expect((await download).suggestedFilename()).toBe(
+      "majinexa-assets." + ext.toLowerCase(),
+    );
+  }
   await page.getByRole("button", { name: "Ripoti ya taasisi" }).click();
   const report = page.getByRole("dialog");
   await expect(report.getByLabel("Eneo")).toHaveValue("north");

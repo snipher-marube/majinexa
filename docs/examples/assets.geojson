@@ -1,0 +1,23 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "9b9addd8-c09f-4ce3-b209-fb92efac19a3",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          36.0,
+          0.0
+        ]
+      },
+      "properties": {
+        "code": "TEST-1",
+        "name": "Test pump",
+        "kind": "borehole",
+        "status": "unknown",
+        "updated_at": "2026-12-21T09:44:04.597568+00:00"
+      }
+    }
+  ]
+}

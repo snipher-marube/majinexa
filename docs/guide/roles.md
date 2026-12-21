@@ -7,6 +7,7 @@ Start with the organization selector. A person can manage one organization and h
 | Read the register, map, reports, evidence and work orders | Yes | Yes |
 | Generate and print an [institutional report](field-guide.md#generate-an-institutional-report) | Yes | Yes |
 | Filter by coordinates and administrative area | Yes | Yes |
+| [Export assets](field-guide.md#export-assets) with precise locations | No | Yes |
 | Register assets, collect drafts and change asset status | No | Yes |
 | Record inspections, report incidents and update progress | No | Yes |
 | Create work orders or import boundaries | No | Yes |

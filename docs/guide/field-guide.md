@@ -33,6 +33,16 @@ Managers and viewers can open **Water assets** and select **Operational**, **Lim
 
 [API count definitions](../interoperability/api.md#service-status-counts) · [Kiswahili](kiswahili.md#hali-ya-huduma)
 
+## Export assets
+
+1. Sign in as a manager. Verify the organization above **Water assets**. Use [Compare areas](#compare-areas) or [coordinate filters](#find-assets-by-location) and select the service, incident or repair states you need.
+2. Expand **Export assets** beside the map controls. Check the matching count. The file includes all matching pages as of the download request. Refresh first if other managers have edited the register.
+3. Choose **Assets · CSV** for a spreadsheet or **Assets · GeoJSON** for a map. Both contain exact locations. Keep files on approved devices and share only with authorized recipients. Signing out cannot recall a downloaded copy.
+
+For boundary polygons use [Administrative boundaries](#administrative-boundaries). For dated activity totals use [Institutional report](#generate-an-institutional-report).
+
+Try the synthetic [CSV](../examples/assets.csv) and [GeoJSON](../examples/assets.geojson) examples. See [field definitions](../interoperability/api.md#asset-exports) and [Kiswahili instructions](kiswahili.md#pakua-vifaa).
+
 ## Generate an institutional report
 
 1. Confirm the organization above **Water assets**. For a local report, [select a boundary](#compare-areas) first.

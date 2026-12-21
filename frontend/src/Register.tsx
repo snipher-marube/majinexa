@@ -158,18 +158,18 @@ export default function Register({
       document.getElementById("asset-" + id)?.focus(),
     );
   }
+  const params = new URLSearchParams();
+  if (area) params.set("unit", area.unit_id);
+  if (repair) params.set("repair_status", repair);
+  if (incident) params.set("incident_status", incident);
+  if (service) params.set("status", service);
+  if (bbox) params.set("bbox", bbox);
+  const filters = params.toString();
   const q = useQuery({
     queryKey: [base, page, bbox, area?.unit_id, service, incident, repair],
     queryFn: ({ signal }) =>
       load<Asset>(
-        base +
-          "?page=" +
-          page +
-          (area ? "&unit=" + area.unit_id : "") +
-          (repair ? "&repair_status=" + repair : "") +
-          (incident ? "&incident_status=" + incident : "") +
-          (service ? "&status=" + service : "") +
-          (bbox ? "&bbox=" + encodeURIComponent(bbox) : ""),
+        base + "?page=" + page + (filters ? "&" + filters : ""),
         signal,
       ),
     gcTime: 0,
@@ -547,6 +547,36 @@ export default function Register({
                 filter("");
               }}
             />
+            {manager && q.isSuccess && (
+              <details className="asset-export">
+                <summary>
+                  {lang === "en" ? "Export assets" : "Pakua vifaa"}
+                </summary>
+                <p>
+                  {lang === "en"
+                    ? "All matching assets across all pages. Files contain exact coordinates. Share only with authorized recipients."
+                    : "Vifaa vyote vinavyolingana kwenye kurasa zote. Faili zina viwianishi kamili. Shiriki na walioidhinishwa pekee."}
+                </p>
+                <div className="actions">
+                  {(["csv", "geojson"] as const).map((extension) => (
+                    <a
+                      key={extension}
+                      href={
+                        base +
+                        "export/" +
+                        extension +
+                        "/" +
+                        (filters ? "?" + filters : "")
+                      }
+                      download={"majinexa-assets." + extension}
+                    >
+                      {lang === "en" ? "Assets" : "Vifaa"} ·{" "}
+                      {extension === "csv" ? "CSV" : "GeoJSON"} ({q.data.count})
+                    </a>
+                  ))}
+                </div>
+              </details>
+            )}
           </div>
           {bbox && (
             <p>

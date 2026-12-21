@@ -118,7 +118,7 @@
 - [x] Maintenance performance with current workload, completion share and mean elapsed time.
 - [x] Geographic summaries by administrative boundary with links to matching records.
 - [x] Institutional reporting for an inclusive UTC period and selected organization or area.
-- [ ] CSV and GeoJSON exports.
+- [x] CSV and GeoJSON exports of filtered asset records for managers.
 
 ### Phase 9 — Interoperability
 
