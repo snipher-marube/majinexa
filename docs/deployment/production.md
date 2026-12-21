@@ -29,6 +29,8 @@ Adapt the [Nginx example](https://github.com/snipher-marube/majinexa/blob/main/d
 
 ## Open release blockers
 
+Run `make release-image-check` against the [selected Compose image](../security/dependencies.md#repeat-the-checks). Record the digest, platform, scan date and result. Any high or critical finding blocks release, including findings without a listed fix. A passing scan covers only this image and the current advisory database.
+
 The release owner must first resolve or formally assess the [outstanding image advisories](../security/dependencies.md) against the exact candidate. The operations owner must test shared login rate limits across workers, configure monitoring with sensitive request data excluded and verify certificate renewal. Django's default throttle cache is process-local. The sample disables HTTPS access logging.
 
 | Review area | Evidence to obtain before release |

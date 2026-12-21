@@ -437,3 +437,13 @@ Implemented production settings, a Unix socket Gunicorn entry point, an Nginx ex
 Passed the strict 57-page handbook build and link check, Ruff, mypy, uv audit, deployment checks and 67 backend tests on disposable PostgreSQL 18. A temporary loopback Nginx certificate and a separate runtime login exercised the built shell, readiness, CSRF, secure login, scoped organization list and logout followed by 403. Next review outstanding image advisories and obtain target environment evidence.
 
 Suggested commit — ops: validate the production HTTPS application path
+
+## 2026-12-21 — Database image reassessment
+
+Compare the pinned PostgreSQL 18 image with upstream using the same scanner database. Require a measurable improvement and isolated restore tests before changing the candidate. Preserve existing volumes and record remaining risks.
+
+Updated the PostgreSQL 18 development overlay to 5444531ee802. The same Trivy database reported 14 fewer high findings. Two critical and 132 high findings still block release. Added make release-image-check and synthetic policy tests. The normal CI summary remains informational.
+
+Policy fixtures passed and the real release check rejected both builds as expected. The isolated recovery check restored to 18.7 in 0.42 seconds and back to 17.5 in 0.45 seconds. Existing volumes were untouched. Next assess remaining advisories privately and retest replacements.
+
+Suggested commit — security: refresh PostGIS and block releases with severe image findings

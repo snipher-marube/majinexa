@@ -1,7 +1,7 @@
 # Isolate the upgrade rehearsal from existing PostGIS 3.5 data.
 services:
   db:
-    image: postgis/postgis:18-3.7@sha256:7ef5be7f9886f2e5d47862ab9beb1f69e773e72d0148efaf77354784ed532142
+    image: postgis/postgis:18-3.7@sha256:5444531ee802df86c55f9c9b36f95b1c56b99768278c48105e9e927fe8359a7a
     volumes: !override
       - data36:/var/lib/postgresql
 volumes:

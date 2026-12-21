@@ -60,6 +60,7 @@ jobs:
         env:
           TRIVY_CACHE_DIR: ${{ runner.temp }}/trivy-cache
         run: |
+          bash scripts/test-review-image.sh
           bash scripts/review-image.sh >> "$GITHUB_STEP_SUMMARY"
           uv audit --locked
           pnpm --dir frontend audit --audit-level high
