@@ -354,3 +354,13 @@ Retain operator-verified Django accounts. A future OIDC trial needs verified ide
 Passed 14 account tests and a strict handbook build with 49 pages and zero broken internal links. Provider scenarios remain untested. Partner delivery remains gated by evidence and approval. Next prepare the Phase 10 privacy review for qualified reviewers.
 
 Suggested commit — docs: assess institutional sign-in and recovery requirements
+
+## 2026-12-21 — Phase 10 privacy review preparation
+
+Map personal data and copies to deployment decisions, screen potential impact assessment triggers against Kenyan sources and define synthetic checks. Separate engineering evidence from qualified review and leave external decisions open.
+
+Prepared the review against the Data Protection Act and General Regulations. The worksheet distinguishes individual rights requests from whole-organization transfers and covers high-risk scenarios, copies and incident reporting. Actual deployment scope, lawful bases, DPIA determination and qualified review remain unresolved. No runtime changes.
+
+Passed 13 selected backend tests and a strict 49-page handbook build with no broken internal links. The proposed institutional exercises have not been conducted. Next assess accessibility while qualified privacy review remains open.
+
+Suggested commit — docs: prepare Kenya privacy and impact assessment review
