@@ -109,6 +109,8 @@
 - [x] Maintenance history per work order.
 - [x] Operational accountability through manager-only repair attribution and assignment revisions.
 
+- [x] Review register usability on desktop and phones before dashboards.
+
 ### Phase 8 — Institutional dashboards
 
 - [ ] Infrastructure functionality indicators.

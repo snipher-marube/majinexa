@@ -45,3 +45,5 @@ Ikiwa kazi iliyokamilika inahitaji kufanywa tena, fungua agizo tena na ueleze sa
 ## Kukagua kazi zinazohusiana
 
 Chagua **Angalia maagizo ya kazi yanayohusiana** kwenye taarifa ya hitilafu. Fungua **Historia ya matengenezo**. Msimamizi anaweza kulinganisha **Toleo la ugawaji** na namba kwenye historia ya ugawaji. **Imerekodiwa na** inaonyesha akaunti iliyoandika taarifa. Thibitisha kando aliyefanya kazi. Chagua namba ya hitilafu kurudi kwenye taarifa au **Onyesha maagizo yote ya kazi** kuondoa kichujio.
+
+Chagua safu ya kituo ili kuona maelezo. **Rudi kwenye kituo** hukurudisha kwenye safu hiyo bila kufunga sehemu zilizo wazi. [Mfano wa simu kwa Kiingereza](images/register-mobile.png).

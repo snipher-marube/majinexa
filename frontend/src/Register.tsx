@@ -25,6 +25,12 @@ const AssetMap = lazy(() =>
 );
 const tools = ["inspections", "incidents", "work-orders"] as const;
 type Tool = (typeof tools)[number];
+const toolPaths = {
+  inspections: "M9 5H5v16h14V5h-4M9 3h6v4H9zM8 14l3 3 5-6",
+  incidents: "M12 3 2 21h20L12 3Zm0 7v4m0 3v.5",
+  "work-orders":
+    "M4 7h16a1 1 0 0 1 1 1v12H3V8a1 1 0 0 1 1-1ZM8 7V4h8v3M3 12h18M8 11v3m8-3v3",
+};
 const shortcuts = {
   en: {
     label: "Asset activities",
@@ -75,6 +81,13 @@ function History({ url, t, lang }: { url: string; t: Labels; lang: string }) {
         t.wait
       ) : (
         <ol>
+          {!q.data.results.length && (
+            <li>
+              {lang === "en"
+                ? "No status changes yet."
+                : "Hali haijabadilika bado."}
+            </li>
+          )}
           {q.data.results.map((e) => (
             <li key={e.created_at}>
               {t[e.status]} · {new Date(e.created_at).toLocaleString(lang)}
@@ -258,6 +271,19 @@ export default function Register({
               disabled={save.isPending || (!selected && !emptyStart)}
               onClick={() => jump(tool)}
             >
+              <svg
+                width="19"
+                height="19"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinejoin="round"
+                strokeLinecap="round"
+                aria-hidden="true"
+              >
+                <path d={toolPaths[tool]} />
+              </svg>
               {nav[tool]}
             </button>
           ))}
@@ -280,7 +306,7 @@ export default function Register({
       )}
       {!adding && (
         <>
-          <div className="actions">
+          <div className="actions map-tools">
             <button
               className="map-toggle"
               aria-expanded={showMap}
@@ -312,17 +338,17 @@ export default function Register({
               </form>
             </details>
             {bbox && <button onClick={() => filter("")}>{t.clear}</button>}
+            <Boundaries
+              base={base}
+              manager={manager}
+              lang={lang}
+              area={area}
+              onChange={(next) => {
+                setArea(next);
+                filter("");
+              }}
+            />
           </div>
-          <Boundaries
-            base={base}
-            manager={manager}
-            lang={lang}
-            area={area}
-            onChange={(next) => {
-              setArea(next);
-              filter("");
-            }}
-          />
           {bbox && (
             <p>
               {t.active} <code>{bbox}</code>
@@ -433,7 +459,10 @@ export default function Register({
                       <code>{a.code}</code>
                     </span>
                     <span>{t[a.kind]}</span>
-                    <span>{a.operator}</span>
+                    <span>
+                      <span className="mobile-label">{t.operator} · </span>
+                      {a.operator}
+                    </span>
                     <span className={a.status}>{t[a.status]}</span>
                   </button>
                   {opened === a.id && (
@@ -482,6 +511,18 @@ export default function Register({
                         lang={lang}
                         manager={manager}
                       />
+                      <button
+                        className="return-record"
+                        type="button"
+                        onClick={() => {
+                          const row = document.getElementById("asset-" + a.id);
+                          row?.focus({ preventScroll: true });
+                          row?.scrollIntoView({ block: "start" });
+                        }}
+                      >
+                        {lang === "en" ? "Back to asset" : "Rudi kwenye kituo"}{" "}
+                        · {a.code} ↑
+                      </button>
                     </div>
                   )}
                 </div>

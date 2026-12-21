@@ -24,6 +24,8 @@ Choose another code for a repeated exercise. Codes are unique inside the organiz
 
 ## Find an activity
 
+Choose a row with a chevron to expand the asset. **Back to asset** returns keyboard focus to that row and keeps your panels open. Compare the [desktop register](images/register-desktop.png) and [phone register](images/register-mobile.png) with synthetic manager data.
+
 With multiple assets, use the selector above the list or expand a row. The selector follows the visible page and filters. With one asset it selects that asset automatically. Clear filters or change pages if a record seems missing.
 
 | Shortcut | What it opens | What stays independent |
