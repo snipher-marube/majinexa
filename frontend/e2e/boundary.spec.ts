@@ -126,4 +126,35 @@ test("manager imports, filters, maps and downloads a boundary", async ({
     "Hali ya huduma · North",
   );
   await expect(page.locator("#functionality-title")).toBeFocused();
+  await page.getByRole("button", { name: "Ripoti ya taasisi" }).click();
+  const report = page.getByRole("dialog");
+  await expect(report.getByLabel("Eneo")).toHaveValue("north");
+  await page.route("**/assets/report/**", (route) => {
+    const params = new URL(route.request().url()).searchParams;
+    expect(params.get("unit")).toBe("north");
+    return route.fulfill({
+      json: {
+        organization: "Water",
+        area: "N · North",
+        start: params.get("start"),
+        end: params.get("end"),
+        generated_at: "2026-01-01T12:00:00Z",
+        inspections: 3,
+        incidents: 2,
+        resolved: 1,
+        orders: 1,
+        completed: 0,
+      },
+    });
+  });
+  await report.getByText("Tengeneza ripoti").click();
+  await expect(report.getByText("Water · N · North")).toBeVisible();
+  await expect(report.locator("dd")).toHaveText(["3", "2", "1", "1", "0"]);
+  expect(await report.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(
+    true,
+  );
+  await report.getByLabel("Eneo").selectOption("");
+  await expect(report.locator("article")).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await expect(report).not.toBeVisible();
 });

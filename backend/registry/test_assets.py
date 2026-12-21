@@ -1043,3 +1043,84 @@ def test_area_summaries(client, team, django_assert_num_queries):
     assert client.get(url(other) + "boundaries/").json()["results"][0][
         "status_counts"
     ] == dict.fromkeys(expected, 0)
+
+
+def test_institutional_report(client, team):
+    from datetime import UTC, datetime
+
+    from .models import Incident, IncidentUpdate, Inspection, RepairUpdate, WorkOrder
+
+    org, other, viewer = team
+    base = url(org)
+    path = base + "report/"
+    dates = {"start": "2025-03-01", "end": "2025-03-01"}
+    assert client.get(path).status_code == 400
+    assert client.get(path, {**dates, "start": "2025-03-02"}).status_code == 400
+    assert client.get(path, {**dates, "end": "9999-12-31"}).status_code == 400
+    assert upload(client, base + "boundaries/", area()).status_code == 201
+    unit = client.get(base + "boundaries/").json()["results"][0]["unit_id"]
+    start = datetime(2025, 3, 1, tzinfo=UTC)
+    for x in [35, 34]:
+        client.post(base, {**data, "longitude": x, "code": f"W{x}"})
+        asset = Asset.objects.get(code=f"W{x}")
+        entry = Inspection.objects.create(
+            asset=asset,
+            inspector=viewer,
+            observed_at=start,
+            condition="fair",
+            findings="Private note",
+        )
+        Inspection.objects.filter(pk=entry.pk).update(recorded_at=start)
+        incident = Incident.objects.create(
+            asset=asset,
+            reporter=viewer,
+            observed_at=start,
+            category="leak",
+            findings="Private note",
+        )
+        Incident.objects.filter(pk=incident.pk).update(
+            recorded_at=start.replace(hour=23, minute=59)
+        )
+        order = WorkOrder.objects.create(
+            asset=asset,
+            created_by=viewer,
+            instructions="Private note",
+            priority="urgent",
+        )
+        WorkOrder.objects.filter(pk=order.pk).update(created_at=start.replace(day=2))
+        for rev in [1, 2, 3]:
+            IncidentUpdate.objects.create(
+                incident=incident,
+                revision=rev,
+                actor=viewer,
+                status="in_progress" if rev == 2 else "resolved",
+                note="Private note",
+            )
+            RepairUpdate.objects.create(
+                order=order,
+                revision=rev,
+                actor=viewer,
+                assignment_revision=0,
+                status="in_progress" if rev == 2 else "completed",
+                note="Private note",
+            )
+    IncidentUpdate.objects.update(recorded_at=start)
+    RepairUpdate.objects.update(recorded_at=start.replace(day=2, hour=1))
+    client.force_login(viewer)
+    response = client.get(path, dates)
+    assert "no-store" in response["Cache-Control"]
+    assert "Private note" not in response.content.decode()
+    result = response.json()
+    assert result["inspections"] == result["incidents"] == result["resolved"] == 2
+    assert result["orders"] == result["completed"] == 0 and result["area"] is None
+    scoped = client.get(path, {**dates, "end": "2025-03-02", "unit": unit}).json()
+    assert scoped["unit"] == unit
+    assert all(
+        scoped[k] == 1
+        for k in ["inspections", "incidents", "resolved", "orders", "completed"]
+    )
+    other_path = url(other) + "report/"
+    assert client.get(other_path, dates).status_code == 404
+    Membership.objects.create(organization=other, user=viewer, role="viewer")
+    assert client.get(other_path, {**dates, "unit": unit}).status_code == 404
+    assert client.get(other_path, dates).json()["incidents"] == 0

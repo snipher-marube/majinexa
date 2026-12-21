@@ -34,6 +34,7 @@ from .models import (
 )
 from .receipts import KEY_HEADER, write_once
 from .repairs import Repairs
+from .reporting import InstitutionalReport
 from .spatial import within_bounds
 
 
@@ -592,6 +593,7 @@ urlpatterns = [
     ),
     path("<uuid:asset_id>/incidents/", Incidents.as_view()),
     path("<uuid:asset_id>/inspections/", Inspections.as_view()),
+    path("report/", InstitutionalReport.as_view()),
     path("changes/", Changes.as_view()),
     path("draft-key/", DraftKey.as_view()),
     path("boundaries/", Boundaries.as_view()),

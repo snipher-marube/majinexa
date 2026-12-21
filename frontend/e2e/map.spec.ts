@@ -346,3 +346,48 @@ test("viewer compares service counts without import controls", async ({
     await page.evaluate(() => document.documentElement.scrollWidth),
   ).toBeLessThanOrEqual(320);
 });
+
+test("viewer can print only the selected period and return to the register", async ({
+  page,
+}) => {
+  await register(page);
+  await page.route("**/assets/report/**", (route) => {
+    const params = new URL(route.request().url()).searchParams;
+    expect(Object.fromEntries(params)).toEqual({
+      start: "2025-02-01",
+      end: "2025-02-28",
+    });
+    return route.fulfill({
+      json: {
+        start: "2025-02-01",
+        end: "2025-02-28",
+        organization: "Field team",
+        area: null,
+        generated_at: "2025-03-01T12:00:00Z",
+        inspections: 1,
+        incidents: 0,
+        resolved: 0,
+        orders: 0,
+        completed: 0,
+      },
+    });
+  });
+  const open = page.getByRole("button", { name: "Institutional report" });
+  await open.click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByLabel("From").fill("2025-02-01");
+  await dialog.getByLabel("Through").fill("2025-02-28");
+  await dialog.getByText("Generate report").click();
+  await expect(dialog.locator("article")).toBeFocused();
+  await page.emulateMedia({ media: "print" });
+  await expect(page.locator("#root")).toBeHidden();
+  await expect(dialog.locator("form")).toBeHidden();
+  await expect(
+    dialog.getByText("Field team · Entire organization"),
+  ).toBeVisible();
+  await page.emulateMedia({ media: "screen" });
+  await dialog.getByLabel("From").fill("2025-02-02");
+  await expect(dialog.getByText("Print report")).toHaveCount(0);
+  await dialog.getByText("Close").click();
+  await expect(open).toBeFocused();
+});

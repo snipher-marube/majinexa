@@ -117,7 +117,7 @@
 - [x] Incident reporting by current status with links to matching assets and breakdowns.
 - [x] Maintenance performance with current workload, completion share and mean elapsed time.
 - [x] Geographic summaries by administrative boundary with links to matching records.
-- [ ] Institutional reporting.
+- [x] Institutional reporting for an inclusive UTC period and selected organization or area.
 - [ ] CSV and GeoJSON exports.
 
 ### Phase 9 — Interoperability
