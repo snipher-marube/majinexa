@@ -162,3 +162,31 @@ test("viewer shortcuts open the selected asset without manager actions", async (
     page.getByRole("button", { name: "Create work order" }),
   ).toHaveCount(0);
 });
+
+test("return to the open asset without losing the work panel", async ({
+  page,
+}) => {
+  await register(page);
+  await page.locator("#asset-id2").click();
+  await page.locator(".work-orders > summary").click();
+  for (const width of [320, 420, 768, 1280]) {
+    await page.setViewportSize({ width, height: 720 });
+    await expect(page.getByText("Inspect pump")).toBeVisible();
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBeLessThanOrEqual(width);
+  }
+  const back = page.getByRole("button", { name: /Back to asset · S-2/ });
+  await back.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#asset-id2")).toBeFocused();
+  await expect(page.getByText("Inspect pump")).toBeVisible();
+  await page.getByText("Kiswahili").click();
+  await page.setViewportSize({ width: 320, height: 720 });
+  await expect(
+    page.getByRole("button", { name: /Rudi kwenye kituo · S-2/ }),
+  ).toBeVisible();
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(320);
+});

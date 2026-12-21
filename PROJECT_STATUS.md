@@ -1,6 +1,6 @@
 # Project status · 21 December 2026
 
-**Phase 7 is ready for review.** [PR #30](https://github.com/snipher-marube/majinexa/pull/30) merged repair tracking. Members can follow breakdowns to work orders and back. Managers can trace repair entries to the recorder and manual assignment revision. Next come Phase 8 infrastructure functionality indicators. Use synthetic records for local evaluation.
+**Phase 7 merged in [PR #31](https://github.com/snipher-marube/majinexa/pull/31).** The register usability pass is ready for review before Phase 8. Members can follow breakdowns to work orders and back. Managers can trace repair entries to the recorder and manual assignment revision. Next come Phase 8 infrastructure functionality indicators. Use synthetic records for local evaluation.
 
 ## Available now
 

@@ -222,3 +222,11 @@ Added incident filtering in registry/api.py, restricted repair metadata in repai
 Passed 44 backend tests, 26 unit tests, 11 Chromium tests and a separate live Django manager round trip. Ran the browser suites sequentially after a Vite lock collision. Corrected serializer typing and checked optional schema fields. Ruff, mypy, schema validation, formatting, lint and build passed. Next define infrastructure functionality indicators.
 
 Suggested commit — feat: connect breakdowns to work orders and trace repair updates
+
+### 2026-12-21 • Pre-dashboard usability review
+
+PR #31 merged. Keep Phase 8 on hold. Plan to reduce register navigation height, clarify expandable records and return focus after long histories. Check desktop and phone layouts in both languages. Preserve permissions and the field register palette.
+
+Updated Register.tsx, shared styles and map.spec.ts, plus bilingual guides and synthetic preview images. Combined map controls, added row indicators and a return button that preserves open forms. Fixed a wrapped organization label in desktop preview. No application dependencies or schema changes. UI UX Pro Max informed touch spacing. Unslop scored 11 before and 7 after. Remaining per-file focus warnings use shared CSS. Sign-in render audit clean. Chromium checked English and Kiswahili at 320, 420, 768 and 1280 pixels. Passed 12 browser tests, 26 unit tests, formatting, lint and build. Existing map bundle warning remains. Physical devices still need field review. Phase 8 awaits approval.
+
+Suggested commit — improve field register navigation and mobile readability

@@ -2,6 +2,7 @@
 Planning and discovery started.
 
 ## 2026-12-21
+- Condensed the register controls, marked expandable rows and added keyboard return from long asset histories.
 - Connected breakdowns and orders in both directions. Managers can review the recorder and manual assignment revision for each repair entry.
 - Added repair updates, reopening and member-readable work order history. Apply registry migration 0010.
 - Added work order assignment and manager-only change history. Apply registry migration 0009 before use.
