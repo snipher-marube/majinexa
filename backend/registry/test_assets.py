@@ -430,10 +430,17 @@ def test_breakdown_reports(client, team):
         "findings": "Split pipe",
         "reporter": str(viewer.pk),
     }
-    headers = {"HTTP_IDEMPOTENCY_KEY": str(uuid4())}
+    headers = {
+        "HTTP_IDEMPOTENCY_KEY": str(uuid4()),
+        "HTTP_X_DRAFT_OWNER": str(User.objects.get(username="lead").pk),
+    }
+    wrong = {**headers, "HTTP_X_DRAFT_OWNER": str(viewer.pk)}
+    assert client.post(path, body, **wrong).status_code == 403
+    assert not Incident.objects.exists()
     first = client.post(path, body, **headers)
     assert first.status_code == 201
     assert "reporter" not in first.json()
+    assert client.post(path, body, **wrong).status_code == 403
     assert Incident.objects.get().reporter.username == "lead"
     assert client.post(path, body, **headers)["Idempotency-Replayed"] == "true"
     assert (

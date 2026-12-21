@@ -496,11 +496,12 @@ export default function Register({
           user={user}
           org={org}
           lang={lang}
-          refresh={(assetId) => {
+          refresh={(assetId, endpoint) => {
             if (assetId) {
               void client.invalidateQueries({
-                queryKey: [base + assetId + "/inspections/"],
+                queryKey: [base + assetId + "/" + endpoint + "/"],
               });
+              if (endpoint === "incidents") void q.refetch();
               return;
             }
             setPage(1);

@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { validFields, validInspection } from "./draftFields";
+import { validFields, validObservation } from "./draftFields";
 
 const asset = {
   name: "Kisima",
@@ -59,10 +59,10 @@ test("inspection drafts bind an asset and validate the exact observation payload
     code: "BH-1",
     inspection,
   };
-  expect(validInspection(draft)).toBe(true);
+  expect(validObservation(draft)).toBe(true);
   expect(validFields(draft)).toBe(false);
-  expect(validInspection({ ...draft, assetId: "../other" })).toBe(false);
-  expect(validInspection({ ...draft, code: "" })).toBe(false);
+  expect(validObservation({ ...draft, assetId: "../other" })).toBe(false);
+  expect(validObservation({ ...draft, code: "" })).toBe(false);
   for (const invalid of [
     { condition: "down" },
     { observed_at: "2099-01-01T00:00:00.000Z" },
@@ -75,7 +75,34 @@ test("inspection drafts bind an asset and validate the exact observation payload
     { inspector: "other" },
   ]) {
     expect(
-      validInspection({ ...draft, inspection: { ...inspection, ...invalid } }),
+      validObservation({ ...draft, inspection: { ...inspection, ...invalid } }),
     ).toBe(false);
   }
+});
+
+test("breakdowns require a known category and reject inspection or server fields", () => {
+  const incident = {
+    category: "leak",
+    observed_at: "2025-01-01T12:00:00.000Z",
+    findings: "Broken pipe",
+    pressure_kpa: "0",
+  };
+  const draft = {
+    assetId: "00000000-0000-4000-8000-000000000001",
+    code: "BH-1",
+    incident,
+  };
+  expect(validObservation(draft)).toBe(true);
+  for (const invalid of [
+    { category: "unknown" },
+    { condition: "poor" },
+    { status: "resolved" },
+    { reporter: "other" },
+    { pressure_kpa: "-1" },
+  ]) {
+    expect(
+      validObservation({ ...draft, incident: { ...incident, ...invalid } }),
+    ).toBe(false);
+  }
+  expect(validObservation({ ...draft, inspection: incident })).toBe(false);
 });

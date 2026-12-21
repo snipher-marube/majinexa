@@ -140,7 +140,7 @@ On the assets collection, unit={unit_id} limits results to points intersecting t
 
 For asset POST and status PATCH, send an Idempotency-Key header containing a UUID. Reuse the key only with the same validated input and target. The first success returns 201 or 200 respectively. A replay returns the original body and status with Idempotency-Replayed set to true. Invalid UUIDs return 400 and conflicting reuse returns 409. Current authorization is required even for replay. Omitting the header retains the original API behavior.
 
-GET /api/v1/organizations/{organization_id}/assets/draft-key/ returns user_id and base64 key material only to active managers. Require HTTPS outside loopback. Never log, share or persist this response. Registration and inspection POST requests accept the original user UUID in `X-Draft-Owner` alongside `Idempotency-Key`. For an inspection retry use the original asset path, operation UUID and observation timestamp. An owner mismatch returns 403, including after a browser session changes account.
+GET /api/v1/organizations/{organization_id}/assets/draft-key/ returns user_id and base64 key material only to active managers. Require HTTPS outside loopback. Never log, share or persist this response. Registration, inspection and incident POST requests accept the original user UUID in `X-Draft-Owner` alongside `Idempotency-Key`. For an inspection or incident retry use the original asset path, operation UUID and observation timestamp. An owner mismatch returns 403, including after a browser session changes account.
 
 ### Incremental asset reads and status writes
 

@@ -31,13 +31,15 @@ Kutatua hitilafu au kuhifadhi ukaguzi hakubadili hali ya huduma kiotomatiki. Ili
 
 ## Mtandao unapokatika
 
-Baada ya maandalizi unaweza kusajili vifaa vipya au kukagua vifaa ulivyochagua bila mtandao. Hitilafu na maagizo ya kazi yanahitaji mtandao.
+Baada ya maandalizi unaweza kusajili vifaa vipya au kukagua vifaa ulivyochagua bila mtandao. Unaweza pia kuhifadhi rasimu za ripoti za hitilafu. Kusasisha hali ya hitilafu na kusimamia maagizo ya kazi kunahitaji mtandao.
 
 Kwa ukaguzi, chagua kifaa kilichosajiliwa ukiwa mtandaoni. Chagua **Ukaguzi nje ya mtandao** na uhakikishe msimbo wa kifaa na jina la taasisi. Acha kichupo wazi. Weka muda wa ukaguzi, hali na matokeo. Chagua **Hifadhi kwenye kifaa** na usubiri uthibitisho. Ukitumia njia hii ya kifaa kimoja, unganisha tena mtandao ili kubadili kifaa. Baada ya kukusanya taarifa, fuata hatua ya 3 na ya 4 hapa chini. Hakikisha ukaguzi umeonekana kwenye historia ya kifaa.
 
 Kwa vifaa kadhaa, fungua **Ziara ya ukaguzi** ukiwa mtandaoni. Chagua kifaa kwenye rejista na ubonyeze **Ongeza kwenye ziara**. Rudia kwa kila kifaa hata kwenye kurasa nyingine. Hakiki orodha na uchague **Anza ziara nje ya mtandao**.
 
-Chagua **Kifaa cha kukagua**, hakiki msimbo na uhifadhi kila ukaguzi kabla ya kubadili kifaa. Ukiona swali la kufuta mabadiliko, ghairi ili kuendelea kuandika. Acha kichupo wazi. Kupakia ukurasa upya huondoa orodha ya ziara. Rasimu zilizohifadhiwa zitapatikana ukirudi mtandaoni. Rasimu za usajili na ukaguzi kwa pamoja zina kikomo cha 100 kwa akaunti na taasisi.
+Chagua **Kifaa cha kukagua**, hakiki msimbo na uhifadhi kila ukaguzi kabla ya kubadili kifaa. Ukiona swali la kufuta mabadiliko, ghairi ili kuendelea kuandika. Acha kichupo wazi. Kupakia ukurasa upya huondoa orodha ya ziara. Rasimu zilizohifadhiwa zitapatikana ukirudi mtandaoni. Rasimu za usajili, ukaguzi na hitilafu kwa pamoja zina kikomo cha 100 kwa akaunti na taasisi.
+
+Kwa ripoti ya hitilafu, hakikisha msimbo wa kifaa katika ziara uliyoandaa. Hifadhi ukaguzi ambao hujamaliza kabla ya kubadili aina ya rekodi. Chini ya **Aina ya rekodi**, chagua **Hitilafu nje ya mtandao**. Weka muda, aina ya hitilafu na maelezo. Chagua **Hifadhi kwenye kifaa**. Hakuna taarifa inayotumwa kwa timu wakati wa kuhifadhi. Kwa jambo la dharura, tumia njia ya mawasiliano iliyokubaliwa. Ukirudi mtandaoni, kagua rasimu, itume na uhakikishe inaonekana kwenye **Ripoti za hitilafu**.
 
 Kwa usajili wa vifaa vipya, anza na hatua ya 1.
 

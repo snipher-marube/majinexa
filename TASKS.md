@@ -98,6 +98,7 @@
 - [x] Prepare one selected asset for encrypted offline inspections and owner-checked manual replay.
 - [x] Online field inspections with paginated asset history.
 - [x] Infrastructure condition assessments and findings.
+- [x] Save new breakdowns during prepared offline visits and verify owner-checked manual replay.
 - [x] Online breakdown reporting and asset history.
 - [x] Incident categorization.
 - [x] Incident status tracking, reopening and resolution history.

@@ -1,4 +1,4 @@
-import type { InspectionDraft } from "./draftFields";
+import type { ObservationDraft } from "./draftFields";
 import Progress, { progressLabels, type IncidentState } from "./Progress";
 import { useReportPost } from "./useReportPost";
 import { useRef, useState } from "react";
@@ -386,15 +386,19 @@ export function ObservationFields({
   );
 }
 
-export function InspectionReview({
+export function ObservationReview({
   draft,
   lang,
 }: {
-  draft: InspectionDraft;
+  draft: ObservationDraft;
   lang: keyof typeof copy;
 }) {
-  const t = inspections[lang];
-  const item = draft.inspection;
+  const t = "incident" in draft ? incidents[lang] : inspections[lang];
+  const item = "incident" in draft ? draft.incident : draft.inspection;
+  const classification =
+    "category" in item
+      ? incidents[lang].choices[item.category]
+      : inspections[lang].choices[item.condition];
   return (
     <>
       <strong>
@@ -405,7 +409,7 @@ export function InspectionReview({
           {t.date} · {new Date(item.observed_at).toLocaleString(lang)}
         </p>
         <p>
-          {t.classification} · {t.choices[item.condition]}
+          {t.classification} · {classification}
         </p>
         <p>
           {t.notes} · {item.findings}
