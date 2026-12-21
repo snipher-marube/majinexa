@@ -489,3 +489,11 @@ Allow managers to stop a reviewed upload during a request or retry delay. Preser
 Added Stop upload, immediate cancellation during backoff and separate bilingual guidance for local deletion failure after acceptance. The synthetic Chromium test exercised cancellation, a simulated IndexedDB failure, reload and manual replay with one UUID. Passed 27 unit tests, four production PWA checks, lint and frontend build. The existing bundle size warning remains. Pilot receipt retention and physical device validation remain open.
 
 Suggested commit — fix: preserve offline registrations through interrupted uploads
+
+## 2026-12-21 — Offline inspection capture
+
+Prepare one selected asset online, reuse the encrypted scoped queue and validate observations before storage and after decryption. Require owner matching before receipt replay. Test offline save, reload, review, retry and account isolation. Preserve registration compatibility.
+
+Implemented the shared observation form, encrypted inspection envelope, bilingual review and original-owner check before inspection writes and replay. No schema migration or dependency change. Passed 67 backend tests on disposable PostGIS, OpenAPI validation, Ruff, mypy, 28 frontend unit tests, lint, formatting, production build, 13 online Chromium checks and five PWA checks. Synthetic browser coverage included Nairobi time, zero flow, account isolation, offline reload and retry with the same ID. Physical devices, retention policy and multi-asset rounds remain open.
+
+Suggested commit — feat: capture encrypted offline inspections for a selected asset

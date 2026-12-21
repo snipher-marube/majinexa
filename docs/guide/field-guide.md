@@ -147,6 +147,16 @@ While online, open a water asset and expand **Field inspections**. Managers ente
 
 Inspection entries are append-only. An assessment leaves the operating status unchanged. After an interrupted submission, retry the unchanged form in the same panel. If you closed it, check the history before submitting again.
 
+### Inspect an asset offline
+
+1. While connected, sign in as a manager and select an existing asset in **Choose an asset on this page**. Choose **Offline inspection** beside the asset code. Confirm the code and organization in the heading before leaving coverage.
+2. Keep that tab open. Enter local observation time, condition and findings. Avoid personal details. Optional measurements and a record code follow the online form. Leave unmeasured readings blank.
+3. Select **Save on device** and wait for confirmation. Further observations in this tab belong to the same asset. Registrations and inspections share the 100-draft limit. Switching assets requires a new online preparation.
+4. Select **Finish collection**. Reconnect using the same account, organization and browser profile. Open **Review drafts**, check the code, timestamp and findings, then choose **Send to register**. Reconnection alone sends nothing.
+5. Confirm the observation in **Field inspections**. If interrupted, resend the same saved draft. Re-entering it creates another operation. Saving an inspection leaves service status unchanged.
+
+A saved draft survives reload. Reloading offline ends the prepared form, so reconnect before starting another observation. Keep the device clock and time zone accurate.
+
 ## Report a breakdown
 
 While online, open an asset and expand **Breakdown reports**. Managers can enter the local observation time, select a category and describe the failure and service impact. Leave out personal details. Select **Report breakdown**. Members can review the history, newest observation first.

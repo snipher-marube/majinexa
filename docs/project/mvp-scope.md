@@ -6,7 +6,7 @@ The current development scenario follows one synthetic water point from registra
 | --- | --- | --- |
 | Access | Local accounts and organization membership | Public registration and identity federation |
 | Maps | Point locations, rectangular filters and administrative geometry | Public maps and downloadable offline tiles |
-| Offline | Prepared tab for new asset registrations | Offline access to the existing register or reports |
+| Offline | Prepared tab for registrations or inspections of one selected asset | Offline access to the existing register or reports |
 | Evidence | Optional readings and internal record codes | Photo and document storage |
 | Maintenance | Requests, assignment, repair updates and history | Acceptance and verified repair metrics |
 | Exchange | Versioned API, GeoJSON, private ZIP, approved summaries and synthetic WPdx mapping | Live partner delivery and anonymous publication |

@@ -31,7 +31,11 @@ Kutatua hitilafu au kuhifadhi ukaguzi hakubadili hali ya huduma kiotomatiki. Ili
 
 ## Mtandao unapokatika
 
-Usajili wa vifaa vipya pekee unaweza kuendelea bila mtandao baada ya maandalizi. Ukaguzi, hitilafu na maagizo ya kazi yanahitaji mtandao.
+Baada ya maandalizi unaweza kusajili vifaa vipya au kukagua kifaa kimoja bila mtandao. Hitilafu na maagizo ya kazi yanahitaji mtandao.
+
+Kwa ukaguzi, chagua kifaa kilichosajiliwa ukiwa mtandaoni. Chagua **Ukaguzi nje ya mtandao** na uhakikishe msimbo wa kifaa na jina la taasisi. Acha kichupo wazi. Weka muda wa ukaguzi, hali na matokeo. Chagua **Hifadhi kwenye kifaa** na usubiri uthibitisho. Ili kubadili kifaa, unganisha tena mtandao. Baada ya kukusanya taarifa, fuata hatua ya 3 na ya 4 hapa chini. Hakikisha ukaguzi umeonekana kwenye historia ya kifaa.
+
+Kwa usajili wa vifaa vipya, anza na hatua ya 1.
 
 1. Kabla ya kuondoka eneo lenye mtandao, ingia kama msimamizi na uchague **Hali ya kazi ya nje**. Acha kichupo hicho wazi.
 2. Kwa kila kifaa, chagua **Hifadhi kwenye kifaa**. Subiri ujumbe wa uthibitisho. Unaweza kuhifadhi hadi rasimu 100 kwa akaunti na taasisi katika kivinjari hicho, kulingana na nafasi iliyopo.

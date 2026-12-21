@@ -69,7 +69,7 @@ Open [the app](http://127.0.0.1:5173) and check [database readiness](http://127.
 
 See the [register previews](docs/guide/field-guide.md#find-an-activity). Choose **Breakdowns** under **Water assets**. In an empty register, add the first asset. Report a breakdown, choose **Plan work for this report**, create a work order and follow the report number back to the incident. Choose **View linked work orders** to [check the repair and assignment](docs/guide/field-guide.md#check-linked-work). The [walkthrough](docs/guide/field-guide.md) includes sample values, map filters, evidence and status changes.
 
-**Offline scope** — Managers can prepare a tab online and save encrypted new asset drafts during a connection loss. Review and send them online from the same browser and organization. After stopping an upload, check the register and retry from the same draft. Inspections, incidents and work orders require connectivity. [Read the device precautions](docs/guide/field-guide.md#collect-new-assets-offline) before disconnecting.
+**Offline scope** — Managers can prepare a tab online and save encrypted registrations or [inspection drafts for one selected asset](docs/guide/field-guide.md#inspect-an-asset-offline) during a connection loss. Review and send them online from the same browser and organization. After stopping an upload, check the register and retry from the same draft. Reading inspection history, reporting incidents and managing work orders require connectivity. [Read the device precautions](docs/guide/field-guide.md#collect-new-assets-offline) before disconnecting.
 
 ## Explore the API
 

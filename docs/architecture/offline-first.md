@@ -28,13 +28,15 @@ Dexie database majinexa-device version 2 retains the language preference and add
 
 ## Field mode
 
-Only an online manager may start field mode. The open tab retains an encryption-only Web Crypto key, the organization name and a blank registration form. It stays mounted across connectivity changes. Saved entries are encrypted before the IndexedDB write. The form resets only after a successful write. Unsaved input can be lost if the browser terminates. Finish collection before sharing the device.
+Only an online manager may start field mode. The open tab retains an encryption-only Web Crypto key, the organization name and either a registration form or an inspection form bound to one selected asset code and UUID. It stays mounted across connectivity changes. Saved entries are encrypted before the IndexedDB write. The form resets only after a successful write. Unsaved input can be lost if the browser terminates. Finish collection before sharing the device.
 
 Review requires an online authorized manager for the original account and organization. A separate key import allows decryption in memory. A failed integrity check leaves the damaged record on the device and does not prevent other records from being reviewed. Private records already displayed cannot be recalled remotely. Browser profiles, hostnames and ports use separate stores.
 
 ## Draft integrity and recovery
 
 The form and validator share asset kinds and status choices. Before encryption and after authenticated decryption, require the eight registration fields as strings, enforce code and text limits, and check coordinate ranges. Review also checks the operation UUID, initialization vector, ciphertext type and UTF-8 decoding. Existing valid records use the same storage format. Server validation and duplicate checks still apply.
+
+Inspection drafts encrypt the asset UUID, code and observation together. Validate the target and observation before encryption and again on review. Convert local observation time to UTC at capture. Both draft types share the same storage limit. Review requires the updated client. Older clients may classify inspection drafts as unverified.
 
 Unverified rows in the current scope contribute to a warning count. Their contents stay hidden and the queue offers neither submission nor deletion for those rows. Recheck drafts clears the displayed list, requests fresh authorization and rereads the scoped records. A temporary key mismatch can resolve when the original key becomes available. This cannot repair corrupted ciphertext, recover evicted data or replace a permanently lost key. An operator should reconcile the register before any manual re-entry.
 

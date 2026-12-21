@@ -373,9 +373,16 @@ def test_inspection_history(client, team):
         "findings": "Cracked apron",
         "inspector": str(viewer.pk),
     }
-    headers = {"HTTP_IDEMPOTENCY_KEY": str(uuid4())}
+    headers = {
+        "HTTP_IDEMPOTENCY_KEY": str(uuid4()),
+        "HTTP_X_DRAFT_OWNER": str(User.objects.get(username="lead").pk),
+    }
+    wrong = {**headers, "HTTP_X_DRAFT_OWNER": str(viewer.pk)}
+    assert client.post(path, record, **wrong).status_code == 403
+    assert not Inspection.objects.exists()
     result = client.post(path, record, **headers)
     assert result.status_code == 201
+    assert client.post(path, record, **wrong).status_code == 403
     assert Inspection.objects.get().inspector.username == "lead"
     assert client.post(path, record, **headers)["Idempotency-Replayed"] == "true"
     assert (

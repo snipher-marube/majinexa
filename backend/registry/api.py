@@ -321,13 +321,19 @@ class RegisterExport(APIView):
         return download(filtered_register(assets, request), extension)
 
 
+DRAFT_OWNER = OpenApiParameter("X-Draft-Owner", str, location=OpenApiParameter.HEADER)
+
+
+def check_draft_owner(request):
+    owner = request.headers.get("X-Draft-Owner")
+    if owner is not None and owner != str(request.user.pk):
+        raise PermissionDenied
+
+
 @method_decorator(never_cache, name="dispatch")
 @extend_schema_view(
     post=extend_schema(
-        parameters=[
-            KEY_HEADER,
-            OpenApiParameter("X-Draft-Owner", str, location=OpenApiParameter.HEADER),
-        ],
+        parameters=[KEY_HEADER, DRAFT_OWNER],
         responses={201: AssetData, 409: dict},
     ),
     get=extend_schema(parameters=REGISTER_FILTERS),
@@ -341,9 +347,7 @@ class Register(generics.ListCreateAPIView):
 
     @transaction.atomic
     def create(self, request, *args, **kwargs):
-        owner = request.headers.get("X-Draft-Owner")
-        if owner is not None and owner != str(request.user.pk):
-            raise PermissionDenied
+        check_draft_owner(request)
         org = _lock_managed_org(request.user, kwargs["organization_id"])
         data = self.get_serializer(data=request.data)
         data.is_valid(raise_exception=True)
@@ -520,6 +524,8 @@ class Observations(generics.ListCreateAPIView):
 
     @transaction.atomic
     def create(self, request, *args, **kwargs):
+        if self.operation == "inspect":
+            check_draft_owner(request)
         org = _lock_managed_org(request.user, kwargs["organization_id"])
         asset = get_object_or_404(Asset, organization=org, pk=kwargs["asset_id"])
         data = self.get_serializer(data=request.data)
@@ -544,7 +550,7 @@ class Observations(generics.ListCreateAPIView):
 
 @extend_schema_view(
     post=extend_schema(
-        parameters=[KEY_HEADER], responses={201: InspectionData, 409: dict}
+        parameters=[KEY_HEADER, DRAFT_OWNER], responses={201: InspectionData, 409: dict}
     )
 )
 class Inspections(Observations):
