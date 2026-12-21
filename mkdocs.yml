@@ -58,6 +58,7 @@ nav:
       - security/threat-model.md
   - Interoperability:
       - interoperability/api.md
+      - interoperability/api-policy.md
       - interoperability/integration-strategy.md
       - interoperability/standards.md
   - Digital public goods:

@@ -38,6 +38,17 @@ pnpm exec playwright test --config playwright.pwa.config.ts
 
 For an available system browser, set CHROMIUM_PATH to its executable instead of downloading Chromium. The proxy test needs the migrated database. Most register scenarios simulate responses. The PWA suite uses a built app and real service worker with synthetic account data. Rebuild after changing the client.
 
+## Compare API revisions
+
+Run the schema command above in the configured base checkout and save the output as `/tmp/majinexa-base.yml`. Repeat in the candidate checkout using `/tmp/majinexa-candidate.yml`. Record each revision with `git rev-parse HEAD`.
+
+```sh
+diff -u /tmp/majinexa-base.yml /tmp/majinexa-candidate.yml
+uv run pytest -q backend/registry/test_assets.py -k 'idempotent_operations or changes_and_conflict or changes_page or institutional_report or register_exports or assignment_history or repair_timeline'
+```
+
+An exit code of 1 from diff means the files differ. Classify each difference with the [v1 review guide](../interoperability/api-policy.md#classify-a-proposed-change). These targeted tests cover selected behaviors outside the schema. Add cases for the specific change and run the full suite before release.
+
 ## What to verify manually
 
 Follow the [field exercise](../guide/field-guide.md) with a synthetic manager. Repeat with a viewer and confirm creation controls are absent. Switch languages, use keyboard navigation and check at mobile width. On a separate test profile, disconnect after saving a field draft. Reconnect, confirm the same organization and send once. Record browser, version and scope with the result.

@@ -2,6 +2,8 @@
 
 All routes use the /api/v1/ prefix. Preserve trailing slashes. The browser uses Django sessions and CSRF tokens. API clients should use the authenticated organization list to select a scope before constructing asset URLs.
 
+See [API compatibility and publication](api-policy.md) for version selection, change review and migration guidance.
+
 ## Generate the contract
 
 From a configured development checkout, generate the OpenAPI schema with
