@@ -94,6 +94,7 @@
 
 ### Phase 6 — Inspections and incident reporting
 
+- [x] Prepare multiple inspection stops across pages and protect unsaved edits during offline switches.
 - [x] Prepare one selected asset for encrypted offline inspections and owner-checked manual replay.
 - [x] Online field inspections with paginated asset history.
 - [x] Infrastructure condition assessments and findings.

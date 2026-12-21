@@ -497,3 +497,11 @@ Prepare one selected asset online, reuse the encrypted scoped queue and validate
 Implemented the shared observation form, encrypted inspection envelope, bilingual review and original-owner check before inspection writes and replay. No schema migration or dependency change. Passed 67 backend tests on disposable PostGIS, OpenAPI validation, Ruff, mypy, 28 frontend unit tests, lint, formatting, production build, 13 online Chromium checks and five PWA checks. Synthetic browser coverage included Nairobi time, zero flow, account isolation, offline reload and retry with the same ID. Physical devices, retention policy and multi-asset rounds remain open.
 
 Suggested commit — feat: capture encrypted offline inspections for a selected asset
+
+## 2026-12-21 — Multi-asset inspection rounds
+
+Keep the existing single-asset path. Let managers build a scoped in-memory list from the register before disconnecting. Require explicit confirmation before discarding edits on switch. Verify separate asset destinations, operation IDs, offline reload recovery and bilingual navigation with synthetic browser tests.
+
+Managers can assemble up to 100 distinct asset references in one tab. The existing shared 100-draft capacity remains unchanged. No new persistent list, dependency, API or schema change. The production Chromium exercise selected across pages, tested duplicate prevention and removal, switched languages at 320 pixels, dismissed and accepted the discard prompt, reloaded offline and checked both asset paths and distinct operation IDs. Passed six PWA checks, 28 frontend unit tests, lint, formatting and build. Physical-device testing remains open.
+
+Suggested commit — feat: prepare multi-asset offline inspection rounds

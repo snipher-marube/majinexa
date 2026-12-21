@@ -8,7 +8,7 @@ import { db } from "./preferences";
 
 export const draftLimit = 100;
 export type Capture = {
-  target?: InspectionTarget;
+  targets?: InspectionTarget[];
   pending: number;
   scope: string;
   key: CryptoKey;
@@ -48,24 +48,28 @@ function params({ id, scope, iv }: Omit<Draft, "ciphertext">) {
     additionalData: encoder.encode(scope + "/" + id),
   };
 }
-export async function store(capture: Capture, form: FormData) {
+export async function store(
+  capture: Capture,
+  form: FormData,
+  target?: InspectionTarget,
+) {
+  if (capture.targets && (!target || !capture.targets.includes(target)))
+    throw Error("invalid");
   const record = {
     id: crypto.randomUUID(),
     scope: capture.scope,
     iv: crypto.getRandomValues(new Uint8Array(12)),
   };
   const data = Object.fromEntries(form);
-  if (capture.target) {
+  if (target) {
     for (const name of ["flow_lpm", "pressure_kpa", "evidence_ref"])
       if (!data[name]) delete data[name];
     const observed = new Date(String(data.observed_at));
     if (!Number.isFinite(observed.valueOf())) throw Error("invalid");
     data.observed_at = observed.toISOString();
   }
-  const fields = capture.target
-    ? { ...capture.target, inspection: data }
-    : data;
-  if (!(capture.target ? validInspection(fields) : validFields(fields)))
+  const fields = target ? { ...target, inspection: data } : data;
+  if (!(target ? validInspection(fields) : validFields(fields)))
     throw Error("invalid");
   const plain = encoder.encode(JSON.stringify(fields));
   const ciphertext = await crypto.subtle.encrypt(

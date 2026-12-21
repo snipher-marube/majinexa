@@ -157,6 +157,15 @@ Inspection entries are append-only. An assessment leaves the operating status un
 
 A saved draft survives reload. Reloading offline ends the prepared form, so reconnect before starting another observation. Keep the device clock and time zone accurate.
 
+### Prepare an inspection round
+
+1. While online as a manager, open **Inspection round**. Select an asset in **Choose an asset on this page**, check its code and choose **Add to round**. Repeat across register pages. Use **Remove from round** to correct the list.
+2. Check the stops in order and choose **Start offline round**. The separate **Offline inspection** shortcut prepares only the currently selected asset. Keep the prepared tab open.
+3. At each stop, choose **Asset to inspect** and confirm the code in the heading. Enter the observation and choose **Save on device**. Wait for confirmation before changing assets. If prompted about unsaved changes, cancel to continue editing or confirm to discard those edits.
+4. After the last visit choose **Finish collection**. Reconnect, open **Review drafts**, check each asset code and send the observations individually. Confirm each entry in the corresponding inspection history.
+
+A round can list up to 100 distinct assets. The shared device queue holds 100 pending drafts per account and organization, including earlier registrations and repeated visits. Check available space before departure. Reloading or finishing ends the in-memory round. Saved drafts remain available for online review. To prepare more stops, reconnect and build a new list.
+
 ## Report a breakdown
 
 While online, open an asset and expand **Breakdown reports**. Managers can enter the local observation time, select a category and describe the failure and service impact. Leave out personal details. Select **Report breakdown**. Members can review the history, newest observation first.

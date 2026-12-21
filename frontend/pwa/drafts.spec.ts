@@ -347,3 +347,119 @@ test.describe("inspection timezone", () => {
     expect(keys[1]).toBe(keys[0]);
   });
 });
+
+test("inspection rounds keep observations on the chosen assets across pages, offline switches and reload", async ({
+  page,
+  context,
+}) => {
+  const ids = [
+    "00000000-0000-4000-8000-000000000001",
+    "00000000-0000-4000-8000-000000000002",
+  ];
+  const base = "/api/v1/organizations/one/assets/";
+  const uploads = new Map<string, string>();
+  await page.route("**/api/v1/**", (route) => {
+    const req = route.request();
+    const url = new URL(req.url());
+    const path = url.pathname;
+    const json = (data: object) => route.fulfill({ json: data });
+    if (path.endsWith("/session/"))
+      return route.fulfill({
+        json: { user_id: "manager" },
+        headers: { "Set-Cookie": "csrftoken=test; Path=/" },
+      });
+    if (path.endsWith("/ready/")) return json({ status: "ready" });
+    if (path.endsWith("/organizations/"))
+      return json({ results: [{ id: "one", name: "Team", role: "manager" }] });
+    if (path.endsWith("/draft-key/"))
+      return json({ user_id: "manager", key: btoa("a".repeat(32)) });
+    if (req.method() === "POST") {
+      const i = ids.findIndex((id) => path === base + id + "/inspections/");
+      expect(i).toBeGreaterThanOrEqual(0);
+      expect(req.postDataJSON().findings).toBe("Visit " + (i + 1));
+      expect(req.headers()["x-draft-owner"]).toBe("manager");
+      uploads.set(path, req.headers()["idempotency-key"]);
+      return route.fulfill({ status: 201, json: { id: i + 1 } });
+    }
+    if (path === base) {
+      const n = Number(url.searchParams.get("page"));
+      return json({
+        count: 2,
+        next: n === 1 ? "?page=2" : null,
+        results: [
+          {
+            id: ids[n - 1],
+            code: "W-" + n,
+            name: "Well " + n,
+            kind: "well",
+            longitude: 36,
+            latitude: 0,
+            status: "working",
+            owner: "County",
+            operator: "Team",
+          },
+        ],
+      });
+    }
+    return json({ count: 0, results: [] });
+  });
+  const button = (name: string) =>
+    page.getByRole("button", { name, exact: true });
+  await page.setViewportSize({ width: 320, height: 720 });
+  await page.goto("/");
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready;
+  });
+  await page.getByText(/Inspection round ·/).click();
+  await button("Add to round · W-1").click();
+  await expect(button("Add to round · W-1")).toBeDisabled();
+  await button("Next").click();
+  await button("Add to round · W-2").click();
+  await button("Remove from round · W-2").click();
+  await button("Add to round · W-2").click();
+  await expect(page.getByText("Inspection round · 2/100")).toBeVisible();
+  await button("Start offline round").click();
+  const select = page.getByLabel("Asset to inspect");
+  await expect(select).toHaveValue(ids[0]);
+  await context.setOffline(true);
+  await expect(page.getByText("Offline", { exact: true })).toBeVisible();
+  const fill = async (value: string) => {
+    await page.getByLabel("Observed at").fill("2025-02-01T12:30");
+    await page.getByLabel("Physical condition").selectOption("poor");
+    await page.getByLabel("Findings").fill(value);
+  };
+  await fill("Visit 1");
+  page.once("dialog", (dialog) => dialog.dismiss());
+  await select.selectOption(ids[1]);
+  await expect(select).toHaveValue(ids[0]);
+  await expect(page.getByLabel("Findings")).toHaveValue("Visit 1");
+  await button("Save on device").click();
+  await expect(page.getByText(/Pending drafts · 1\/100/)).toBeVisible();
+  await select.selectOption(ids[1]);
+  await expect(page.getByLabel("Findings")).toHaveValue("");
+  await fill("Discard this");
+  page.once("dialog", (dialog) => dialog.accept());
+  await select.selectOption(ids[0]);
+  await expect(page.getByLabel("Findings")).toHaveValue("");
+  await button("Kiswahili").click();
+  await page.getByLabel("Kifaa cha kukagua").selectOption(ids[1]);
+  await expect(page.getByRole("heading", { name: /W-2/ })).toBeVisible();
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(320);
+  await button("English").click();
+  await fill("Visit 2");
+  await button("Save on device").click();
+  await expect(page.getByText(/Pending drafts · 2\/100/)).toBeVisible();
+  await page.reload();
+  await expect(page.getByText("You’re offline")).toBeVisible();
+  await context.setOffline(false);
+  await button("Review drafts").click();
+  await expect(button("Send to register")).toHaveCount(2);
+  expect(uploads.size).toBe(0);
+  await button("Send to register").first().click();
+  await expect(button("Send to register")).toHaveCount(1);
+  await button("Send to register").click();
+  await expect(page.getByText(/No pending drafts/)).toBeVisible();
+  expect(new Set(uploads.values()).size).toBe(2);
+});
