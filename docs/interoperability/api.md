@@ -76,6 +76,8 @@ The base path is /api/v1/organizations/{organization_id}/assets/. All endpoints 
 | GET | {asset_id}/history/ | Status and recorded time, newest first |
 | GET | {asset_id}/work-orders/ | Paginated work orders, newest first |
 | POST | {asset_id}/work-orders/ | Create an order, returning 201 |
+| GET | {asset_id}/work-orders/{order_id}/assignments/ | Manager-only assignment history, newest first |
+| POST | {asset_id}/work-orders/{order_id}/assignments/ | Assign, reassign or clear with a reason |
 | GET | {asset_id}/inspections/ | Paginated observations, newest observation first |
 | POST | {asset_id}/inspections/ | Record a condition assessment, returning 201 |
 | GET | {asset_id}/incidents/ | Paginated breakdown history, newest observation first |
@@ -168,3 +170,15 @@ Specify routine or urgent and 1–1,000 nonblank characters of instructions. Omi
 Send an Idempotency-Key UUID to retry the same input under current manager access. Changed input under a reused key returns 409. Members can read the order list. Creation does not change incident or asset status.
 
 On GET {asset_id}/incidents/, the optional incident_id parameter selects one report for a work order link. It is a positive integer. The normal asset and organization checks still apply. A report belonging to another asset returns an empty page.
+
+### Work order assignments
+
+Read the order’s assignment_revision and assignment summary (unassigned, mine, assigned or inactive). Managers can request memberships/?active_only=true under the organization and use the returned grant ID. Submit to the order’s assignments/ collection with a new Idempotency-Key UUID.
+
+```json
+{"membership_id":7,"expected_revision":0,"reason":"Scheduled site visit"}
+```
+
+Send an explicit null membership_id to clear responsibility. Reasons require 1–500 characters. A successful response returns 201 and the event with revision, actor_id, recipient_id, membership_id, reason and created_at. Retry unchanged input with the original key. Refresh the order after replay.
+
+An unchanged target returns 400. A missing, foreign or inactive grant returns 404. Stale revisions and conflicting receipt reuse return 409. Only managers may read this history. Other members see a relative summary on the order without assignment identities or notes.

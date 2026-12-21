@@ -96,3 +96,14 @@ While online, open an asset and expand **Work orders**. Managers can select **Ro
 To link a specific breakdown, open **Breakdown reports** and select **Plan work for this report**. Confirm the report number above the form. **Remove link** keeps the request standalone. Creating an order leaves both the incident and asset status unchanged. Priority does not send an alert or assign a worker.
 
 After a connection failure, retry the unchanged form in the same panel. If you left the asset, check its order list before submitting again.
+
+## Assign a work order
+
+1. Open **Work orders** and expand **Assignment** under the correct order. New orders start unassigned.
+2. Verify the person’s account ID in **Members**. Select the matching ID under **Responsible member**. Both active managers and viewers are eligible in the current design. Use the member paging controls for a long roster.
+3. Enter a short operational reason such as “Scheduled site visit”. Keep private contact details out of the note. Select **Save assignment**.
+4. Check the newest entry under **Assignment history**. Confirm receipt separately. The app sends no notification and records no acceptance.
+
+To hand over responsibility, choose another member and enter a reason. Choose **Clear assignment** to leave the order unassigned. If someone else changed the order, review the latest history before trying again.
+
+Members can see **Assigned to you** on their own orders. Assignment grants no extra permissions. Removing membership or replacing a role clears the current link. A new grant requires a new assignment. If an account becomes inactive, review affected work and choose another person.

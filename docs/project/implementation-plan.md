@@ -4,12 +4,10 @@ Use the [roadmap](https://github.com/snipher-marube/majinexa/blob/main/ROADMAP.m
 
 ## Current delivery boundary
 
-A manager can issue an order on a registered asset and optionally reference one of its breakdowns. Membership controls who can read or create the order. The next increment needs to establish responsibility for the work.
+A manager can issue an order on a registered asset and optionally reference one of its breakdowns. Membership controls who can read or create the order. Managers can assign a current grant. The next increment needs to track repair progress.
 
 | Proposed increment | Acceptance question |
 | --- | --- |
-| Assignment | Can a manager choose an eligible person without exposing another organization’s directory? |
-| Reassignment | Can a reviewer reconstruct the prior owner and reason after a change? |
 | Repair tracking | Can field staff record progress without closing unrelated records? |
 | Maintenance history | Can a viewer trace a repair to the asset, report and order after membership changes? |
 | Reporting | Are the start event, end event, time zone and exclusions defined for each metric? |

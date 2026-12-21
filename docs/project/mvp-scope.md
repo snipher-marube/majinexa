@@ -8,7 +8,7 @@ The current development scenario follows one synthetic water point from registra
 | Maps | Point locations, rectangular filters and administrative geometry | Public maps and downloadable offline tiles |
 | Offline | Prepared tab for new asset registrations | Offline access to the existing register or reports |
 | Evidence | Optional readings and internal record codes | Photo and document storage |
-| Maintenance | Routine and urgent requests linked to assets | Assignment, completion and verified repair metrics |
+| Maintenance | Requests and assignment to active members | Acceptance, completion and verified repair metrics |
 | Exchange | Versioned JSON API and administrative GeoJSON | Partner adapters and public data publication |
 
-A proposed pilot would extend this scenario through verified repair closure. That requires assignment, agreed roles, device safeguards and recovery evidence. See [pilot design](../institutional-co-design/pilot-strategy.md).
+A proposed pilot would extend this scenario through verified repair closure. That requires agreed roles, device safeguards and recovery evidence. See [pilot design](../institutional-co-design/pilot-strategy.md).

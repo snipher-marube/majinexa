@@ -18,6 +18,7 @@ test("mobile registration and status history in both languages", async ({
   };
   const updates: object[] = [];
   const orders: object[] = [];
+  const assignments: object[] = [];
   const incidents: object[] = [];
   const inspections: object[] = [];
   let created = false;
@@ -36,7 +37,33 @@ test("mobile registration and status history in both languages", async ({
       return send({
         results: [{ id: "org", role: "manager", name: "Field group" }],
       });
-    if (path.endsWith("/memberships/")) return send({ results: [] });
+    if (path.endsWith("/memberships/"))
+      return send({
+        results: [{ id: 7, user_id: "demo", role: "manager" }],
+        next: null,
+      });
+    if (path.endsWith("/work-orders/2/assignments/")) {
+      if (request.method() === "GET")
+        return send({ results: assignments, next: null });
+      expect(request.headers()["x-csrftoken"]).toBe("test");
+      expect(request.headers()["idempotency-key"]).toMatch(/^[a-f0-9-]{36}$/);
+      const body = request.postDataJSON();
+      expect(body).toEqual({
+        membership_id: 7,
+        expected_revision: 0,
+        reason: "Site visit",
+      });
+      const event = {
+        revision: 1,
+        recipient_id: "demo",
+        actor_id: "demo",
+        reason: body.reason,
+        created_at: "2025-02-05T00:00:00Z",
+      };
+      assignments.unshift(event);
+      Object.assign(orders[0], { assignment: "mine", assignment_revision: 1 });
+      return route.fulfill({ status: 201, json: event });
+    }
     if (path.endsWith("/incidents/1/updates/")) {
       if (request.method() === "GET")
         return send({ results: updates, next: null });
@@ -67,6 +94,8 @@ test("mobile registration and status history in both languages", async ({
       expect(body.priority).toBe(orders.length ? "routine" : "urgent");
       const order = {
         id: orders.length + 1,
+        assignment: "unassigned",
+        assignment_revision: 0,
         created_at: "2025-02-04T00:00:00Z",
         ...body,
       };
@@ -212,7 +241,16 @@ test("mobile registration and status history in both languages", async ({
   await work.getByRole("button", { name: "Create work order" }).click();
   await expect(work.locator("li")).toHaveCount(2);
   await expect(work.locator("li").first()).toContainText("Service pump");
-  await work.locator("summary").click();
+  const assignment = work.locator(".assignment").first();
+  await assignment.locator("summary").click();
+  await assignment.getByLabel("Responsible member").selectOption("7");
+  await assignment.getByLabel("Reason for change").fill("Site visit");
+  await assignment.getByRole("button", { name: "Save assignment" }).click();
+  await expect(assignment.locator("summary")).toContainText("Assigned to you");
+  await expect(assignment.locator(".assignment-event")).toContainText(
+    "Site visit",
+  );
+  await work.locator(":scope > summary").click();
   await tools.getByRole("button", { name: "Work orders" }).click();
   const source = page.waitForRequest((r) =>
     r.url().includes("/incidents/?incident_id=1"),
@@ -223,6 +261,9 @@ test("mobile registration and status history in both languages", async ({
   await incident.getByRole("button", { name: "Show all breakdowns" }).click();
   await page.getByText("Kiswahili").click();
   await expect(work.locator("li").last()).toContainText("Dharura");
+  await expect(assignment.locator("summary")).toContainText(
+    "Umepangiwa kazi hii",
+  );
   await expect(page.locator(".incident-progress summary")).toContainText(
     "Imetatuliwa",
   );

@@ -104,7 +104,7 @@
 
 - [x] Online asset work orders with optional breakdown links.
 - [x] Connect register shortcuts, first-asset registration and work order links back to breakdowns.
-- [ ] Maintenance assignment.
+- [x] Manager assignment, reassignment, clearing and restricted history.
 - [ ] Repair tracking.
 - [ ] Maintenance history.
 - [ ] Operational accountability.

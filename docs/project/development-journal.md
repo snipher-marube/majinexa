@@ -198,3 +198,10 @@ Updated the README, contributor guide, status, roadmap, backlog, Makefile, MkDoc
 Validated the configuration against the official Read the Docs v2 JSON schema. The first isolated dependency download hit a network restriction. The authorized retry succeeded. Built with uv run mkdocs build --strict and a separate documentation-only environment under a simulated /en/latest/ prefix. Verified 46 pages, internal links, anchors, synthetic boundary data, search, Kiswahili navigation, the home diagram and phone widths. make docs returned HTTP 200. Material displayed a lifecycle notice. Review the theme before its support window closes. The expected public project address returned 404 during preparation. Confirm the project slug and first hosted build after merge. Maintenance assignment remains the next product task.
 
 Suggested commit — docs: publish a role-based handbook and configure Read the Docs
+
+### 2026-12-21 • Phase 7 maintenance assignment
+PR #28 merged. Plan — managers can assign active local grants, reassign and clear with a reason. Keep manager-only history, show members whether an order is theirs, preserve role permissions and clear current links on grant removal. Verify isolation, rollback, stale revision handling, replay and bilingual controls.
+
+Added registry migration 0009, assignment model and endpoint, work order summary, active roster filtering, Assignment controls and manager/viewer tests. Updated guides, API, architecture, privacy and project trackers. Applied migration locally. No dependencies added. uv run pytest passed 43 tests, including rollback, replay, revocation and isolation. Django checks, migration drift, OpenAPI, Ruff, mypy, pnpm build, lint, formatting, 26 Vitest and 11 Chromium checks passed. A separate live Django and Chromium test assigned a linked order to a synthetic manager and confirmed history. The existing map bundle warning remains. Active-member eligibility is provisional. Grant removal clears the link through membership deletion. No notifications or acceptance workflow. Next implement repair tracking.
+
+Suggested commit — feat: assign work orders to active organization members

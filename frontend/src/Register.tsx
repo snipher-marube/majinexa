@@ -475,6 +475,9 @@ export default function Register({
                         </form>
                       )}
                       <Maintenance
+                        roster={
+                          "/api/v1/organizations/" + org.id + "/memberships/"
+                        }
                         base={base + a.id + "/"}
                         lang={lang}
                         manager={manager}

@@ -9,7 +9,7 @@ The table summarizes the implementation sequence. See [project status](PROJECT_S
 | 3–4 · Registry and mapping | Asset and status history, maps and boundary exchange | Validate categories, coordinate sharing and map licensing |
 | 5 · Offline collection | Encrypted new registrations, review queue and incremental API | Decide device policy, browser feed use and retention |
 | 6 · Field reporting | Inspections, incidents, resolution notes and structured evidence | Validate field vocabulary and evidence rules |
-| 7 · Maintenance | Standalone and incident-linked work orders | **Next — assignment**, then repair tracking and history |
+| 7 · Maintenance | Work orders, assignment and reassignment history | **Next — repair tracking** and maintenance history |
 | 8 · Dashboards | Planned | Define reporting periods, denominators, access and exports |
 | 9 · Interoperability | Versioned API and schema generation exist | Assess exchange mappings, adapters and publication rights |
 | 10 · Security and DPG readiness | Threat model and review materials exist | Test recovery, assess accessibility and obtain independent reviews |
@@ -17,8 +17,8 @@ The table summarizes the implementation sequence. See [project status](PROJECT_S
 
 ## Next maintenance decisions
 
-1. Agree who is eligible to receive an order. Specify how reassignment and revoked membership affect responsibility.
-2. Preserve who assigned work, who accepted it and when. Verify concurrent edits and organization isolation.
+1. Review the provisional active-member rule and grant removal behavior with operations leads.
+2. Agree how workers acknowledge assigned work. Verify concurrent edits and organization isolation.
 3. Define repair evidence and who can confirm service restoration. Keep order completion, incident resolution and asset status explicit.
 4. Only then define dashboard measures for assignment time, repair duration and unresolved work.
 
