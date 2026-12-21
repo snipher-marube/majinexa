@@ -2,6 +2,7 @@
 Planning and discovery started.
 
 ## 2026-12-21
+- Return readers to Swagger or ReDoc after sign-in. Added a local WPdx mapper for synthetic visits.
 - Added signed-in Swagger UI, ReDoc and YAML/JSON downloads with local viewer assets. Run `uv sync --locked` and restart Django after upgrading.
 - Assessed the [January 2021 WPdx standard](docs/interoperability/wpdx.md) against register exports and added a field crosswalk and synthetic visit examples.
 - Documented [v1 compatibility, migration and publication decisions](docs/interoperability/api-policy.md). Existing routes and payloads are unchanged.

@@ -1,6 +1,6 @@
 # Project status · 21 December 2026
 
-**Phase 9 is underway.** [PR #41](https://github.com/snipher-marube/majinexa/pull/41) merged the WPdx assessment. Signed-in users can [browse and download the API contract](docs/interoperability/api.md#interactive-documentation). Next design an external adapter with synthetic visit evidence.
+**Phase 9 is underway.** [PR #41](https://github.com/snipher-marube/majinexa/pull/41) merged the WPdx assessment. Signed-in users can [browse and download the API contract](docs/interoperability/api.md#interactive-documentation). The [local adapter](docs/interoperability/wpdx.md#local-adapter) maps synthetic visits. Next define publication controls before partner delivery.
 
 ## Available now
 
