@@ -1,4 +1,5 @@
 # Unreleased
+- Added Stop upload and bilingual recovery guidance when the register accepts a draft but the browser cannot remove it.
 - Return keyboard focus to the breakdown summary after clearing a filter and name the work order results region in both languages.
 - Added shared login throttling to the Nginx example and a two-worker HTTPS regression check.
 

@@ -38,6 +38,8 @@ Usajili wa vifaa vipya pekee unaweza kuendelea bila mtandao baada ya maandalizi.
 3. Chagua **Maliza ukusanyaji**. Unganisha tena mtandao. Tumia akaunti, taasisi, kivinjari na anwani ileile ya tovuti.
 4. Chagua **Kagua rasimu**. Hakiki kila rasimu kabla ya kuchagua **Tuma kwenye rejista**. Ikiwa utumaji umeshindwa, tumia tena rasimu ileile.
 
+Chagua **Simamisha utumaji** juu ya orodha ili kusitisha utumaji. Huenda rejista imepokea rasimu. Tafuta kifaa kwa msimbo wake kwenye rejista. Ikiwa rejista imepokea rasimu lakini kifaa hakikuweza kuifuta, kagua ruhusa za hifadhi ya kivinjari. Tuma tena rasimu ileile ili kukamilisha. Usiunde rasimu mpya kwa kifaa hicho.
+
 Usifute data ya tovuti ikiwa kuna rasimu ambazo hujatuma. Ukishindwa kufungua rasimu, wasiliana na msimamizi. Ondoka kwenye akaunti ukiwa mtandaoni kabla ya kumpa mtu mwingine kifaa.
 
 ## Kukabidhi kazi

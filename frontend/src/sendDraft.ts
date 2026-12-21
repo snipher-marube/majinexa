@@ -20,6 +20,7 @@ export async function sendDraft(
       signal.throwIfAborted();
       if (!(error instanceof TypeError) && !timeout.aborted) throw error;
     }
+    signal.throwIfAborted();
     if (response?.status === 201) return;
     if (
       response &&
@@ -30,6 +31,20 @@ export async function sendDraft(
     }
     if (attempt === 2) throw Error("failed");
     onRetry();
-    await new Promise((resolve) => setTimeout(resolve, 1000 * 2 ** attempt));
+    await new Promise<void>((resolve, reject) => {
+      signal.throwIfAborted();
+      const timer = setTimeout(
+        () => {
+          signal.removeEventListener("abort", cancel);
+          resolve();
+        },
+        1000 * 2 ** attempt,
+      );
+      function cancel() {
+        clearTimeout(timer);
+        reject(signal.reason);
+      }
+      signal.addEventListener("abort", cancel, { once: true });
+    });
   }
 }
