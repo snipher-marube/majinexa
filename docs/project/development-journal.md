@@ -1,4 +1,17 @@
 # Development journal
+
+### 2026-12-21 • PostgreSQL 18 CI startup repair
+
+Objective — fix the Foundation job's database startup failure after the CI overlay moved to PostgreSQL 18/PostGIS 3.7.
+
+Changed `compose.yaml` to retain the PostgreSQL 17/PostGIS 3.5 image for existing data volumes. Updated `compose.postgis36.yaml` to replace the inherited volume list and mount the isolated volume at `/var/lib/postgresql`, as required by PostgreSQL 18's version-specific data directory. Updated setup and dependency-review guidance to distinguish the fresh overlay from existing volumes.
+
+An isolated local startup reproduced the failure: Compose combined the base `/var/lib/postgresql/data` mount with the overlay's parent mount, and the PostgreSQL 18 entrypoint exited because it found an unused nested mount. After the override fix, `docker compose config --quiet` passed for both configurations and an isolated PostgreSQL 18/PostGIS 3.7 container became healthy. Removed the temporary validation project and volumes. `git diff --check` passed. The strict documentation build could not run because `uv` is unavailable in this environment; the existing Foundation workflow runs both database startup and `mkdocs build --strict` on pull requests.
+
+Existing PostgreSQL 17 data has not been migrated. Hosted verification on the repaired head remains outstanding.
+
+Suggested commit — fix: use PostgreSQL 18-compatible Compose volume
+
 ## 2026-12-20 • Phases 0–1
 Bootstrap a blank tree. See PROJECT_STATUS.md for acceptance gates. git status and git log confirmed no history. Docker info required elevated access. Use local pnpm and a workspace uv cache.
 

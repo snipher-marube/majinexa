@@ -2,7 +2,7 @@
 services:
   db:
     image: postgis/postgis:18-3.7@sha256:7ef5be7f9886f2e5d47862ab9beb1f69e773e72d0148efaf77354784ed532142
-    volumes:
-      - data36:/var/lib/postgresql/data
+    volumes: !override
+      - data36:/var/lib/postgresql
 volumes:
   data36:
