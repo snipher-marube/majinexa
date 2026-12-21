@@ -20,6 +20,7 @@ jobs:
       - run: |
           docker compose up -d --wait
           uv sync --locked
+          DJANGO_PUBLIC_HOST=water.example.org DB_USER=majinexa_runtime DB_HOST=db.example.org make deploy-check
           uv run ruff check backend
           uv run ruff format --check backend
           uv run mypy backend

@@ -1,3 +1,4 @@
+import os
 from pathlib import Path
 
 from decouple import Config, RepositoryEmpty, RepositoryEnv  # type: ignore[import-untyped]
@@ -5,7 +6,10 @@ from django.core.exceptions import ImproperlyConfigured
 
 ENV_FILE = Path(__file__).resolve().parents[2] / ".env"
 config = Config(
-    RepositoryEnv(str(ENV_FILE)) if ENV_FILE.is_file() else RepositoryEmpty()
+    RepositoryEnv(str(ENV_FILE))
+    if os.environ.get("DJANGO_SETTINGS_MODULE") != "config.production"
+    and ENV_FILE.is_file()
+    else RepositoryEmpty()
 )
 
 

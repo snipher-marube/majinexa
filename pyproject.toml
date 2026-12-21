@@ -6,6 +6,7 @@ dependencies = [
     "django>=5.2.9,<5.3",
     "djangorestframework>=3.18.3",
     "drf-spectacular[sidecar]>=0.30.0",
+    "gunicorn>=27.0.1",
     "psycopg[binary]>=3.3.10",
     "python-decouple>=3.8",
 ]

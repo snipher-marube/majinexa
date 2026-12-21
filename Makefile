@@ -1,9 +1,10 @@
-.PHONY: recovery-check docs-check pwa help setup db backend frontend dev stop-db docs
+.PHONY: deploy-check recovery-check docs-check pwa help setup db backend frontend dev stop-db docs
 export BACKEND_PORT ?= 8000
 FRONTEND_PORT ?= 5173
 export PATH := $(CURDIR)/.tools/bin:$(PATH)
 
 help:
+	@echo "make deploy-check  Check production settings with injected environment variables"
 	@echo "make docs      Serve the project handbook on port 8001"
 	@echo "make docs-check  Build and verify handbook links and assets"
 	@echo "make recovery-check  Test synthetic backup, upgrade and rollback in disposable containers"
@@ -47,3 +48,6 @@ docs-check:
 
 recovery-check:
 	uv run --locked python scripts/recovery.py
+
+deploy-check:
+	DJANGO_SETTINGS_MODULE=config.production uv run --locked backend/manage.py check --deploy --fail-level WARNING

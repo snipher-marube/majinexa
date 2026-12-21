@@ -1,6 +1,35 @@
 # Production readiness review
 
-**Current state — local development and CI preview.** There is no approved production environment or release procedure in this repository.
+**Release on hold · 21 December 2026.** Use synthetic data only. The local HTTPS rehearsal passed with a temporary certificate and disposable PostgreSQL 18. It covered the frontend shell, database readiness, secure CSRF and session cookies, manager login, organization isolation and logout. The hosting environment and release procedure still need approval.
+
+## Reproduce the candidate configuration
+
+Build the frontend with `pnpm --dir frontend build` after installing locked dependencies. Use a dedicated service account and inject these settings through the service environment. Production ignores the repository .env file.
+
+| Variable | Required value |
+| --- | --- |
+| DJANGO_PUBLIC_HOST | One DNS name such as water.example.org, without scheme, port or wildcard |
+| DJANGO_SECRET_KEY | Fresh secret from a secret manager, at least 50 characters. Keep it stable across workers and restarts |
+| DB_USER and POSTGRES_PASSWORD | Dedicated application login and its password for database majinexa. Deny schema ownership, role creation and superuser privileges |
+| DB_HOST | Database DNS name with a trusted CA in the service account's ~/.postgresql/root.crt, or an absolute private Unix socket directory |
+| DB_PORT | Optional, defaults to 5432 |
+
+Network connections use [PostgreSQL verify-full](https://www.postgresql.org/docs/18/libpq-ssl.html). Test rejection of a mismatched certificate on the target network. The rehearsal used a local socket. Have the database operator install PostGIS, run migrations with separate credentials and grant only required table and sequence access.
+
+From the repository root run the following in an isolated staging environment after preparing a private runtime directory shared with the Nginx group.
+
+```sh
+make deploy-check
+uv run --locked gunicorn --chdir backend --umask 007 --bind unix:/run/majinexa/gunicorn.sock config.wsgi:application
+```
+
+The check evaluates [Django deployment settings](https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/) without verifying connectivity. CI uses synthetic values. Two checks are explicitly silenced, security.W005 and security.W021. HSTS applies for 300 seconds to this host only. Require domain owner review before extending the duration, including subdomains or requesting preload.
+
+Adapt the [Nginx example](https://github.com/snipher-marube/majinexa/blob/main/deploy/nginx.conf) inside the http block on a dedicated host. Replace the hostname throughout, point to the certificate chain, key and built frontend, then run `nginx -t`. Restrict socket access to the service and proxy. Direct requests could forge proxy headers. Verify HTTP redirects to the fixed origin and unknown HTTPS hosts are rejected. Check /api/v1/ready/ returns 200, then repeat login, organization isolation and logout in a clean browser. After logout the organization endpoint must return 403.
+
+## Open release blockers
+
+The release owner must first resolve or formally assess the [outstanding image advisories](../security/dependencies.md) against the exact candidate. The operations owner must test shared login rate limits across workers, configure monitoring with sensitive request data excluded and verify certificate renewal. Django's default throttle cache is process-local. The sample disables HTTPS access logging.
 
 | Review area | Evidence to obtain before release |
 | --- | --- |
