@@ -1,9 +1,10 @@
-.PHONY: pwa help setup db backend frontend dev stop-db
+.PHONY: pwa help setup db backend frontend dev stop-db docs
 export BACKEND_PORT ?= 8000
 FRONTEND_PORT ?= 5173
 export PATH := $(CURDIR)/.tools/bin:$(PATH)
 
 help:
+	@echo "make docs      Serve the project handbook on port 8001"
 	@echo "make setup     Install locked dependencies"
 	@echo "make backend   Start PostGIS, migrate and serve Django on port $(BACKEND_PORT)"
 	@echo "make frontend  Serve Vite on port $(FRONTEND_PORT)"
@@ -34,3 +35,6 @@ stop-db:
 pwa:
 	pnpm --dir frontend build
 	pnpm --dir frontend preview --host 127.0.0.1 --port 4178 --strictPort
+
+docs:
+	uv run --locked mkdocs serve -a 127.0.0.1:8001

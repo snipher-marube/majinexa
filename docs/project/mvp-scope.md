@@ -1,3 +1,14 @@
-# Mvp scope
+# Scope and limits
 
-Proposed pilot covers one asset type from registration through inspection, incident and repair closure. Defer federation and public maps until sharing rules are validated.
+The current development scenario follows one synthetic water point from registration to an inspection, breakdown, resolution note and linked maintenance request. Try the [field exercise](../guide/field-guide.md).
+
+| Capability | Available for local evaluation | Outside the current release |
+| --- | --- | --- |
+| Access | Local accounts and organization membership | Public registration and identity federation |
+| Maps | Point locations, rectangular filters and administrative geometry | Public maps and downloadable offline tiles |
+| Offline | Prepared tab for new asset registrations | Offline access to the existing register or reports |
+| Evidence | Optional readings and internal record codes | Photo and document storage |
+| Maintenance | Routine and urgent requests linked to assets | Assignment, completion and verified repair metrics |
+| Exchange | Versioned JSON API and administrative GeoJSON | Partner adapters and public data publication |
+
+A proposed pilot would extend this scenario through verified repair closure. That requires assignment, agreed roles, device safeguards and recovery evidence. See [pilot design](../institutional-co-design/pilot-strategy.md).

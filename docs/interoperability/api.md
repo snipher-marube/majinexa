@@ -1,4 +1,28 @@
-# Api
+# API reference
+
+All routes use the /api/v1/ prefix. Preserve trailing slashes. The browser uses Django sessions and CSRF tokens. API clients should use the authenticated organization list to select a scope before constructing asset URLs.
+
+## Generate the contract
+
+From a configured development checkout, generate the OpenAPI schema with
+
+```sh
+uv run backend/manage.py spectacular --validate --fail-on-warn --file /tmp/majinexa-schema.yml
+```
+
+The file is generated locally. There is no public schema endpoint in the current URL configuration.
+
+| Response | Typical meaning | Client action |
+| --- | --- | --- |
+| 200, 201, 204 | Read or update, creation, or success without a body | Avoid parsing a body for 204 |
+| 400 | Invalid field, time, geometry or transition | Correct the input before retrying |
+| 403 | Session, permission or CSRF failure | Check sign-in, role and token |
+| 404 | Unknown or inaccessible resource | Refresh scope and parent identifiers |
+| 409 | Stale revision or conflicting operation key | Review the latest record and the original request |
+| 429 | Rate limit reached | Stop repeated attempts and respect the server delay |
+| 503 | Dependency unavailable | Check readiness and preserve unsent work |
+
+## Health probes
 
 Public GET /api/v1/health/ checks process availability. GET /api/v1/ready/ checks PostGIS and returns 503 on database failure. Probes must omit exception details.
 
@@ -13,6 +37,8 @@ Managers can POST JSON to the units URL. Send the csrftoken cookie value from th
 ```
 
 Keep institutional responses out of offline caches.
+
+### Sign-in sequence
 
 GET /api/v1/session/csrf/ sets the CSRF cookie. Send username and password to POST /api/v1/session/login/ with X-CSRFToken. Re-read the cookie after sign-in as Django rotates it. GET /api/v1/session/ returns user_id or 403. DELETE /api/v1/session/ requires the current token and invalidates the session, returning 204. Sessions expire after eight hours or browser close under the configured policy.
 
@@ -42,6 +68,10 @@ The base path is /api/v1/organizations/{organization_id}/assets/. All endpoints 
 | GET | collection | Most recently updated assets first |
 | POST | collection | Create an asset and initial event, returning 201 |
 | PATCH | {asset_id}/status/ | Set status with expected_updated_at, returning the updated asset |
+| GET | draft-key/ | Manager-only key for device drafts |
+| GET | boundaries/ | Administrative boundary metadata |
+| POST | boundaries/ | Import a GeoJSON collection |
+| GET | boundaries/{unit_id}/ | Retrieve one boundary collection |
 | GET | changes/?after=0 | Current asset snapshots since a cursor |
 | GET | {asset_id}/history/ | Status and recorded time, newest first |
 | GET | {asset_id}/work-orders/ | Paginated work orders, newest first |

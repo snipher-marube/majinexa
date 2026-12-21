@@ -1,6 +1,21 @@
 site_name: MajiNexa
+site_url: !ENV READTHEDOCS_CANONICAL_URL
+site_description: Water asset registration, field reporting and maintenance in MajiNexa
+repo_url: https://github.com/snipher-marube/majinexa
+repo_name: snipher-marube/majinexa
 theme:
   name: material
+  language: en
+  font: false
+  palette:
+    primary: indigo
+    accent: light blue
+  features:
+    - navigation.indexes
+    - navigation.top
+    - navigation.footer
+    - search.highlight
+    - content.code.copy
 markdown_extensions:
   - pymdownx.superfences:
       custom_fences:
@@ -9,30 +24,34 @@ markdown_extensions:
           format: !!python/name:pymdownx.superfences.fence_code_format
 nav:
   - Home: index.md
+  - Field guides:
+      - English walkthrough: guide/field-guide.md
+      - Kiswahili: guide/kiswahili.md
+      - guide/roles.md
+  - Development:
+      - development/setup.md
+      - development/testing.md
+      - development/troubleshooting.md
+      - development/engineering-standards.md
   - Project:
-      - project/development-journal.md
       - project/implementation-plan.md
       - project/mvp-scope.md
       - project/problem-statement.md
       - project/requirements.md
       - project/risk-register.md
       - project/vision.md
+      - project/development-journal.md
   - Architecture:
+      - architecture/overview.md
       - architecture/data-architecture.md
       - architecture/deployment.md
       - architecture/domain-model.md
       - architecture/offline-first.md
-      - architecture/overview.md
       - architecture/synchronization.md
       - architecture/system-context.md
-  - Adr:
+  - Architecture decisions:
       - adr/0001-monolith.md
       - adr/0002-field-register.md
-  - Development:
-      - development/engineering-standards.md
-      - development/setup.md
-      - development/testing.md
-      - development/troubleshooting.md
   - Security:
       - security/data-protection.md
       - security/privacy.md
@@ -41,11 +60,11 @@ nav:
       - interoperability/api.md
       - interoperability/integration-strategy.md
       - interoperability/standards.md
-  - Dpg:
+  - Digital public goods:
       - dpg/compliance-matrix.md
       - dpg/evidence-register.md
       - dpg/readiness.md
-  - Institutional co design:
+  - Institutional co-design:
       - institutional-co-design/discovery.md
       - institutional-co-design/framework.md
       - institutional-co-design/pilot-strategy.md
@@ -56,6 +75,7 @@ nav:
       - partnerships/partner-mapping.md
       - partnerships/sustainability.md
   - Deployment:
+      - deployment/read-the-docs.md
       - deployment/backup-recovery.md
       - deployment/local.md
       - deployment/operations.md

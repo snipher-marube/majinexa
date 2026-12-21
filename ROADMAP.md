@@ -1,168 +1,25 @@
-# Roadmap
+# Delivery roadmap
 
-Discovery baseline documented. Local foundation validated, hosted CI verified on main. Organization and geography access tested locally. Local sign-in and operator onboarding implemented on a feature branch. Later stages depend on verified isolation and stakeholder review.
+The table summarizes the implementation sequence. See [project status](PROJECT_STATUS.md) for the current baseline, [tasks](TASKS.md) for acceptance work, and the [development journal](docs/project/development-journal.md) for historical decisions.
 
-### Phase 0 — Discovery and architecture
+| Phase | Current scope | Remaining decision or delivery |
+| --- | --- | --- |
+| 0–1 · Discovery and foundation | Local stack, CI previews and handbook | Confirm institutional assumptions and maintain tooling |
+| 2 · Access | Accounts, memberships, activity and recovery | Review roles and revocation with operators |
+| 3–4 · Registry and mapping | Asset and status history, maps and boundary exchange | Validate categories, coordinate sharing and map licensing |
+| 5 · Offline collection | Encrypted new registrations, review queue and incremental API | Decide device policy, browser feed use and retention |
+| 6 · Field reporting | Inspections, incidents, resolution notes and structured evidence | Validate field vocabulary and evidence rules |
+| 7 · Maintenance | Standalone and incident-linked work orders | **Next — assignment**, then repair tracking and history |
+| 8 · Dashboards | Planned | Define reporting periods, denominators, access and exports |
+| 9 · Interoperability | Versioned API and schema generation exist | Assess exchange mappings, adapters and publication rights |
+| 10 · Security and DPG readiness | Threat model and review materials exist | Test recovery, assess accessibility and obtain independent reviews |
+| 11 · Institutional pilot | Proposed discovery and pilot materials | Confirm participants, authority, support capacity and evaluation plan |
 
-- Inspect the development environment.
-- Verify uv, pnpm, Git and Docker.
-- Evaluate technology compatibility.
-- Define project scope.
-- Establish architecture.
-- Identify existing water-sector platforms requiring investigation.
-- Document institutional assumptions.
-- Establish the DPG readiness framework.
+## Next maintenance decisions
 
-### Phase 1 — Engineering foundation
+1. Agree who is eligible to receive an order. Specify how reassignment and revoked membership affect responsibility.
+2. Preserve who assigned work, who accepted it and when. Verify concurrent edits and organization isolation.
+3. Define repair evidence and who can confirm service restoration. Keep order completion, incident resolution and asset status explicit.
+4. Only then define dashboard measures for assignment time, repair duration and unresolved work.
 
-- Initialize the uv-managed Python project.
-- Configure the monorepo.
-- Establish Django backend.
-- Establish React frontend.
-- Configure PostgreSQL and PostGIS.
-- Configure Docker Compose.
-- Configure automated testing.
-- Configure CI/CD.
-- Establish project documentation and governance.
-- Implement health and readiness endpoints.
-
-### Phase 2 — Institutional identity and access management
-
-- Custom user model.
-- Organizations.
-- Institutional roles.
-- Memberships.
-- Role-based access control.
-- Organizational data isolation.
-- Audit logging.
-- Configurable administrative geography.
-
-### Phase 3 — Water infrastructure registry
-
-- Water infrastructure classification.
-- Water asset registration.
-- Unique asset identifiers.
-- Operational status.
-- Ownership and management information.
-- Geospatial coordinates.
-- Asset history.
-- Data validation.
-
-### Phase 4 — Geospatial services
-
-- MapLibre integration.
-- Water infrastructure mapping.
-- Spatial queries.
-- Administrative boundaries.
-- GeoJSON import and export.
-- Accessible non-map alternatives.
-- Offline mapping feasibility.
-
-### Phase 5 — Offline synchronization
-
-- Progressive Web App.
-- IndexedDB storage.
-- Offline data collection.
-- Persistent synchronization queue.
-- Idempotent API operations.
-- Incremental synchronization.
-- Conflict resolution.
-- Retry mechanisms.
-- Data integrity validation.
-- Offline security and storage limitations.
-
-### Phase 6 — Inspections and incident reporting
-
-- Field inspections.
-- Infrastructure condition assessments.
-- Breakdown reporting.
-- Incident categorization.
-- Incident status tracking.
-- Appropriate supporting evidence.
-
-### Phase 7 — Maintenance management
-
-- Work orders.
-- Maintenance assignment.
-- Repair tracking.
-- Maintenance history.
-- Operational accountability.
-
-### Phase 8 — Institutional dashboards
-
-- Infrastructure functionality indicators.
-- Incident reporting.
-- Maintenance performance.
-- Geographic summaries.
-- Institutional reporting.
-- CSV and GeoJSON exports.
-
-### Phase 9 — Interoperability
-
-- Versioned REST APIs.
-- OpenAPI documentation.
-- Water Point Data Exchange compatibility assessment.
-- External integration adapters.
-- Open data publication controls.
-- Data portability.
-- Institutional identity federation assessment.
-
-### Phase 10 — Security and DPG readiness
-
-- Threat modelling.
-- Privacy impact assessment requirements.
-- Kenya Data Protection Act alignment assessment.
-- Accessibility assessment.
-- Dependency security.
-- Container security.
-- Backup and recovery.
-- DPG Standard compliance assessment.
-- Evidence register.
-- Production readiness review.
-
-### Phase 11 — Pilot and institutional co-design
-
-- Pilot deployment architecture.
-- Institutional onboarding.
-- Field validation.
-- User training.
-- Stakeholder engagement framework.
-- Monitoring and evaluation.
-- Partner concept note.
-- Funding strategy.
-- Sustainability and ownership model.
-
-Actual institutional engagements require human participation and approval. Do not fabricate interviews, partnerships, field findings or endorsements.
-
-
-Development setup supports direct Django startup from backend using python-decouple.
-
-Local development commands are available through make help.
-
-Managers can now administer existing accounts locally. Institutional policy review remains open.
-
-Session testing now covers the development proxy in CI.
-
-Phase 2 includes local operator-assisted recovery and private account activity. Institutional policy validation remains open.
-
-Phase 3 online register implemented with a bilingual field interface. Phase 4 will build mapping on the same scoped PostGIS records.
-
-Phase 4 spatial register implemented. Administrative boundary management, GeoJSON exchange and measured offline tile feasibility remain open.
-
-Phase 4 boundary exchange and synthetic tile estimates implemented. Phase 5 starts with the application shell. Offline map packs require field validation and permission from the data provider.
-
-Phase 5 now has a static offline shell and transactional replay for asset writes. Next add protected draft storage and queue recovery.
-
-Phase 5 supports offline capture of new assets in a prepared field session. The incremental pull API and status conflict review are implemented. Reviewed uploads now retry transient failures. Draft validation and rechecks are implemented. Draft limits and review privacy safeguards are implemented. Phase 6 begins with field inspections. Browser feed integration and pilot retention decisions remain open.
-
-Phase 6 supports online inspections and condition history. Next add breakdown reporting and incident categories. Confirm condition definitions and field roles with operators before pilot use.
-
-Phase 6 now includes categorized breakdown reports. Next add incident status tracking and review evidence requirements.
-
-Phase 6 now tracks incident progress and resolutions. Review evidence types, privacy and retention next.
-
-Phase 6 supports structured observations and internal reference codes. Media retention and permissions remain open for institutional review. Phase 7 begins with work orders.
-
-Phase 7 supports standalone and incident-linked work orders. Next add maintenance assignment, then repair tracking.
-
-Phase 6 and 7 activities are reachable from the register. Work orders link back to their source reports. Maintenance assignment remains next.
+No dates or partner commitments are assumed. See the [pilot proposal](docs/institutional-co-design/pilot-strategy.md) for the proposed evaluation sequence.

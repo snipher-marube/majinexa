@@ -1,19 +1,22 @@
-# 2026-12-21
+# Project status · 21 December 2026
 
-Phase 0 baseline documented. Phase 1 works locally. Foundation passed on main in run 50639759071, including Trivy SBOM generation and preview upload. No deployment or publication.
+**Phase 7 is in progress.** [PR #27](https://github.com/snipher-marube/majinexa/pull/27) merged the register shortcuts and source-report links. The next engineering task is maintenance assignment. This checkout is for local evaluation with synthetic records.
 
-PR #26 merged. Register shortcuts and linked breakdown navigation verified on fix/manager-navigation.
+## Available now
 
-## Next work
+- Operator-provisioned Django accounts, manager and viewer roles, organization-scoped access and activity records.
+- Water asset registration, status history, coordinate and boundary filters, MapLibre and administrative GeoJSON exchange.
+- Encrypted drafts for new registrations in a prepared tab, manual review, bounded retries and stale status detection.
+- Inspections, incident progress, optional measurements and work orders linked to the same asset.
 
-Local Django authentication and operator-verified onboarding were selected. No self-registration. Next add maintenance assignment. Pilot storage and receipt policies remain open. Role, recovery, classification and location-sharing policies still need institutional review.
+## What still needs decisions
 
-## Evidence
+The browser uses register pages. The incremental feed is available to API clients. Offline inspection capture, maintenance assignment, repair completion and institutional dashboards are outstanding. Review role definitions, operational vocabulary, location disclosure, receipt retention, key rotation, device custody and recovery targets with the relevant owners before a pilot.
 
-PostGIS 3.5 on PostgreSQL 17 passed migrations and 42 pytest cases. Django readiness returned ready. Ruff, mypy, strict MkDocs, OpenAPI validation, frontend lint, Vitest, production build and Chromium language switching passed locally. The register browser test uses simulated data. Live local sign-in confirmed both demo roles. See the journal for scope and commands.
+## Verification baseline
 
-Local startup with python-decouple verified from backend with the activated environment. The test suite now has 42 passing cases.
+The navigation change passed 42 backend tests, 26 frontend unit tests, 11 browser checks and four production PWA checks. A separate isolated live test covered manager login, first registration, incident reporting and a linked work order. See the [journal](docs/project/development-journal.md) for the scope and the [testing guide](docs/development/testing.md) to repeat the automated checks.
 
-Local entry points verified with make dev and the proxied readiness check.
+The repository includes Read the Docs build settings. The hosted URL still needs confirmation after import. The handbook review covers setup, daily use, engineering, operations and evaluation proposals. No institutional pilot, compliance certification or production deployment is claimed.
 
-Both synthetic demo roles signed in through the local browser proxy. No password changes required.
+[Handbook](docs/index.md) · [Backlog](TASKS.md) · [Roadmap](ROADMAP.md)

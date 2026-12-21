@@ -189,3 +189,12 @@ Changed Register, Maintenance, AssetReports, styles, registry API, browser and D
 Suggested commit — fix: connect register activities and work orders to source reports
 
 PR #27 CI exposed the same duplicate asset label in the production offline test. Updated only the two online visibility selectors in frontend/pwa/offline.spec.ts. Offline and sign-out assertions still check all occurrences. All four production Playwright checks passed locally.
+
+### 2026-12-21 • Project documentation review
+PR #27 merged. Plan — organize documentation by reader, walk through an empty register in English and Kiswahili, reconcile status with implemented behavior, and distinguish pilot plans from verified results. Check strict builds, internal links, commands and API coverage. Preserve historical entries and avoid changing application behavior.
+
+Updated the README, contributor guide, status, roadmap, backlog, Makefile, MkDocs navigation and handbook across field use, engineering, API, architecture, operations and evaluation. Reopened unsupported pilot and assessment claims in the backlog. Added .readthedocs.yaml, requirements-docs.txt and a publishing guide at the owner’s request. No application migration or runtime change.
+
+Validated the configuration against the official Read the Docs v2 JSON schema. The first isolated dependency download hit a network restriction. The authorized retry succeeded. Built with uv run mkdocs build --strict and a separate documentation-only environment under a simulated /en/latest/ prefix. Verified 46 pages, internal links, anchors, synthetic boundary data, search, Kiswahili navigation, the home diagram and phone widths. make docs returned HTTP 200. Material displayed a lifecycle notice. Review the theme before its support window closes. The expected public project address returned 404 during preparation. Confirm the project slug and first hosted build after merge. Maintenance assignment remains the next product task.
+
+Suggested commit — docs: publish a role-based handbook and configure Read the Docs

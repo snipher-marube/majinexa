@@ -1,9 +1,41 @@
-# Overview
+# Architecture overview
 
-One Django service owns transactions across modules. React consumes versioned JSON over a proposed same-origin gateway. Split services only after measuring contention.
+The React client and Django REST API share a browser origin through Vite during local development. Django owns authorization, validation and database transactions. Compose runs PostgreSQL with PostGIS. The [deployment design](deployment.md) describes the separate production proposal.
 
 ```mermaid
-flowchart LR
-  Browser --> Gateway --> Django --> PostGIS
-  Browser -. planned .-> IndexedDB
+flowchart TB
+    subgraph Device
+      UI[React and TanStack Query]
+      UI -->|Language and encrypted drafts| DB[(IndexedDB)]
+      SW[Production service worker] --> Shell[Static app shell]
+    end
+    UI -->|Session cookie and CSRF| V[Vite API proxy]
+    V --> A[Django REST Framework]
+    A --> Accounts[accounts]
+    A --> Registry[registry]
+    Accounts --> PG[(PostgreSQL and PostGIS)]
+    Registry --> PG
+    UI -. Optional raster requests .-> Tiles[Approved tile provider]
 ```
+
+## Where to look in the code
+
+| Concern | Entry points relative to repository root |
+| --- | --- |
+| Environment, database and routes | `backend/config/settings.py`, `backend/config/urls.py` |
+| Session and role enforcement | `backend/accounts/api.py`, `members.py`, `services.py` |
+| Asset writes and receipt replay | `backend/registry/api.py`, `receipts.py` |
+| Boundary exchange and map queries | `backend/registry/boundaries.py`, `spatial.py`, `frontend/src/AssetMap.tsx` |
+| Incident transitions | `backend/registry/incident_updates.py`, `frontend/src/AssetReports.tsx` |
+| Register navigation and work orders | `frontend/src/Register.tsx`, `Maintenance.tsx` |
+| Offline collection | `frontend/src/DraftQueue.tsx`, `drafts.ts`, `sendDraft.ts`, `frontend/vite.config.ts` |
+
+## Trace a linked work order
+
+1. The manager selects a breakdown on an asset. The form keeps the report identifier until submission or unlinking.
+2. The client posts the priority, instructions and optional incident ID with a CSRF token and operation UUID.
+3. Django checks manager authority and locks the organization. It resolves the asset within that organization and checks that the incident belongs to the asset.
+4. The order and keyed receipt commit together. An unchanged retry can retrieve the prior response. The client refreshes the order list.
+5. Selecting the order’s report number requests the asset’s incidents with an ID filter. Membership checks still apply.
+
+Read the [domain relationships](domain-model.md), [data and migration notes](data-architecture.md) and [synchronization rules](synchronization.md) before changing write paths.

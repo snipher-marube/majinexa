@@ -1,0 +1,31 @@
+# Mwongozo wa matumizi
+
+[English field guide](field-guide.md)
+
+Chagua **Kiswahili** kisha uingie kwa akaunti uliyopewa. Hakikisha umechagua taasisi sahihi. Msimamizi anaweza kuongeza taarifa. Mtazamaji anaweza kusoma taarifa na historia ya vifaa vya taasisi yake.
+
+## Kutoka usajili hadi agizo la kazi
+
+1. Chini ya **Miundombinu ya maji**, chagua kifaa. Ikiwa rejista ni tupu, chagua **Hitilafu** ili uanze kwa kusajili kifaa cha kwanza.
+2. Jaza jina la kifaa, msimbo wa kipekee, aina, mmiliki, mwendeshaji, hali, latitudo na longitudo. Chagua **Sajili kifaa**.
+3. Weka muda ulipoona hitilafu. Chagua aina ya hitilafu, eleza tatizo na athari zake kwa huduma, kisha uchague **Ripoti hitilafu**. Epuka taarifa binafsi.
+4. Chagua **Panga kazi kwa ripoti hii**. Hakikisha nambari ya ripoti ni sahihi. Chagua kipaumbele, eleza kazi inayohitajika, kisha uchague **Unda agizo la kazi**.
+5. Fungua **Maagizo ya kazi**. Chagua nambari ya ripoti ili kurudi kwenye hitilafu husika. Agizo la kazi halimteui mfanyakazi moja kwa moja.
+6. Fungua **Historia ya hitilafu**. Chagua hali mpya na uandike maelezo. Chagua **Sasisha hitilafu**. Tatizo likijitokeza tena, chagua **Inashughulikiwa**.
+
+## Ukaguzi na hali ya huduma
+
+Chagua **Ukaguzi**, weka muda wa ukaguzi, tathmini hali ya kifaa na uandike matokeo. Ikiwa una vipimo, weka mtiririko kwa lita kwa dakika au shinikizo kwa kPa. Acha nafasi wazi ikiwa hukupima. Chagua **Hifadhi ukaguzi**.
+
+Kutatua hitilafu au kuhifadhi ukaguzi hakubadili hali ya huduma kiotomatiki. Ili kubadili hali hiyo, fungua safu ya kifaa, chagua hali sahihi na ubofye **Hifadhi hali**.
+
+## Mtandao unapokatika
+
+Usajili wa vifaa vipya pekee unaweza kuendelea bila mtandao baada ya maandalizi. Ukaguzi, hitilafu na maagizo ya kazi yanahitaji mtandao.
+
+1. Kabla ya kuondoka eneo lenye mtandao, ingia kama msimamizi na uchague **Hali ya kazi ya nje**. Acha kichupo hicho wazi.
+2. Kwa kila kifaa, chagua **Hifadhi kwenye kifaa**. Subiri ujumbe wa uthibitisho. Unaweza kuhifadhi hadi rasimu 100 kwa akaunti na taasisi katika kivinjari hicho, kulingana na nafasi iliyopo.
+3. Chagua **Maliza ukusanyaji**. Unganisha tena mtandao. Tumia akaunti, taasisi, kivinjari na anwani ileile ya tovuti.
+4. Chagua **Kagua rasimu**. Hakiki kila rasimu kabla ya kuchagua **Tuma kwenye rejista**. Ikiwa utumaji umeshindwa, tumia tena rasimu ileile.
+
+Usifute data ya tovuti ikiwa kuna rasimu ambazo hujatuma. Ukishindwa kufungua rasimu, wasiliana na msimamizi. Ondoka kwenye akaunti ukiwa mtandaoni kabla ya kumpa mtu mwingine kifaa.
