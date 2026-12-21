@@ -67,7 +67,20 @@ async function register(page: Page) {
         operator: "Team",
       },
     ];
-    return send({ results: empty ? [] : assets, count: empty ? 0 : 2 });
+    const status = url.searchParams.get("status");
+    const results = empty
+      ? []
+      : assets.filter((a) => !status || a.status === status);
+    return send({
+      results,
+      count: results.length,
+      status_counts: {
+        working: empty ? 0 : 1,
+        limited: empty ? 0 : 1,
+        down: 0,
+        unknown: 0,
+      },
+    });
   });
   await page.goto("/");
   await expect(
@@ -186,6 +199,35 @@ test("return to the open asset without losing the work panel", async ({
   await expect(
     page.getByRole("button", { name: /Rudi kwenye kituo · S-2/ }),
   ).toBeVisible();
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(320);
+});
+
+test("service indicators link to the filtered map, register and work orders", async ({
+  page,
+}) => {
+  await register(page);
+  const summary = page.getByRole("region", { name: /Service status/ });
+  const limited = summary.getByRole("button", { name: /Limited service/ });
+  await expect(limited).toContainText("50%");
+  await limited.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.locator(".record")).toHaveCount(1);
+  await expect(limited).toBeFocused();
+  await expect(limited).toHaveAttribute("aria-pressed", "true");
+  await expect(summary.getByText(/All statuses/)).toContainText("2");
+  await page.getByText("Show map").click();
+  await expect(page.locator(".map-code")).toHaveText("S-2");
+  await page.getByRole("button", { name: "Work orders" }).click();
+  await expect(page.getByText("Inspect pump")).toBeVisible();
+  await summary.getByText("Unknown").click();
+  await expect(page.getByText(/No matching assets/)).toBeVisible();
+  await page.getByText("Kiswahili").click();
+  await page.setViewportSize({ width: 320, height: 740 });
+  await page.getByRole("button", { name: /Hali zote/ }).click();
+  await expect(page.locator(".record")).toHaveCount(2);
+  await expect(page.getByText("Hali ya huduma · Field team")).toBeVisible();
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth),
   ).toBeLessThanOrEqual(320);

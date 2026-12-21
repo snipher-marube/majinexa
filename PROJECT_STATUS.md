@@ -1,6 +1,6 @@
 # Project status · 21 December 2026
 
-**Phase 7 merged in [PR #31](https://github.com/snipher-marube/majinexa/pull/31).** The register usability pass is ready for review before Phase 8. Members can follow breakdowns to work orders and back. Managers can trace repair entries to the recorder and manual assignment revision. Next come Phase 8 infrastructure functionality indicators. Use synthetic records for local evaluation.
+**Phase 8 is underway.** [PR #32](https://github.com/snipher-marube/majinexa/pull/32) merged the register usability pass. The [service status dashboard](docs/guide/field-guide.md#check-service-status) connects organization and area counts to registered assets. Incident reporting is next. Use synthetic data for evaluation.
 
 ## Available now
 
@@ -11,7 +11,7 @@
 
 ## What still needs decisions
 
-The browser uses register pages. The incremental feed is available to API clients. Offline inspection capture, independent verification of repairs and institutional dashboards are outstanding. Review role definitions, operational vocabulary, location disclosure, receipt retention, key rotation, device custody and recovery targets with the relevant owners before a pilot.
+The browser uses register pages. The incremental feed is available to API clients. Offline inspection capture, independent verification of repairs and institutional exports are outstanding. Review role definitions, operational vocabulary, location disclosure, receipt retention, key rotation, device custody and recovery targets with the relevant owners before a pilot.
 
 ## Verification baseline
 

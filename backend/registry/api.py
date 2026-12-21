@@ -7,6 +7,7 @@ from accounts.services import _lock_managed_org
 from django.contrib.gis.geos import Point
 from django.core.exceptions import PermissionDenied
 from django.db import transaction
+from django.db.models import Count
 from django.shortcuts import get_object_or_404
 from django.urls import path
 from django.utils import timezone
@@ -90,6 +91,43 @@ def visible_assets(request, organization_id):
     return Asset.objects.filter(organization=org)
 
 
+class RegisterPage(Page):
+    def paginate_queryset(self, queryset, request, view=None):
+        selected = (
+            serializers.ChoiceField(
+                choices=Status.choices, required=False
+            ).run_validation(request.query_params["status"])
+            if "status" in request.query_params
+            else None
+        )
+        # Keep the full geographic denominator when drilling into one status.
+        self.counts = dict.fromkeys(Status.values, 0)
+        self.counts.update(
+            dict(queryset.order_by().values_list("status").annotate(total=Count("pk")))
+        )
+        if selected:
+            queryset = queryset.filter(status=selected)
+        return super().paginate_queryset(queryset, request, view)
+
+    def get_paginated_response(self, data):
+        response = super().get_paginated_response(data)
+        response.data["status_counts"] = self.counts
+        return response
+
+    def get_paginated_response_schema(self, schema):
+        result = super().get_paginated_response_schema(schema)
+        result["properties"]["status_counts"] = {
+            "type": "object",
+            "required": Status.values,
+            "properties": {
+                key: {"type": "integer", "minimum": 0} for key in Status.values
+            },
+            "description": "All pages within the area before status filtering.",
+        }
+        result["required"].append("status_counts")
+        return result
+
+
 @method_decorator(never_cache, name="dispatch")
 @extend_schema_view(
     post=extend_schema(
@@ -101,6 +139,7 @@ def visible_assets(request, organization_id):
     ),
     get=extend_schema(
         parameters=[
+            OpenApiParameter("status", str, enum=Status.values),
             OpenApiParameter("unit", str, description="Administrative boundary UUID"),
             OpenApiParameter(
                 "bbox",
@@ -112,7 +151,7 @@ def visible_assets(request, organization_id):
 )
 class Register(generics.ListCreateAPIView):
     serializer_class = AssetData
-    pagination_class = Page
+    pagination_class = RegisterPage
 
     def get_queryset(self):
         assets = visible_assets(self.request, self.kwargs["organization_id"])

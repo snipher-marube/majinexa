@@ -230,3 +230,11 @@ PR #31 merged. Keep Phase 8 on hold. Plan to reduce register navigation height, 
 Updated Register.tsx, shared styles and map.spec.ts, plus bilingual guides and synthetic preview images. Combined map controls, added row indicators and a return button that preserves open forms. Fixed a wrapped organization label in desktop preview. No application dependencies or schema changes. UI UX Pro Max informed touch spacing. Unslop scored 11 before and 7 after. Remaining per-file focus warnings use shared CSS. Sign-in render audit clean. Chromium checked English and Kiswahili at 320, 420, 768 and 1280 pixels. Passed 12 browser tests, 26 unit tests, formatting, lint and build. Existing map bundle warning remains. Physical devices still need field review. Phase 8 awaits approval.
 
 Suggested commit — improve field register navigation and mobile readability
+
+### 2026-12-21 • Phase 8 functionality indicators
+
+PR #32 merged. Plan to show current service status counts and shares across all pages within the selected organization and geographic filters. Include unknowns, preserve viewer access and connect each status to the register and map. Verify isolation, pagination and bilingual navigation.
+
+Added RegisterPage aggregation and status validation in registry/api.py, PostGIS tests, bilingual Register controls and styles, map navigation tests and handbook links. Updated synthetic manager screenshots. No new dependencies or migration. All 45 backend tests and 13 browser tests passed, including filtered totals and links to work orders. Schema, typing, lint and screenshots checked. Changed narrow shortcut sizing after seeing split labels. The register adds one grouped query per page. Indicators reflect recorded service state only. Next implement incident reporting.
+
+Suggested commit — feat: link functionality indicators to the asset register and map
