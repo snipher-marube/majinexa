@@ -292,6 +292,38 @@ def new_write(code):
     require(result.status_code == 201, "New write or restored sequence failed")
 
 
+def compatibility():
+    from django.db import connection
+
+    names = [
+        "Maji",
+        "maji",
+        "Maji-2",
+        "Maji 10",
+        "École",
+        "Eldoret",
+        "Ñeri",
+        "Ziwa",
+        "Āthi",
+    ]
+    with connection.cursor() as cursor:
+        cursor.execute("SELECT extname FROM pg_extension ORDER BY extname")
+        extensions = {row[0] for row in cursor}
+        require("postgis" in extensions, "Missing PostGIS")
+        cursor.execute(
+            """
+            SELECT array_agg(name ORDER BY name),
+                   array_agg(name ORDER BY name COLLATE "und-x-icu"),
+                   array_agg(lower(name) ORDER BY name COLLATE "C")
+            FROM unnest(%s::text[]) AS sample(name)
+            """,
+            [names],
+        )
+        ordering, icu, folded = cursor.fetchone()
+    print("Extensions", sorted(extensions), "default order", ordering)
+    return extensions, ordering, icu, folded
+
+
 def main():
     import django
     from django.core.management import call_command
@@ -326,6 +358,7 @@ def main():
         call_command("migrate", interactive=False, verbosity=0)
         seed()
         exercise()
+        extensions, ordering, icu, folded = compatibility()
         expected = snapshot()
         require(all(expected[1].values()), "An application table was not exercised")
         print("Migrations", len(expected[0]), "rows", expected[1])
@@ -370,6 +403,19 @@ def main():
             )
             restored = time.monotonic()
             require(snapshot() == expected, "Restored data or migrations differ")
+            installed, actual, explicit, lower = compatibility()
+            require(extensions <= installed, "Restored extension missing")
+            require(explicit == icu, "Explicit ICU ordering changed")
+            print(
+                "Default order matches source:",
+                ordering == actual,
+                "Lowercase matches:",
+                folded == lower,
+            )
+            require(
+                (ordering, folded) == (actual, lower),
+                "Restored text behavior changed",
+            )
             exercise()
             new_write("RESTORED")
             end = time.monotonic()

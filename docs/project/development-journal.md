@@ -455,3 +455,11 @@ Compare the Alpine PostGIS build against the Debian baseline. Require isolated s
 The updated Alpine image still had severe findings in gosu. Replaced it with su-exec in the isolated build. Trivy found no matching advisories on ad493f035815. PostgreSQL ran as postgres, restored in 0.66 seconds and rolled back to 17 in 0.48 seconds. All 67 backend tests passed on that image, along with Ruff, policy fixtures and the 57-page handbook check. The default image remains blocked. Next test application compatibility and collation. No tag, release or deployment was created.
 
 Suggested commit — security: build and verify an isolated Alpine database candidate
+
+## 2026-12-21 — Compatibility and preview releases
+
+Compare multilingual ordering and required extensions on disposable restore targets. Keep defaults unchanged on differences. Prepare checksummed alpha artifacts after CI, with owner-triggered draft creation only and no automatic publication.
+
+The initial Alpine order differed from Debian. ICU initialization restored the source ordering on all nine fixtures. Both restores and rollbacks passed with PostGIS and PL/pgSQL. The rebuilt candidate passed the image check. Ruff passed. The alpha packaging smoke test rejected an invalid version and detected tampering. The draft job remains unexecuted to avoid creating a release. Next verify representative deployment data and review the first preview before publication.
+
+Suggested commit — ops: verify ICU restore compatibility and prepare alpha release drafts

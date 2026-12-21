@@ -6,6 +6,16 @@
 
 As of 21 December 2026 the repository has no release tags or published GitHub releases. The [CI workflow](https://github.com/snipher-marube/majinexa/actions/workflows/check.yml) uploads a preview containing the built web client, handbook and CycloneDX inventory. Read the Docs publishes documentation independently. Neither process publishes an application version or deploys a service.
 
+## Prepare an alpha preview
+
+Open a successful Foundation run and download **alpha-preview** under Artifacts. Extract the ZIP and run `sha256sum -c SHA256SUMS` in its directory. Check NOTES.md against the run commit. The bundle contains tracked source, built frontend and handbook archives, the API schema, CycloneDX inventory, changelog and notes. Checksums detect damaged files. Verify provenance separately before distribution.
+
+The initial proposed version is `v0.1.0-alpha.1`. Update PREVIEW_VERSION and CHANGELOG.md together through review before preparing each new alpha. The current workflow accepts positive alpha numbers for 0.1.0 only.
+
+1. The repository owner selects **Actions → Foundation → Run workflow**, chooses main and enables **Prepare an unpublished alpha draft from main**.
+2. After verification, a separate job downloads the same run's bundle, verifies checksums and commit, checks for existing releases and creates a [draft prerelease](https://cli.github.com/manual/gh_release_create). Ordinary pushes and pull requests skip this job.
+3. Review the assets and update the draft notes with changes, known limitations and migration instructions. If the version already exists, review the existing draft or increment the version through a PR. Publication stays manual.
+
 For a future release, identify the exact commit, record migration and rollback evidence, run the image check against the chosen digest and resolve the blockers below. Obtain explicit owner approval before tagging or publishing. Record the version, checksums, supported upgrade paths and known limitations in release notes. Deployment needs separate authorization.
 
 ## Reproduce the candidate configuration

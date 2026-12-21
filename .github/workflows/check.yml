@@ -1,5 +1,13 @@
 name: Foundation
-on: [push, pull_request]
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      draft:
+        description: Prepare an unpublished alpha draft from main
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
@@ -72,3 +80,36 @@ jobs:
             frontend/dist
             site
             sbom.cdx.json
+      - name: Package alpha preview
+        run: bash scripts/package-preview.sh /tmp/schema.yml
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: alpha-preview
+          path: preview-release/
+          if-no-files-found: error
+
+  draft:
+    if: github.event_name == 'workflow_dispatch' && inputs.draft && github.ref == 'refs/heads/main' && github.actor == github.repository_owner
+    needs: verify
+    runs-on: ubuntu-latest
+    concurrency: alpha-draft
+    permissions:
+      actions: read
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Create unpublished prerelease for owner review
+        run: |
+          gh run download "$GITHUB_RUN_ID" --name alpha-preview
+          sha256sum -c SHA256SUMS
+          version=$(head -1 NOTES.md | cut -d ' ' -f2)
+          [[ $version =~ ^v0\.1\.0-alpha\.[1-9][0-9]*$ ]]
+          grep -Fx "Commit $GITHUB_SHA" NOTES.md
+          tags=$(gh api --paginate "repos/$GH_REPO/tags" --jq '.[].name')
+          if grep -Fxq "$version" <<< "$tags"; then exit 1; fi
+          existing=$(gh api --paginate "repos/$GH_REPO/releases" --jq '.[].tag_name')
+          if grep -Fxq "$version" <<< "$existing"; then exit 1; fi
+          gh release create "$version" --draft --prerelease --target "$GITHUB_SHA" \
+            --title "MajiNexa $version" --notes-file NOTES.md ./*
