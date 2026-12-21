@@ -140,7 +140,8 @@
 - [ ] Review privacy impact assessment needs and Kenyan data protection obligations with qualified reviewers.
 - [x] [Keyboard, Orca and bilingual sign-in checks at 320 pixels](docs/development/accessibility.md).
 - [ ] Complete physical device and assistive technology testing across field workflows.
-- [ ] Review dependency and container risks beyond the generated inventory.
+- [x] [Review dependency and container risks](docs/security/dependencies.md) beyond the generated inventory.
+- [ ] Remediate remaining container findings and verify migration from existing volumes.
 - [ ] Rehearse backup and recovery with measured results.
 - [ ] Complete an evidence-based DPG Standard assessment.
 - [ ] Complete the production readiness review and resolve release blockers.
