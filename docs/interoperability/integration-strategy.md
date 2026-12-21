@@ -2,6 +2,8 @@
 
 WPDx, Kenya WARIS and mWater are candidates for discovery. The application has no configured connection or data-sharing agreement with them.
 
+Start with the [WPdx compatibility assessment](wpdx.md) for field decisions and synthetic cases. The current exports lack explicit water presence at the time of a visit.
+
 ## Evaluate one exchange
 
 1. Identify the data owner, intended recipient, permitted use, update schedule and deletion responsibilities.

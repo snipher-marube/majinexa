@@ -238,4 +238,4 @@ Managers can request `GET /api/v1/organizations/{organization_id}/assets/export/
 
 [CSV example](../examples/assets.csv) uses UTF-8 with a header for id, code, name, kind, status, updated_at, longitude and latitude. Import codes as text to preserve leading zeros. Formula-like names receive a leading apostrophe in CSV. [GeoJSON example](../examples/assets.geojson) uses a FeatureCollection with WGS84 Point coordinates in longitude, latitude order. The asset UUID is the feature ID. Properties retain the original name, code, kind, status and update timestamp.
 
-Empty matches yield a header or an empty collection. Both formats omit owner, operator, account identifiers and notes. [Download from the register](../guide/field-guide.md#export-assets).
+Empty matches yield a header or an empty collection. Both formats omit owner, operator, account identifiers and notes. Review the [WPdx mapping gaps](wpdx.md) before reusing these asset snapshots for visit-based exchange. [Download from the register](../guide/field-guide.md#export-assets).

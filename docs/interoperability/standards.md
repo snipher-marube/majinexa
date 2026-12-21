@@ -13,4 +13,4 @@
 
 Use the [synthetic GeoJSON file](../examples/sample-boundary.geojson) in a development organization. Verify its code, name, level and source after import. Download the result and compare spatial coverage. A polygon may return as a multipolygon. Equivalent geometry need not have identical JSON bytes.
 
-The administrative exchange profile excludes asset records. A WPDx crosswalk still requires a reviewed version, field definitions and sample-based testing.
+The administrative exchange profile excludes asset records. The [WPdx crosswalk and synthetic checks](wpdx.md) document the limits of using asset records for visit-based exchange.

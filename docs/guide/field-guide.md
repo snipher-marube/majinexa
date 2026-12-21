@@ -41,7 +41,7 @@ Managers and viewers can open **Water assets** and select **Operational**, **Lim
 
 For boundary polygons use [Administrative boundaries](#administrative-boundaries). For dated activity totals use [Institutional report](#generate-an-institutional-report).
 
-Try the synthetic [CSV](../examples/assets.csv) and [GeoJSON](../examples/assets.geojson) examples. See [field definitions](../interoperability/api.md#asset-exports) and [Kiswahili instructions](kiswahili.md#pakua-vifaa).
+For water point exchange, review the [WPdx assessment](../interoperability/wpdx.md) before preparing any files. Try the synthetic [CSV](../examples/assets.csv) and [GeoJSON](../examples/assets.geojson) examples. See [field definitions](../interoperability/api.md#asset-exports) and [Kiswahili instructions](kiswahili.md#pakua-vifaa).
 
 ## Generate an institutional report
 

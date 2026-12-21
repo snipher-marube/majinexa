@@ -61,6 +61,7 @@ nav:
       - interoperability/api-policy.md
       - interoperability/integration-strategy.md
       - interoperability/standards.md
+      - interoperability/wpdx.md
   - Digital public goods:
       - dpg/compliance-matrix.md
       - dpg/evidence-register.md

@@ -1,0 +1,3 @@
+#lat_deg,#lon_deg,#status_id,#report_date,#source,#water_source,#water_tech,#activity_id
+-1.234567,36.543210,Yes,2025-03-01,Synthetic Survey Team,borehole,,DEMO-17
+-1.234567,36.543210,No,2025-04-02,Synthetic Survey Team,borehole,,DEMO-17

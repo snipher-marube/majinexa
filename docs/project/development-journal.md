@@ -296,3 +296,11 @@ Added interoperability/api-policy.md and linked it from the API reference, integ
 Regenerated the contract with uv run backend/manage.py spectacular --validate --fail-on-warn and compared it with the retained Phase 8 schema using diff. Identical across 26 paths and 38 operations. Seven targeted pytest checks passed. CI validates structure but cannot detect meaning changes, so the policy includes manual behavior checks. Strict MkDocs build passed. Checked 47 pages with zero broken internal links. Next assess Water Point Data Exchange compatibility.
 
 Suggested commit — docs: define v1 compatibility and publication policy
+
+### 2026-12-21 • Phase 9 WPDx compatibility assessment
+
+PR #40 merged. Compare v1 exports and observation semantics with the standard linked by WPdx. Check synthetic examples, separate mapping gaps from publication authority and document adapter acceptance cases without submitting data.
+
+Created interoperability/wpdx.md and the wpdx-crosswalk.csv and wpdx-synthetic.csv examples. Linked from the handbook, API and exchange guides, field guide, architecture and project trackers. Compared all 26 field tags in the January 2021 PDF linked from the WPdx sharing page against the crosswalk. Python CSV, JSON and datetime assertions verified the TEST-1 export pair, required and alternative fields, distinct synthetic visits, axis order and UTC rollover. Current status cannot establish visit water presence. No runtime or access changes. No WPdx submission or external validation. Next design an adapter with explicit visit evidence and held-record reasons.
+
+Suggested commit — docs: assess WPdx compatibility against v1 register exports
