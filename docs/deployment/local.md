@@ -6,6 +6,7 @@ Follow [first run](../development/setup.md#first-run) for a new checkout. Run `m
 | --- | --- | --- |
 | DJANGO_SECRET_KEY | Django, root .env or process | Signing and draft key derivation. Preserve the original value. |
 | POSTGRES_PASSWORD | Compose and Django | Password for the local majinexa database role |
+| COMPOSE_FILE | Docker Compose | Fresh Linux setup selects `compose.yaml:compose.postgis36.yaml` and volume `data36`. Preserve existing settings until [migration rehearsal](../security/dependencies.md#existing-databases). |
 | DB_HOST | Django | Defaults to 127.0.0.1 |
 | DB_PORT | Compose and Django | Defaults to 5432. The first-run example chooses 55437. |
 | BACKEND_PORT | Make and Vite | Django port and API proxy destination, default 8000 |

@@ -6,82 +6,103 @@ repo_name: snipher-marube/majinexa
 theme:
   name: material
   language: en
+  logo: assets/majinexa.svg
+  favicon: assets/majinexa.svg
   font: false
   palette:
-    primary: indigo
+    primary: custom
     accent: light blue
   features:
+    - navigation.tabs
     - navigation.indexes
+    - navigation.tracking
+    - search.suggest
     - navigation.top
     - navigation.footer
     - search.highlight
     - content.code.copy
+extra_css:
+  - assets/handbook.css
+plugins:
+  - search:
+      lang: en
+      separator: '[\s\-\./]+'
 markdown_extensions:
+  - attr_list
+  - md_in_html
+  - admonition
+  - toc:
+      permalink: true
   - pymdownx.superfences:
       custom_fences:
         - name: mermaid
           class: mermaid
           format: !!python/name:pymdownx.superfences.fence_code_format
 nav:
-  - Home: index.md
+  - Handbook: index.md
   - Field guides:
+      - First session: guide/first-session.md
+      - guide/tasks.md
       - English walkthrough: guide/field-guide.md
       - Kiswahili: guide/kiswahili.md
       - guide/roles.md
-  - Development:
-      - development/setup.md
-      - development/testing.md
-      - development/accessibility.md
-      - development/troubleshooting.md
-      - development/engineering-standards.md
-  - Project:
-      - project/implementation-plan.md
-      - project/mvp-scope.md
-      - project/problem-statement.md
-      - project/requirements.md
-      - project/risk-register.md
-      - project/vision.md
-      - project/development-journal.md
-  - Architecture:
-      - architecture/overview.md
-      - architecture/data-architecture.md
-      - architecture/deployment.md
-      - architecture/domain-model.md
-      - architecture/offline-first.md
-      - architecture/synchronization.md
-      - architecture/system-context.md
-  - Architecture decisions:
-      - adr/0001-monolith.md
-      - adr/0002-field-register.md
-  - Security:
-      - security/data-protection.md
-      - security/dependencies.md
+      - Terms and statuses: guide/glossary.md
+      - Example files: guide/examples.md
+      - Reports and downloads: guide/reports.md
       - security/privacy.md
-      - security/threat-model.md
-  - Interoperability:
-      - interoperability/api.md
+      - development/accessibility.md
+  - API and data:
+      - First request: interoperability/first-request.md
+      - API reference: interoperability/api.md
       - interoperability/api-policy.md
-      - interoperability/integration-strategy.md
-      - interoperability/identity.md
       - interoperability/standards.md
       - interoperability/wpdx.md
-  - Digital public goods:
-      - dpg/compliance-matrix.md
-      - dpg/evidence-register.md
-      - dpg/readiness.md
-  - Institutional co-design:
-      - institutional-co-design/discovery.md
-      - institutional-co-design/framework.md
-      - institutional-co-design/pilot-strategy.md
-      - institutional-co-design/stakeholder-mapping.md
-  - Partnerships:
-      - partnerships/concept-note.md
-      - partnerships/funding-strategy.md
-      - partnerships/partner-mapping.md
-      - partnerships/sustainability.md
-  - Deployment:
-      - deployment/read-the-docs.md
-      - deployment/backup-recovery.md
+      - interoperability/identity.md
+      - interoperability/integration-strategy.md
+  - Engineering:
+      - development/setup.md
+      - development/troubleshooting.md
+      - development/testing.md
+      - development/engineering-standards.md
+      - Architecture:
+          - architecture/overview.md
+          - architecture/system-context.md
+          - architecture/domain-model.md
+          - architecture/data-architecture.md
+          - architecture/offline-first.md
+          - architecture/synchronization.md
+          - architecture/deployment.md
+      - Decisions:
+          - adr/0001-monolith.md
+          - adr/0002-field-register.md
+  - Operations:
       - deployment/local.md
       - deployment/operations.md
+      - deployment/backup-recovery.md
+      - deployment/read-the-docs.md
       - deployment/production.md
+  - Security and readiness:
+      - security/threat-model.md
+      - security/data-protection.md
+      - security/dependencies.md
+      - dpg/readiness.md
+      - dpg/compliance-matrix.md
+      - dpg/evidence-register.md
+  - Project:
+      - project/vision.md
+      - Scope and limits: project/mvp-scope.md
+      - project/problem-statement.md
+      - project/requirements.md
+      - project/implementation-plan.md
+      - project/risk-register.md
+      - Institutional co-design:
+          - institutional-co-design/discovery.md
+          - institutional-co-design/framework.md
+          - institutional-co-design/pilot-strategy.md
+          - institutional-co-design/stakeholder-mapping.md
+      - Partnerships:
+          - partnerships/concept-note.md
+          - partnerships/funding-strategy.md
+          - partnerships/partner-mapping.md
+          - partnerships/sustainability.md
+      - project/development-journal.md

@@ -9,6 +9,6 @@ The current development scenario follows one synthetic water point from registra
 | Offline | Prepared tab for new asset registrations | Offline access to the existing register or reports |
 | Evidence | Optional readings and internal record codes | Photo and document storage |
 | Maintenance | Requests, assignment, repair updates and history | Acceptance and verified repair metrics |
-| Exchange | Versioned JSON API and administrative GeoJSON | Partner adapters and public data publication |
+| Exchange | Versioned API, GeoJSON, private ZIP, approved summaries and synthetic WPdx mapping | Live partner delivery and anonymous publication |
 
 A proposed pilot would extend this scenario through verified repair closure. That requires agreed roles, device safeguards and recovery evidence. See [pilot design](../institutional-co-design/pilot-strategy.md).

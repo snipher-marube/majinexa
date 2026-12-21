@@ -1,54 +1,83 @@
+---
+title: MajiNexa handbook
+description: Learn how to register water points, follow repairs, interpret reports and run MajiNexa locally.
+hide:
+  - toc
+  - navigation
+---
+
+<div class="atlas" markdown="1">
+
 # MajiNexa handbook
 
-MajiNexa helps a water team answer three questions. Which assets are operating? What did the last inspection find? What work has been requested?
+Register a water point, trace a breakdown to its repair order and check whether service has returned.
 
-**Development preview · December 2026** — The register, reports and work orders are available for local evaluation with synthetic records. Managers can assign work to active members. Members can review repair history and managers can update progress. The project has yet to validate operations with an institution.
+[Start your first session](guide/first-session.md){ .md-button } [Mwongozo wa Kiswahili](guide/kiswahili.md){ lang=sw }
 
-[Publish this handbook on Read the Docs](deployment/read-the-docs.md) · [Local preview](development/engineering-standards.md)
+</div>
 
-## Start with your task
+**Development preview.** Use synthetic records. The [scope guide](project/mvp-scope.md) explains what works today and what still needs field verification.
 
-| I want to… | Start here | Then check |
-| --- | --- | --- |
-| Try the app for the first time | [Install and sign in](development/setup.md) | [Practice with a sample borehole](guide/field-guide.md) |
-| Assess institutional sign-in | [Federation decision](interoperability/identity.md) | [Pilot checks](interoperability/identity.md#pilot-acceptance-checks) |
-| Prepare a privacy review | [DPIA screening](security/data-protection.md) | [Synthetic exercises](security/data-protection.md#rehearse-with-synthetic-records) |
-| Check dependency risks | [Container review](security/dependencies.md) | [Repeat the checks](security/dependencies.md#repeat-the-checks) |
-| Navigate by keyboard | [Skip link and sign-in](development/accessibility.md) | [Device checks](development/accessibility.md#repeat-and-extend) |
-| Use the register in Kiswahili | [Mwongozo wa matumizi](guide/kiswahili.md) | [Roles and accounts](guide/roles.md) |
-| Download asset points | [Export assets](guide/field-guide.md#export-assets) | [CSV and GeoJSON formats](interoperability/api.md#asset-exports) |
-| Print an activity report | [Institutional report](guide/field-guide.md#generate-an-institutional-report) | [Period definitions](interoperability/api.md#institutional-report) |
-| Compare areas | [Compare service by boundary](guide/field-guide.md#compare-areas) | [Boundary counts](interoperability/api.md#administrative-boundary-exchange) |
-| Check functionality | [Service status dashboard](guide/field-guide.md#check-service-status) | [Count definitions](interoperability/api.md#service-status-counts) |
-| Review incidents | [Find matching breakdowns](guide/field-guide.md#review-incident-reports) | [Report counts](interoperability/api.md#incident-counts) |
-| Review maintenance | [Find matching orders](guide/field-guide.md#review-maintenance-performance) | [Performance measures](interoperability/api.md#maintenance-performance) |
-| Check a repair | [Follow linked orders](guide/field-guide.md#check-linked-work) | [Review role permissions](guide/roles.md) |
-| Work without a connection | [Prepare field mode](guide/field-guide.md#collect-new-assets-offline) | [Protect unsent drafts](architecture/offline-first.md#device-limits) |
-| Recover an account | [Operator verification](development/setup.md#account-recovery) | [Privacy and shared devices](security/privacy.md) |
-| Assess WPdx exchange | [Compatibility and gaps](interoperability/wpdx.md) | [Field crosswalk](examples/wpdx-crosswalk.csv) |
-| Explore endpoints | [Swagger UI and ReDoc](interoperability/api.md#interactive-documentation) | [Generate OpenAPI locally](interoperability/api.md#generate-the-contract) |
-| Review an API change | [Compatibility and publication](interoperability/api-policy.md) | [Exchange planning](interoperability/integration-strategy.md) |
-| Develop or integrate | [Architecture](architecture/overview.md) | [API reference](interoperability/api.md) and [tests](development/testing.md) |
-| Operate a development instance | [Service checks](deployment/operations.md) | [Troubleshooting](development/troubleshooting.md) and [recovery rehearsal](deployment/backup-recovery.md) |
-| Evaluate a potential pilot | [Scope](project/mvp-scope.md) | [Risks](project/risk-register.md) and [pilot proposal](institutional-co-design/pilot-strategy.md) |
+<div class="routes" markdown="1">
 
-## Follow a record
+<section markdown="1">
 
-```mermaid
-flowchart LR
-    A[Water asset] --> S[Service status history]
-    A --> I[Inspection and condition]
-    A --> B[Breakdown report]
-    B --> H[Progress and resolution notes]
-    B -->|Optional link| W[Work order]
-    W --> M[Assignment history]
-    A -->|Standalone request| W
-```
+## Field teams
 
-An asset can still supply water while its physical condition is poor. Changing an incident to resolved leaves the service status unchanged. A work order records a request. It provides no proof that a repair was completed.
+[Register a borehole](guide/field-guide.md#register-an-asset)<br>
+[Collect drafts offline](guide/field-guide.md#collect-new-assets-offline)<br>
+[Report a breakdown](guide/field-guide.md#report-a-breakdown)
+
+</section>
+<section markdown="1">
+
+## Managers
+
+[Grant access](guide/roles.md#grant-or-withdraw-access)<br>
+[Follow a repair](guide/field-guide.md#check-linked-work)<br>
+[Choose a report or export](guide/reports.md)
+
+</section>
+<section markdown="1">
+
+## Developers
+
+[Run the application](development/setup.md)<br>
+[Make your first API request](interoperability/first-request.md)<br>
+[Explore the architecture](architecture/overview.md)
+
+</section>
+<section markdown="1">
+
+## Operators
+
+[Check service health](deployment/operations.md)<br>
+[Recover an account](development/setup.md#account-recovery)<br>
+[Publish on Read the Docs](deployment/read-the-docs.md)
+
+</section>
+</div>
+
+[Browse all tasks](guide/tasks.md){ #start-with-your-task }
+
+## Read the register { #follow-a-record }
+
+A pump can deliver water even when an inspector rates its condition as poor. A completed repair also needs a separate service check. Use the [status guide](guide/glossary.md) to decide what to update.
+
+[![Desktop register showing synthetic assets and their service status](guide/images/register-desktop.png)](guide/field-guide.md#find-an-activity)
+
+[Phone layout](guide/images/register-mobile.png) · [Practice files](guide/examples.md) · [Keyboard navigation](development/accessibility.md)
 
 ## What works offline?
 
 An authorized manager can prepare a tab online and collect **new asset registrations** without connectivity. The device stores encrypted drafts until the manager reviews and sends them. Access to existing records, maps, inspections, reports and work orders requires a live connection.
 
 For the full implementation sequence, see the [delivery plan](project/implementation-plan.md). The [development journal](project/development-journal.md) records historical outcomes, including decisions later superseded.
+
+## Before a pilot
+
+MajiNexa has no approved production deployment or verified institutional pilot.
+
+- [Identify data protection risks](security/data-protection.md)
+- [Review deployment requirements](deployment/production.md)
+- [Check the evidence register](dpg/evidence-register.md)

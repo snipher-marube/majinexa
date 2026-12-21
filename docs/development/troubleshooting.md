@@ -31,3 +31,19 @@ Use http://127.0.0.1:5173 and refresh after proxy changes. The Vite /api proxy m
 A missing DJANGO_SECRET_KEY or POSTGRES_PASSWORD prevents Django startup. Check the repository root .env and exported values without printing secrets. For an existing deployment recover the original values. Regenerating the Django key can strand unsent drafts.
 
 If a browser test reports a port conflict, stop the relevant development process in its own terminal. If the PWA shows an older build, finish pending work and run `make pwa` again. A development origin and a preview origin have separate IndexedDB stores.
+
+## Records disappeared after a database change
+
+Stop entering new records. Compare the current Compose selection with the last working environment. From the repository root, run these read-only checks.
+
+```sh
+docker compose config --images db
+docker compose ps
+docker compose config --volumes
+```
+
+Check the project name, volume, database host and port. The original configuration uses `data`. The overlay uses `data36` with a different mount for PostgreSQL 18. A fresh database can pass readiness while containing no accounts. Preserve both volumes and ask the operator to check [migration history](../security/dependencies.md#existing-databases). Avoid resetting credentials, deleting volumes or initializing another manager while investigating.
+
+## Documentation opens but the API fails
+
+The [published handbook](../deployment/read-the-docs.md) is static. Its interactive API links target the reader's local server. Start the application, use the same hostname throughout and follow [your first request](../interoperability/first-request.md). A schema download requires an active session. A successful handbook build does not exercise the database.

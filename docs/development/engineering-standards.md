@@ -11,4 +11,12 @@ Keep Python dependencies in pyproject.toml and uv.lock. Keep browser dependencie
 - Exclude secrets, personal identifiers and private coordinates from fixtures, screenshots and logs.
 - For a draft storage change, preserve existing encrypted records and test upgrade, account switching and quota failure.
 
-Use `make docs` to preview the handbook locally. Edit Markdown under docs, add new pages to mkdocs.yml and run `uv run mkdocs build --strict`. Generated site files stay out of Git.
+Use `make docs` to preview the handbook locally. Edit Markdown under docs, add new pages to mkdocs.yml and run `make docs-check`. Generated site files stay out of Git.
+
+## Handbook contributions
+
+Start each procedure with the role, prerequisites and expected outcome. Use the exact labels readers see in the application. Give an example with fictional data, explain the result and link to the next task. Keep measurements, dates, coordinate order and organization scope explicit. Mark decisions that still require field validation.
+
+The handbook follows the [field register palette](https://github.com/snipher-marube/majinexa/blob/main/frontend/unslop.palette.json) and [style settings](https://github.com/snipher-marube/majinexa/blob/main/frontend/unslop.style.json). Use navy for navigation, water blue for links and the survey contours on the home page. Keep body copy in system fonts. Prefer text links and comparison tables that remain usable on a phone.
+
+Check a narrow screen and a desktop, follow links from a nested page, try a search in each language and open an example download. Review the [hosted preview](../deployment/read-the-docs.md#review-a-pull-request) before merging.

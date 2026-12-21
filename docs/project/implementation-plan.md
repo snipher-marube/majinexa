@@ -1,15 +1,22 @@
 # Implementation plan
 
-Use the [roadmap](https://github.com/snipher-marube/majinexa/blob/main/ROADMAP.md) for sequencing. The [development journal](development-journal.md) records individual changes and tests.
+Start with the [roadmap](https://github.com/snipher-marube/majinexa/blob/main/ROADMAP.md) for sequencing and the [development journal](development-journal.md) for historical checks. The [backlog](https://github.com/snipher-marube/majinexa/blob/main/TASKS.md) distinguishes completed engineering work from pending validation.
 
 ## Current delivery boundary
 
-A manager can issue an order on a registered asset and optionally reference one of its breakdowns. Membership controls who can read or create the order. Managers can assign a current grant. Managers record repair notes and members can review progress on each order.
+| Area | Available for evaluation | Decision still open |
+| --- | --- | --- |
+| Accounts | [Local sessions and organization roles](../guide/roles.md) | Institutional onboarding, recovery and offboarding responsibilities |
+| Field register | [Asset, map and boundary workflows](../guide/field-guide.md#find-an-activity) | Field vocabulary and permission to retain precise locations |
+| Connectivity | [Encrypted registration drafts](../architecture/offline-first.md) | Device custody, storage loss and need for offline inspections |
+| Maintenance | [Reports, assignments and repair history](../guide/field-guide.md#check-linked-work) | How a worker acknowledges a task and who verifies restoration |
+| Reporting | [Current status and dated activity](../guide/reports.md) | Local interpretation and approved disclosure |
+| Exchange | [API and files](../interoperability/api.md) | Partner evidence, transfer authority and handling of corrections |
 
-| Proposed increment | Acceptance question |
-| --- | --- |
-| Operational accountability | Who verifies completed work and confirms restored service? |
-| Maintenance history | Can a viewer trace a repair to the asset, report and order after membership changes? |
-| Reporting | Are the start event, end event, time zone and exclusions defined for each metric? |
+## Phase 10 review
 
-For each increment, verify rejected access, duplicate submissions and failed transactions before updating the bilingual workflow. Rehearse schema changes against disposable PostGIS. Keep field validation separate from automated engineering tests.
+Engineering checks cover selected [accessibility tasks](../development/accessibility.md) and [dependencies](../security/dependencies.md). The [privacy worksheet](../security/data-protection.md) needs qualified review. The [recovery rehearsal](../deployment/backup-recovery.md) still needs measured results. Record release decisions against an exact revision and update the [evidence register](../dpg/evidence-register.md).
+
+## Before field evaluation
+
+Agree on a test organization, named operator and contact for incident escalation. Verify the [acceptance scenarios](requirements.md) using synthetic records. Review the [risk register](risk-register.md) and [pilot proposal](../institutional-co-design/pilot-strategy.md) with the responsible people before scheduling field work.

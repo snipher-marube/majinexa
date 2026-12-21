@@ -397,3 +397,13 @@ Pinned direct CI actions and Compose images. The Workbox override cleared four m
 Verified the image policy against both digests, clean migrations and 60 backend tests on isolated PostGIS 3.6, frozen pnpm install, 26 frontend unit tests, production build, four offline browser tests, Python and frontend audits, and strict handbook checks with zero broken links. Next rehearse logical backup, restore and rollback before moving existing databases.
 
 Suggested commit — ci: audit dependencies and review pinned database images
+
+## 2026-12-21 — Handbook and Read the Docs refresh
+
+Plan a branded GitHub and handbook entry, role-based reading paths, worked examples and updated operating references. Check hosted subpaths, bilingual navigation, search, logo, download links and mobile layout. Keep build requirements separate from the application.
+
+Reused the application logo in the README, header and favicon. Added responsive survey artwork, version-relative navigation, onboarding, a task directory, status definitions, report and file guidance and a read-only API walkthrough. Updated the setup notes for the PostgreSQL 18 overlay merged in PR #50. Added make docs-check to validate built pages and logo parity. No runtime changes or new dependencies.
+
+Verified the isolated documentation build, 3,980 internal references across 57 pages and negative tests for a missing image, fragment and version escape. Chromium checked navigation, English and Kiswahili search and layouts down to 320 pixels. The final home page layout audit reported zero findings at four widths. Next resume the backup and recovery rehearsal.
+
+Suggested commit — docs: brand and reorganize the MajiNexa handbook and verify links in CI

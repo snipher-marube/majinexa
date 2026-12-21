@@ -31,6 +31,7 @@ registry.0003_writereceipt adds unique organization, actor and operation-key tup
 | 0008 | Work orders with optional source incidents | Confirm each linked report belongs to the same asset |
 | 0009 | Current grant and assignment history | Existing orders start unassigned at revision zero |
 | 0010 | Repair status, revision and updates | Existing orders start requested at repair revision zero |
+| 0011 | Frozen publication summaries and decision history | Check that no download is offered before approval and that withdrawal blocks saved links |
 
 Run `uv run backend/manage.py showmigrations accounts registry` to check the installed schema. Before a shared upgrade, rehearse it on an isolated copy. Compare record counts and permissions as well as migration status. A backwards migration that drops a column or table may discard operational history.
 

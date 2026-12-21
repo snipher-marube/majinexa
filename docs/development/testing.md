@@ -15,7 +15,7 @@ uv run backend/manage.py migrate
 uv run backend/manage.py check
 uv run backend/manage.py spectacular --validate --fail-on-warn --file /tmp/majinexa-schema.yml
 uv run pytest
-uv run mkdocs build --strict
+make docs-check
 ```
 
 For a focused run use `uv run pytest backend/registry` or `uv run pytest backend/accounts`. Tests exercise PostGIS geometry, role checks, rollback and replay. Review a migration before applying it to existing data.

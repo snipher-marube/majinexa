@@ -8,6 +8,7 @@ Start with the organization selector. A person can manage one organization and h
 | Generate and print an [institutional report](field-guide.md#generate-an-institutional-report) | Yes | Yes |
 | Filter by coordinates and administrative area | Yes | Yes |
 | [Export assets](field-guide.md#export-assets) with precise locations | No | Yes |
+| [Download the organization ZIP](field-guide.md#transfer-organization-records) or an [approved summary](reports.md) | No | Yes |
 | Register assets, collect drafts and change asset status | No | Yes |
 | Record inspections, report incidents and update progress | No | Yes |
 | Create work orders or import boundaries | No | Yes |
@@ -18,6 +19,8 @@ Start with the organization selector. A person can manage one organization and h
 | See whether an order is assigned to you | Yes | Yes |
 | Manage other members and read membership history | No | Yes |
 | Review personal account activity | Own account | Own account |
+
+Only a host operator can [record an approval or withdrawal](../interoperability/api-policy.md#open-data-publication-controls). A manager can download a summary while that approval is active.
 
 An operator uses local management commands for [first manager provisioning](../development/setup.md#first-manager) and [account recovery](../development/setup.md#account-recovery). These operations require independent identity verification. The application has no self-registration or public account directory.
 

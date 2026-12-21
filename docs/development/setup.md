@@ -3,6 +3,7 @@
 Use Linux with GNU Make, Bash 4.3+, setsid, OpenSSL, uv, Python 3.14 managed by uv, GDAL and GEOS shared libraries, Docker Compose, Node.js 26 and pnpm 10.34.10. Run commands from the repository root. Make prefers a local .tools/bin/pnpm when present. Fresh clones need pnpm on PATH.
 
 ## First run
+
 Fresh Linux setups use PostgreSQL 18 with PostGIS 3.7 on a separate `data36` volume. Existing PostGIS 3.5 users should preserve their original environment and volume. Changing `COMPOSE_FILE` selects a different database and does not transfer records. Review the [database migration precautions](../security/dependencies.md#existing-databases) first.
 
 Generate secrets only on a new checkout. Keep the original .env for an existing database volume.
@@ -17,6 +18,17 @@ make dev
 ```
 
 Open http://127.0.0.1:5173. After signing in, expand **API documentation** below **Members** for [Swagger UI, ReDoc and schema downloads](../interoperability/api.md#interactive-documentation). Vite forwards /api/ to Django. Wait for migrations to finish, then check http://127.0.0.1:5173/api/v1/ready/ for a ready response. If the page loads first, select Check again.
+
+## Confirm the installation
+
+| Check | Expected result | If it fails |
+| --- | --- | --- |
+| `docker compose config --images db` | The pinned image for your selected configuration | Check `COMPOSE_FILE` and whether Compose supports the `!override` tag |
+| `docker compose ps` | The database becomes healthy after startup | Check Docker access and the selected host port |
+| `uv run backend/manage.py showmigrations accounts registry` | Applied migrations show `[X]` | Check startup output and the target database before migrating |
+| [Browser readiness](http://127.0.0.1:5173/api/v1/ready/) | JSON reports `ready` | Compare the [direct and proxied checks](../deployment/operations.md) |
+
+The filename `compose.postgis36.yaml` and volume name `data36` are historical. The current overlay selects PostgreSQL 18 with PostGIS 3.7. A volume created under a previous major version needs a [separate recovery rehearsal](../deployment/backup-recovery.md). Preserve it and its original configuration.
 
 ## Daily development
 
