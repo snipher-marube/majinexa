@@ -22,6 +22,17 @@ Use this walkthrough with a synthetic organization. It creates persistent develo
 
 Choose another code for a repeated exercise. Codes are unique inside the organization. The form asks for latitude first. A GeoJSON point lists longitude first.
 
+## Check service status
+
+Managers and viewers can open **Water assets** and select **Operational**, **Limited service**, **Out of service** or **Unknown** under **Service status**. Try **Limited service** after registering the sample borehole.
+
+- Counts include every register page in the current organization. [Coordinate filters](#find-assets-by-location) and [administrative boundaries](#administrative-boundaries) narrow the totals.
+- Each percentage divides that status count by the total, including unknowns. A dash means there are no assets. The figures describe recorded status at refresh time. They do not measure uptime or confirm water quality.
+- Select a status to see matching rows. **Show map** plots the current page. Open a row to [check linked work](#check-linked-work) or review its status history.
+- **All statuses** restores the list while keeping geographic filters. Use **Refresh** after changes by another team member.
+
+[API count definitions](../interoperability/api.md#service-status-counts) · [Kiswahili](kiswahili.md#hali-ya-huduma)
+
 ## Find an activity
 
 Choose a row with a chevron to expand the asset. **Back to asset** returns keyboard focus to that row and keeps your panels open. Compare the [desktop register](images/register-desktop.png) and [phone register](images/register-mobile.png) with synthetic manager data.

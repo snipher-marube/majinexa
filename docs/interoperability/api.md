@@ -200,3 +200,9 @@ Orders start at `requested`. Open orders accept `in_progress`, `blocked` and `co
 Use `GET work-orders/?incident_id=7` under the asset to list orders for breakdown 7. Pagination applies after filtering. An unmatched positive ID returns an empty page. Use the order’s `incident_id` with `GET incidents/?incident_id=7` to return to the report.
 
 Repair history GET includes `actor_id` and `assignment_revision` only for managers of this organization. Match that revision to the same order’s assignments. See [how to interpret a revision](../guide/field-guide.md#check-linked-work).
+
+## Service status counts
+
+Use `GET /api/v1/organizations/{organization_id}/assets/?status=limited` as a current member. The optional status accepts `working`, `limited`, `down` or `unknown`. Invalid values return 400.
+
+The paginated response adds `status_counts`, for example `{"working":6,"limited":2,"down":1,"unknown":1}`. These counts include all pages after applying unit and bbox filters and before applying status. Here the limited share is 2 of 10 (20%) and the filtered count is 2. Empty areas return four zeros. [Follow the dashboard walkthrough](../guide/field-guide.md#check-service-status).

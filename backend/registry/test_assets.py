@@ -850,3 +850,31 @@ def test_repair_timeline(client, team):
     member.delete()
     assert client.get(path).status_code == 404
     assert RepairUpdate.objects.count() == 4
+
+
+def test_functionality_totals(client, team, monkeypatch):
+    from .api import RegisterPage
+
+    org, other, viewer = team
+    base = url(org)
+    monkeypatch.setattr(RegisterPage, "page_size", 1)
+    assert sum(client.get(base).json()["status_counts"].values()) == 0
+    for i, state in enumerate(["working", "limited", "unknown", "down", "working"]):
+        assert (
+            client.post(
+                base, {**data, "code": f"BH-{i}", "status": state, "longitude": 35 + i}
+            ).status_code
+            == 201
+        )
+    client.force_login(viewer)
+    totals = {"working": 2, "limited": 1, "unknown": 1, "down": 1}
+    response = client.get(base, {"status": "working", "page": 2})
+    assert "no-store" in response["Cache-Control"]
+    body = response.json()
+    assert body["status_counts"] == totals
+    assert body["count"] == 2 and body["results"][0]["status"] == "working"
+    scoped = client.get(base, {"bbox": "35,-2,36,0", "status": "down"}).json()
+    assert scoped["count"] == 0
+    assert scoped["status_counts"] == {**totals, "working": 1, "unknown": 0, "down": 0}
+    assert client.get(base, {"status": "invalid"}).status_code == 400
+    assert client.get(url(other), {"status": "working"}).status_code == 404

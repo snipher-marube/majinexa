@@ -10,7 +10,7 @@ The table summarizes the implementation sequence. See [project status](PROJECT_S
 | 5 · Offline collection | Encrypted new registrations, review queue and incremental API | Decide device policy, browser feed use and retention |
 | 6 · Field reporting | Inspections, incidents, resolution notes and structured evidence | Validate field vocabulary and evidence rules |
 | 7 · Maintenance | Work orders, assignment, repair tracking and per-order history | [Check the register](docs/guide/field-guide.md#find-an-activity), [review linked work](docs/guide/field-guide.md#check-linked-work) and agree independent verification roles |
-| 8 · Dashboards | Planned | Define reporting periods, denominators, access and exports |
+| 8 · Dashboards | [Current service status](docs/guide/field-guide.md#check-service-status) | Next define incident reporting periods, access and exports |
 | 9 · Interoperability | Versioned API and schema generation exist | Assess exchange mappings, adapters and publication rights |
 | 10 · Security and DPG readiness | Threat model and review materials exist | Test recovery, assess accessibility and obtain independent reviews |
 | 11 · Institutional pilot | Proposed discovery and pilot materials | Confirm participants, authority, support capacity and evaluation plan |
