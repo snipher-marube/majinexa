@@ -17,6 +17,8 @@ Start with the [roadmap](https://github.com/snipher-marube/majinexa/blob/main/RO
 
 Engineering checks cover selected [accessibility tasks](../development/accessibility.md) and [dependencies](../security/dependencies.md). The [privacy worksheet](../security/data-protection.md) needs qualified review. The [recovery rehearsal](../deployment/backup-recovery.md) has synthetic measurements. A representative recovery test still needs an operator and agreed targets. Record release decisions against an exact revision and update the [evidence register](../dpg/evidence-register.md).
 
+Review the [DPG findings](../dpg/compliance-matrix.md) and [outstanding actions](../dpg/readiness.md) separately from deployment approval.
+
 ## Before field evaluation
 
 Agree on a test organization, named operator and contact for incident escalation. Verify the [acceptance scenarios](requirements.md) using synthetic records. Review the [risk register](risk-register.md) and [pilot proposal](../institutional-co-design/pilot-strategy.md) with the responsible people before scheduling field work.

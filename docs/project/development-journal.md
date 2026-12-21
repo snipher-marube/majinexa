@@ -417,3 +417,13 @@ Added make recovery-check and a CI step using disposable offline containers and 
 Ruff and strict handbook checks passed. No new dependencies, existing database changes or live backup. Deployment-scale timing, external roles, protected archive storage and independent review remain open. Next assess DPG evidence.
 
 Suggested commit — ops: rehearse synthetic PostGIS backup, upgrade and rollback
+
+## 2026-12-21 — Phase 10 DPG assessment
+
+Assess the core software at the merged recovery revision against the official standard and software questions. Pin evidence, separate observed behavior from missing proof and assign proposed follow-up roles. Verify links and keep any external submission outside this review.
+
+Assessed DPG Standard v1.1.6 and the software questionnaire at DPGA revision 11d578e against public MajiNexa revision 0c0b156. All nine indicators and three harm-prevention parts are covered. Fourteen evidence entries link to pinned files. Defer submission pending ownership documentation, privacy review, operational safety procedures and dependency review. No external application or institutional claim was made.
+
+Passed 60 backend tests on disposable PostgreSQL 18, strict OpenAPI validation, pinned file and evidence coverage checks, and a strict 57-page handbook build. Next review production readiness and unresolved release risks.
+
+Suggested commit — docs: assess MajiNexa against DPG Standard 1.1.6
