@@ -146,6 +146,9 @@
 - [x] Build and scan a separate Alpine candidate and verify non-root operation and synthetic recovery.
 - [x] Compare synthetic sorting, lowercase conversion and required extensions on both restore targets.
 - [x] Package checksummed alpha artifacts and provide an owner-triggered draft workflow.
+- [x] Publish [v0.1.0-alpha.1](https://github.com/snipher-marube/majinexa/releases/tag/v0.1.0-alpha.1) with owner approval and verify all eight assets.
+- [x] Test a shared login limit across two Nginx workers.
+- [ ] Validate login limits on the intended network, including shared addresses.
 - [ ] Remediate remaining container findings and verify migration from existing volumes.
 - [x] [Rehearse backup and recovery with measured results](docs/deployment/backup-recovery.md#measured-results).
 - [ ] Validate deployment-scale restoration with an independent operator and agreed recovery targets.

@@ -463,3 +463,13 @@ Compare multilingual ordering and required extensions on disposable restore targ
 The initial Alpine order differed from Debian. ICU initialization restored the source ordering on all nine fixtures. Both restores and rollbacks passed with PostGIS and PL/pgSQL. The rebuilt candidate passed the image check. Ruff passed. The alpha packaging smoke test rejected an invalid version and detected tampering. The draft job remains unexecuted to avoid creating a release. Next verify representative deployment data and review the first preview before publication.
 
 Suggested commit — ops: verify ICU restore compatibility and prepare alpha release drafts
+
+## 2026-12-21 — Shared login protection after alpha publication
+
+Record the published alpha and separate future builds. Apply a shared per-address login limit at the single HTTPS proxy. Verify two worker processes enforce one budget while other API requests remain available. Use only loopback, temporary credentials and a stub upstream.
+
+The owner approved v0.1.0-alpha.1 from 0d6eea9. Published the prerelease and verified eight public downloads. Reserved alpha.2 for subsequent CI builds. No additional release or deployment was performed.
+
+Added a shared Nginx limit matching the existing average login rate. Ruff and the loopback HTTPS check passed. The second worker returned 429 after ten immediate requests on the first, other routes remained available and a later request succeeded. Next verify shared addresses and multi-instance behavior in the proposed hosting environment.
+
+Suggested commit — security: share login throttling across Nginx workers

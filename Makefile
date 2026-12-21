@@ -1,9 +1,10 @@
-.PHONY: alpine-recovery-check release-image-check deploy-check recovery-check docs-check pwa help setup db backend frontend dev stop-db docs
+.PHONY: login-limit-check alpine-recovery-check release-image-check deploy-check recovery-check docs-check pwa help setup db backend frontend dev stop-db docs
 export BACKEND_PORT ?= 8000
 FRONTEND_PORT ?= 5173
 export PATH := $(CURDIR)/.tools/bin:$(PATH)
 
 help:
+	@echo "make login-limit-check  Test the HTTPS login limit across two local Nginx workers"
 	@echo "make release-image-check  Block release on high or critical database image findings"
 	@echo "make deploy-check  Check production settings with injected environment variables"
 	@echo "make docs      Serve the project handbook on port 8001"
@@ -59,3 +60,6 @@ release-image-check:
 
 alpine-recovery-check:
 	uv run --locked python scripts/recovery.py --alpine
+
+login-limit-check:
+	uv run --locked python scripts/check_login_limit.py

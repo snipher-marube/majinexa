@@ -1,16 +1,16 @@
 # Production readiness review
 
-**Release on hold · 21 December 2026.** Use synthetic data only. The local HTTPS rehearsal passed with a temporary certificate and disposable PostgreSQL 18. It covered the frontend shell, database readiness, secure CSRF and session cookies, manager login, organization isolation and logout. The hosting environment and release procedure still need approval.
+**Production deployment on hold · 21 December 2026.** Use synthetic data only. The local HTTPS rehearsal passed with a temporary certificate and disposable PostgreSQL 18. It covered the frontend shell, database readiness, secure CSRF and session cookies, manager login, organization isolation and logout. The hosting environment and release procedure still need approval.
 
 ## What a merge produces
 
-As of 21 December 2026 the repository has no release tags or published GitHub releases. The [CI workflow](https://github.com/snipher-marube/majinexa/actions/workflows/check.yml) uploads a preview containing the built web client, handbook and CycloneDX inventory. Read the Docs publishes documentation independently. Neither process publishes an application version or deploys a service.
+The first public prerelease [v0.1.0-alpha.1](https://github.com/snipher-marube/majinexa/releases/tag/v0.1.0-alpha.1) was published on 21 December 2026 for evaluation with synthetic data. The [CI workflow](https://github.com/snipher-marube/majinexa/actions/workflows/check.yml) uploads a preview containing the built web client, handbook and CycloneDX inventory. Read the Docs publishes documentation independently. Neither process publishes an application version or deploys a service.
 
 ## Prepare an alpha preview
 
 Open a successful Foundation run and download **alpha-preview** under Artifacts. Extract the ZIP and run `sha256sum -c SHA256SUMS` in its directory. Check NOTES.md against the run commit. The bundle contains tracked source, built frontend and handbook archives, the API schema, CycloneDX inventory, changelog and notes. Checksums detect damaged files. Verify provenance separately before distribution.
 
-The initial proposed version is `v0.1.0-alpha.1`. Update PREVIEW_VERSION and CHANGELOG.md together through review before preparing each new alpha. The current workflow accepts positive alpha numbers for 0.1.0 only.
+The next preview build uses `v0.1.0-alpha.2`. A build number alone does not indicate publication. Update PREVIEW_VERSION and CHANGELOG.md together through review before preparing each new alpha. The current workflow accepts positive alpha numbers for 0.1.0 only.
 
 1. The repository owner selects **Actions → Foundation → Run workflow**, chooses main and enables **Prepare an unpublished alpha draft from main**.
 2. After verification, a separate job downloads the same run's bundle, verifies checksums and commit, checks for existing releases and creates a [draft prerelease](https://cli.github.com/manual/gh_release_create). Ordinary pushes and pull requests skip this job.
@@ -43,11 +43,19 @@ The check evaluates [Django deployment settings](https://docs.djangoproject.com/
 
 Adapt the [Nginx example](https://github.com/snipher-marube/majinexa/blob/main/deploy/nginx.conf) inside the http block on a dedicated host. Replace the hostname throughout, point to the certificate chain, key and built frontend, then run `nginx -t`. Restrict socket access to the service and proxy. Direct requests could forge proxy headers. Verify HTTP redirects to the fixed origin and unknown HTTPS hosts are rejected. Check /api/v1/ready/ returns 200, then repeat login, organization isolation and logout in a clean browser. After logout the organization endpoint must return 403.
 
+## Shared login limit
+
+The [Nginx request limiter](https://nginx.org/en/docs/http/ngx_http_limit_req_module.html) uses a shared memory zone across workers on one proxy. Each connecting IP address can send ten login POSTs immediately when idle. Capacity returns at an average of ten requests per minute. Excess requests receive HTTP 429. Both successful and failed submissions count. Django also applies its own process-local throttle and may require a longer wait.
+
+Run `make login-limit-check` on Linux with Nginx and OpenSSL available. The test uses a temporary certificate, loopback HTTPS and a stub API. It checks that two workers share the same limit, unrelated requests still pass and capacity returns. No accounts are required.
+
+Test field offices sharing one public address before choosing final limits. Multiple proxy instances have independent counters. A load balancer in front of this configuration would become the connecting address. Review trusted proxy configuration and aggregate limits before adding one.
+
 ## Open release blockers
 
 Run `make release-image-check` against the [selected Compose image](../security/dependencies.md#repeat-the-checks). Record the digest, platform, scan date and result. Any high or critical finding blocks release, including findings without a listed fix. A passing scan covers only this image and the current advisory database.
 
-The release owner must first resolve or formally assess the [outstanding image advisories](../security/dependencies.md) against the exact candidate. The operations owner must test shared login rate limits across workers, configure monitoring with sensitive request data excluded and verify certificate renewal. Django's default throttle cache is process-local. The sample disables HTTPS access logging.
+The release owner must first resolve or formally assess the [outstanding image advisories](../security/dependencies.md) against the exact candidate. The operations owner must verify login limits on the target network, configure monitoring with sensitive request data excluded and verify certificate renewal. Django's default throttle cache is process-local. The sample disables HTTPS access logging.
 
 | Review area | Evidence to obtain before release |
 | --- | --- |
