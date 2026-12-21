@@ -10,5 +10,6 @@
 | E06 | [Field guide](../guide/field-guide.md) and [Kiswahili guide](../guide/kiswahili.md) | Bilingual task instructions and [sign-in accessibility checks](../development/accessibility.md). Physical device review pending |
 | E07 | [Pilot proposal](../institutional-co-design/pilot-strategy.md) | Evaluation design only |
 | E08 | [Dependency and image review](../security/dependencies.md) | Local audit results. Image remediation and migration rehearsal pending |
+| E09 | [Backup and restore results](../deployment/backup-recovery.md#measured-results) | Synthetic upgrade and rollback. Independent deployment-scale verification pending |
 
 For a formal review, pin each item to a release or commit. Add a reviewer, date, outcome, limitations and next review date. Keep private field evidence in an approved controlled store.

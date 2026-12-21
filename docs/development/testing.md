@@ -49,6 +49,10 @@ uv run pytest -q backend/registry/test_assets.py -k 'idempotent_operations or ch
 
 An exit code of 1 from diff means the files differ. Classify each difference with the [v1 review guide](../interoperability/api-policy.md#classify-a-proposed-change). These targeted tests cover selected behaviors outside the schema. Add cases for the specific change and run the full suite before release.
 
+## Database recovery
+
+Run `make recovery-check` on Linux with local Docker access. The [rehearsal](../deployment/backup-recovery.md) starts disposable clusters independent of the application database. Check the CI log for both PostgreSQL versions and the damaged archive test.
+
 ## What to verify manually
 
 Follow the [field exercise](../guide/field-guide.md) with a synthetic manager. Repeat with a viewer and confirm creation controls are absent. Switch languages, use keyboard navigation and check at mobile width. On a separate test profile, disconnect after saving a field draft. Reconnect, confirm the same organization and send once. Record browser, version and scope with the result.

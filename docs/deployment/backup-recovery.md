@@ -1,6 +1,45 @@
 # Backup and recovery rehearsal
 
-This is a proposed exercise for a disposable environment. A successful restore and agreed recovery targets remain open. Do not run the restore against the working database.
+**Synthetic recovery passed on 21 December 2026.** A PostgreSQL 17 archive restored into both PostgreSQL 18 and a fresh PostgreSQL 17 cluster. No existing deployment or data volume was migrated. Recovery objectives and an independently witnessed restore at deployment scale remain open.
+
+## Repeat the automated exercise
+
+Use a Linux host with the [development prerequisites](../development/setup.md), a local Docker daemon and Compose support for the overlay. Run from the project root.
+
+```sh
+make recovery-check
+```
+
+The [rehearsal script](https://github.com/snipher-marube/majinexa/blob/main/scripts/recovery.py) reads both pinned image names from Compose. Docker may download missing images. The exercise needs no running application or personal credentials. It accepts no target database or input archive. CI runs the same command.
+
+Each database runs in a separate disposable container with networking disabled. The data directory uses temporary memory-backed storage. Django connects through a Unix socket in a private temporary directory. The script creates synthetic accounts with fresh credentials and keeps its custom-format archive in memory. It stops each container before starting the next one.
+
+Expect **Truncated archive rejected**, **PG18 PASS** and **PG17 PASS**. The command exits unsuccessfully on a missing table, failed check, restore error or data mismatch. Preserve the first failure, image digests and revision. Diagnose the disposable environment before retrying. Never substitute a working database.
+
+## Measured results
+
+Local run on the application from commit `989f3c7`, with the recovery harness added in this change. The source used PostgreSQL 17.5 and PostGIS 3.5.2. The dump took **0.23 seconds** and contained **96,067 bytes**. The script prints a fresh SHA-256 checksum for each run and inspects the archive catalogue before restoring.
+
+| Target | Provision | Restore | Verify | Snapshot age at verification |
+| --- | ---: | ---: | ---: | ---: |
+| PostgreSQL 18.7 and PostGIS 3.7.0 | 2.60 s | 0.38 s | 0.50 s | 3.95 s |
+| PostgreSQL 17.5 and PostGIS 3.5.2 | 2.64 s | 0.44 s | 0.52 s | 7.69 s |
+
+Images were cached. Provisioning includes container startup and empty database creation. Restore includes the checksum comparison. Verification includes data comparisons and application requests. Snapshot age starts at dump initiation, so the second age includes the first rehearsal. The small fixture and memory-backed storage make these times unsuitable for estimating a production outage.
+
+## What was verified
+
+- The fixture populated all 17 application models across two organizations. Both restores matched all 32 applied migration identifiers, per-model counts and serialized account and registry records.
+- A viewer could find the expected point inside both a polygon and a bounding box. A write returned 403 and an unrelated organization returned 404.
+- The manager password still worked. The linked incident, assignment and repair revisions survived. An unchanged keyed registration returned the original receipt without duplicating the asset.
+- A one-byte truncation failed the checksum check before restore. The intact archive restored in a single transaction. The script also verified a fresh registration after each restore.
+- A deliberate source write after the dump was absent from both recovered copies. Rollback uses the original archive. It cannot reconstruct changes accepted after that snapshot.
+
+## Before moving an existing installation
+
+The automated run creates the database role separately and skips ownership and grant restoration. Real installations need a separate inventory of roles, privileges, extensions, secrets and storage. Check the [image and volume differences](../security/dependencies.md#existing-databases) before making changes. Keep an independently protected archive and its checksum. A manager's [organization ZIP](../interoperability/standards.md#portable-register-version-1) omits account and other recovery data.
+
+Agree how long service may be unavailable and how much recent data may be lost. Stop or account for writes during the switch. Keep the original cluster intact until the restored application passes its checks. If verification fails, stop the switch, isolate the candidate and reconcile any writes before reopening the previous service. Never start PostgreSQL 17 on a PostgreSQL 18 data directory.
 
 ## Define the recovery set
 

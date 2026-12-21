@@ -17,6 +17,10 @@ uv run backend/manage.py showmigrations accounts registry
 | Django ready, proxy fails | The frontend cannot reach its API target | Compare BACKEND_PORT in both terminals |
 | Both ready, register fails | Probes do not exercise membership or application tables | Check migrations, selected organization and session |
 
+## Before a database change
+
+Review the [restore results](backup-recovery.md#measured-results) and repeat `make recovery-check` with the pinned images. Back up the actual installation separately through the approved operator process. Preserve the original volume and account for unsent drafts.
+
 ## After a change
 
 Use an isolated synthetic organization to check manager sign-in, viewer write denial, one report and its linked order. Check that signing out removes access. Never use a real incident as a test fixture.

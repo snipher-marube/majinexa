@@ -53,6 +53,7 @@ Register a water point, trace a breakdown to its repair order and check whether 
 
 [Check service health](deployment/operations.md)<br>
 [Recover an account](development/setup.md#account-recovery)<br>
+[Rehearse database recovery](deployment/backup-recovery.md)<br>
 [Publish on Read the Docs](deployment/read-the-docs.md)
 
 </section>

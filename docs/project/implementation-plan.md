@@ -15,7 +15,7 @@ Start with the [roadmap](https://github.com/snipher-marube/majinexa/blob/main/RO
 
 ## Phase 10 review
 
-Engineering checks cover selected [accessibility tasks](../development/accessibility.md) and [dependencies](../security/dependencies.md). The [privacy worksheet](../security/data-protection.md) needs qualified review. The [recovery rehearsal](../deployment/backup-recovery.md) still needs measured results. Record release decisions against an exact revision and update the [evidence register](../dpg/evidence-register.md).
+Engineering checks cover selected [accessibility tasks](../development/accessibility.md) and [dependencies](../security/dependencies.md). The [privacy worksheet](../security/data-protection.md) needs qualified review. The [recovery rehearsal](../deployment/backup-recovery.md) has synthetic measurements. A representative recovery test still needs an operator and agreed targets. Record release decisions against an exact revision and update the [evidence register](../dpg/evidence-register.md).
 
 ## Before field evaluation
 

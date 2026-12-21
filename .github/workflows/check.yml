@@ -29,6 +29,8 @@ jobs:
           uv run pytest
           uv run mkdocs build --strict
           uv run scripts/check_handbook.py
+      - name: Rehearse synthetic PostgreSQL recovery and rollback
+        run: make recovery-check
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 26
