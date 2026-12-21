@@ -15,7 +15,7 @@ make setup
 make dev
 ```
 
-Open http://127.0.0.1:5173. Vite forwards /api/ to Django. Wait for migrations to finish, then check http://127.0.0.1:5173/api/v1/ready/ for a ready response. If the page loads first, select Check again.
+Open http://127.0.0.1:5173. After signing in, expand **API documentation** below **Members** for [Swagger UI, ReDoc and schema downloads](../interoperability/api.md#interactive-documentation). Vite forwards /api/ to Django. Wait for migrations to finish, then check http://127.0.0.1:5173/api/v1/ready/ for a ready response. If the page loads first, select Check again.
 
 ## Daily development
 

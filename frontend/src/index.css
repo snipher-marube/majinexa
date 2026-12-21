@@ -835,6 +835,7 @@ footer span:before,
   color: var(--muted);
   font-size: 14px;
 }
+.api-links a,
 .asset-export a {
   display: inline-flex;
   align-items: center;
@@ -845,6 +846,7 @@ footer span:before,
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+.api-links a:hover,
 .asset-export a:hover {
   background: var(--ground);
 }

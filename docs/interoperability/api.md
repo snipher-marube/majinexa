@@ -1,8 +1,24 @@
 # API reference
 
-All routes use the /api/v1/ prefix. Preserve trailing slashes. The browser uses Django sessions and CSRF tokens. API clients should use the authenticated organization list to select a scope before constructing asset URLs.
+Application endpoints use the /api/v1/ prefix. Documentation pages use /api/ directly. Preserve trailing slashes. The browser uses Django sessions and CSRF tokens. API clients should use the authenticated organization list to select a scope before constructing asset URLs.
 
 See [API compatibility and publication](api-policy.md) for version selection, change review and migration guidance.
+
+## Interactive documentation
+
+For a configured checkout, run `uv sync --locked`, restart with `make dev` and [sign in](../development/setup.md) at [the local app](http://127.0.0.1:5173/). Expand **API documentation** below **Members**. The following links point to your own development server. This handbook does not host a live API.
+
+| Task | Local URL |
+| --- | --- |
+| Search endpoints and send a request | [Swagger UI](http://127.0.0.1:5173/api/docs/) |
+| Read operation and payload definitions | [ReDoc](http://127.0.0.1:5173/api/redoc/) |
+| Download the contract for an API client | [YAML](http://127.0.0.1:5173/api/schema/) or [JSON](http://127.0.0.1:5173/api/schema/?format=json) |
+
+Try **GET /api/v1/organizations/** in Swagger UI. Choose **Try it out**, then **Execute**. Use a returned organization ID to explore the register. Swagger sends real requests with the current session. Use synthetic records when testing changes. Viewing an operation grants no additional access.
+
+All three routes require an active session. If you receive 403, sign in again on the same hostname and reload the documentation. Avoid switching between localhost and 127.0.0.1. Vite proxies these paths to Django, which also serves them directly on port 8000 by default. Keep trailing slashes.
+
+The application links download both file formats. Importing the contract into another tool does not transfer the browser session. Follow [session setup](#institutional-sessions) for authenticated calls. Close documentation tabs after use, especially on shared devices.
 
 ## Generate the contract
 
@@ -12,7 +28,7 @@ From a configured development checkout, generate the OpenAPI schema with
 uv run backend/manage.py spectacular --validate --fail-on-warn --file /tmp/majinexa-schema.yml
 ```
 
-The file is generated locally. There is no public schema endpoint in the current URL configuration.
+This command generates the contract without starting the browser application. Keep generated files outside version control unless reviewed for distribution.
 
 | Response | Typical meaning | Client action |
 | --- | --- | --- |

@@ -40,7 +40,20 @@ test("institutional sign-in and logout", async ({ page }) => {
   await page.getByLabel("Username").fill("demo");
   await page.getByLabel("Password").fill("fake");
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  await page.getByText("API documentation").click();
+  for (const [name, href] of [
+    ["Swagger UI", "/api/docs/"],
+    ["ReDoc", "/api/redoc/"],
+    ["Download OpenAPI (YAML)", "/api/schema/"],
+    ["Download OpenAPI (JSON)", "/api/schema/?format=json"],
+  ]) {
+    await expect(page.getByRole("link", { name })).toHaveAttribute(
+      "href",
+      href,
+    );
+  }
   await page.getByRole("button", { name: "Sign out" }).click();
+  await expect(page.getByText("API documentation")).toHaveCount(0);
   await expect(page.getByLabel("Username")).toBeVisible();
 });
 

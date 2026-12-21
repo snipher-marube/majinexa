@@ -49,7 +49,7 @@ If existing behavior discloses protected data or permits unauthorized access, pr
 | Material | Where it belongs | Review before release |
 | --- | --- | --- |
 | API reference and synthetic examples | Reviewed handbook and Read the Docs previews | Check examples, identifiers, metadata and links for real records, credentials and internal addresses |
-| Generated OpenAPI file | Local build output by default | Before distributing a copy, record its revision, intended audience and reviewed operations. Check the artifact for embedded secrets and deployment details |
+| Generated OpenAPI file | Local build output or authenticated download | Before distributing a copy, record its revision, intended audience and reviewed operations. Check the artifact for embedded secrets and deployment details |
 | Partner access | Explicitly approved institutional scope | Record the recipient, purpose, permitted operations, organization, retention and revocation plan before provisioning access |
 | Asset files, reports and public datasets | Authorized recipients only until a separate publication decision | Obtain the data owner's decision on fields, precision, reuse terms, retention and withdrawal. Review [privacy](../security/privacy.md) and [exchange planning](integration-strategy.md) |
 

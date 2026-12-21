@@ -4,6 +4,10 @@
 
 Chagua **Kiswahili** kisha uingie kwa akaunti uliyopewa. Hakikisha umechagua taasisi sahihi. Msimamizi anaweza kuongeza taarifa. Mtazamaji anaweza kusoma taarifa na historia ya vifaa vya taasisi yake.
 
+## Nyaraka za API
+
+Baada ya kuingia, fungua **Nyaraka za API** chini ya orodha ya wanachama. Tumia **Swagger UI** kujaribu maombi au **ReDoc** kusoma maelezo. Unaweza kupakua OpenAPI kwa YAML au JSON. Maombi ya Swagger UI hutumia ruhusa zako na yanaweza kubadilisha rekodi. [Mwongozo wa API](../interoperability/api.md#interactive-documentation).
+
 ## Kutoka usajili hadi agizo la kazi
 
 1. Chini ya **Miundombinu ya maji**, chagua kifaa. Ikiwa rejista ni tupu, chagua **Hitilafu** ili uanze kwa kusajili kifaa cha kwanza.
