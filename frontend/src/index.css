@@ -864,3 +864,38 @@ footer span:before,
 .asset-export a:hover {
   background: var(--ground);
 }
+
+.sync-review {
+  margin-block: 12px;
+  padding-block: 12px;
+  border-block: 1px solid var(--line);
+}
+.sync-review h3,
+.sync-review dd,
+.sync-warning {
+  font-weight: 650;
+}
+.sync-review dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 145px), 1fr));
+  gap: 4px 18px;
+  margin-top: 6px;
+}
+.sync-review dl div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  background: var(--ground);
+  padding: 6px 10px;
+}
+.sync-review dd {
+  font-size: 20px;
+  font-variant-numeric: tabular-nums;
+}
+.sync-label {
+  color: var(--muted);
+}
+.sync-warning {
+  color: #9b4114;
+}

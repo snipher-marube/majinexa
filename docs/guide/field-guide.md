@@ -141,6 +141,20 @@ If the queue reports unverified drafts, stay on the same browser profile and ori
 
 A saved draft survives a reload on the same browser profile and origin. Starting another field session or opening saved data requires a connection. Clearing site data can destroy pending drafts. Use synthetic records until institutional device policies have been approved.
 
+### Check draft uploads
+
+Reconnect as the original manager and select **Review drafts**. **Uploads this review** shows the current review for this account and organization. Use **Show drafts needing attention** to isolate failed, stopped or partially completed uploads. Check the register before retrying a saved draft.
+
+| Status | What it means |
+| --- | --- |
+| Pending | Waiting for confirmation, including new and stopped uploads |
+| Failed | The last send failed. Check the warning, access and connection before retrying |
+| Completed | The server accepted the submission and the browser removed the draft |
+| Accepted · cleanup pending | The server accepted the record but local removal failed. Restore storage access and resend the same draft |
+| Unverified draft warning | The browser cannot read these drafts. Use **Recheck drafts** after restoring access |
+
+The counts exclude discarded drafts. Unverified drafts and cleanup warnings appear separately. Closing, hiding, rechecking or reloading the review resets these session counts. Unsent saved drafts remain on the device. Use the register for lasting confirmation.
+
 ## Field inspections
 
 While online, open a water asset and expand **Field inspections**. Managers enter the local observation time, select a physical condition and describe the findings. Keep personal details out of the notes. Select **Record inspection**. Members can read the history in observation order, newest first.

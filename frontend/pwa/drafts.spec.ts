@@ -4,6 +4,8 @@ test("offline drafts survive reload and are isolated by account", async ({
   context,
   page,
 }) => {
+  const dashboard = page.getByRole("region", { name: "Uploads this review" });
+  const counts = dashboard.locator("dd");
   let user = "manager";
   let allowed = true;
   let keyByte = "a";
@@ -121,7 +123,9 @@ test("offline drafts survive reload and are isolated by account", async ({
     "(1)",
   );
   await expect(page.getByText(/Private water point/)).toBeVisible();
+  await expect(counts).toHaveText(["1", "0", "0"]);
   await page.evaluate(() => window.dispatchEvent(new Event("pagehide")));
+  await expect(dashboard).toHaveCount(0);
   await expect(page.getByText(/Private water point/)).toHaveCount(0);
   allowed = false;
   await button("Review drafts").click();
@@ -133,11 +137,17 @@ test("offline drafts survive reload and are isolated by account", async ({
   await button("Stop upload").click();
   await expect(page.getByText(/Upload stopped/)).toBeVisible();
   await expect(button("Send to register")).toBeEnabled();
+  await expect(counts).toHaveText(["1", "0", "0"]);
+  await expect(page.getByText("Stopped · check register")).toBeVisible();
   expect(keys).toHaveLength(1);
   await button("Send to register").click();
   await expect(page.getByText(/Could not complete/)).toBeVisible({
     timeout: 8000,
   });
+  await expect(counts).toHaveText(["0", "1", "0"]);
+  await button("Show drafts needing attention · 1").click();
+  await expect(page.getByText("Private water point · W-02")).toBeVisible();
+  await button("Show all drafts · 1").click();
   expect(keys).toHaveLength(4);
   await page.reload();
   await button("Review drafts").click();
@@ -154,12 +164,17 @@ test("offline drafts survive reload and are isolated by account", async ({
   });
   await button("Send to register").click();
   await expect(page.getByText(/register accepted this draft/)).toBeVisible();
+  await expect(counts).toHaveText(["0", "0", "0"]);
+  await expect(
+    dashboard.getByText("Accepted · cleanup pending · 1"),
+  ).toBeVisible();
   expect(keys).toHaveLength(7);
   await page.reload();
   await button("Review drafts").click();
   await button("Send to register").click();
   await expect(page.getByText(/Draft could not be verified/)).toBeVisible();
   await expect(button("Send to register")).toHaveCount(0);
+  await expect(counts).toHaveText(["0", "0", "1"]);
   expect(keys).toHaveLength(8);
   expect(keys[0]).toMatch(/^[a-f0-9-]{36}$/);
   expect(new Set(keys).size).toBe(1);
@@ -384,8 +399,9 @@ test("inspection rounds keep observations on the chosen assets across pages, off
           observed_at: expect.stringMatching(/Z$/),
         });
         incidentKeys.push(req.headers()["idempotency-key"]);
-        if (incidentKeys.length === 1) return route.abort("failed");
-        uploads.set(path, incidentKeys[1]);
+        if (incidentKeys.length === 1) return route.fulfill({ status: 403 });
+        if (incidentKeys.length === 2) return route.abort("failed");
+        uploads.set(path, incidentKeys[2]);
         return route.fulfill({ status: 201, json: { id: 3 } });
       }
       const i = ids.findIndex((id) => path === base + id + "/inspections/");
@@ -486,6 +502,14 @@ test("inspection rounds keep observations on the chosen assets across pages, off
   await button("Review drafts").click();
   await expect(button("Send to register")).toHaveCount(3);
   await button("Kiswahili").click();
+  const sw = page.getByRole("region", { name: "Utumaji katika ukaguzi huu" });
+  await expect(sw.locator("dd")).toHaveText(["3", "0", "0"]);
+  for (const width of [1280, 768, 420, 320]) {
+    await page.setViewportSize({ width, height: 720 });
+    expect(await sw.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(
+      true,
+    );
+  }
   await expect(page.getByText("Ripoti za hitilafu · W-2")).toBeVisible();
   await expect(page.getByText(/Uvujaji au kupasuka/)).toBeVisible();
   await button("English").click();
@@ -495,12 +519,29 @@ test("inspection rounds keep observations on the chosen assets across pages, off
     .filter({ hasText: "Pipe burst" })
     .getByRole("button", { name: "Send to register" })
     .click();
+  const totals = page
+    .getByRole("region", { name: "Uploads this review" })
+    .locator("dd");
+  await expect(totals).toHaveText(["2", "1", "0"]);
+  await button("Show drafts needing attention · 1").click();
+  await expect(button("Send to register")).toHaveCount(1);
+  await expect(page.getByText(/Pipe burst/)).toBeVisible();
+  await button("Send to register").click();
   await expect(button("Send to register")).toHaveCount(2);
-  expect(incidentKeys).toHaveLength(2);
-  expect(incidentKeys[0]).toBe(incidentKeys[1]);
+  await expect(totals).toHaveText(["2", "0", "1"]);
+  expect(incidentKeys).toHaveLength(3);
+  expect(new Set(incidentKeys).size).toBe(1);
   await button("Send to register").first().click();
   await expect(button("Send to register")).toHaveCount(1);
   await button("Send to register").click();
   await expect(page.getByText(/No pending drafts/)).toBeVisible();
+  await expect(
+    page.getByRole("region", { name: "Uploads this review" }).locator("dd"),
+  ).toHaveText(["0", "0", "3"]);
+  await button("Close drafts").click();
+  await button("Review drafts").click();
+  await expect(
+    page.getByRole("region", { name: "Uploads this review" }).locator("dd"),
+  ).toHaveText(["0", "0", "0"]);
   expect(new Set(uploads.values()).size).toBe(3);
 });
