@@ -71,7 +71,7 @@ A pump can deliver water even when an inspector rates its condition as poor. A c
 
 ## What works offline?
 
-An authorized manager can prepare a tab online and collect **new asset registrations** without connectivity. The device stores encrypted drafts until the manager reviews and sends them. Access to existing records, maps, inspections, reports and work orders requires a live connection.
+An authorized manager can prepare a tab online and collect **new asset registrations** or [inspections for one selected asset](guide/field-guide.md#inspect-an-asset-offline) without connectivity. The device stores encrypted drafts until the manager reviews and sends them. Access to existing records, maps, inspection history, reports and work orders requires a live connection.
 
 For the full implementation sequence, see the [delivery plan](project/implementation-plan.md). The [development journal](project/development-journal.md) records historical outcomes, including decisions later superseded.
 

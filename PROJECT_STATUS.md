@@ -7,13 +7,13 @@ Start with the [published handbook](https://majinexa.readthedocs.io/en/latest/) 
 
 - Operator-provisioned Django accounts, manager and viewer roles, organization-scoped access and activity records.
 - Water asset registration, status history, coordinate and boundary filters, MapLibre and administrative GeoJSON exchange.
-- Encrypted drafts for new registrations in a prepared tab, manual review, [interruptible retries and cleanup recovery](docs/guide/field-guide.md#collect-new-assets-offline) and stale status detection.
+- Encrypted drafts for new registrations and [selected asset inspections](docs/guide/field-guide.md#inspect-an-asset-offline) in a prepared tab, manual review, [interruptible retries and cleanup recovery](docs/guide/field-guide.md#collect-new-assets-offline) and stale status detection.
 - Inspections, incident progress, optional measurements and work orders linked to the same asset.
 - Institutional reports, area comparisons, service and maintenance dashboards, and manager-only CSV and GeoJSON register downloads.
 
 ## What still needs decisions
 
-The browser uses register pages. The incremental feed is available to API clients. Offline inspection capture, independent verification of repairs and institutional approval of export permissions are outstanding. Review role definitions, operational vocabulary, location disclosure, receipt retention, key rotation, device custody and recovery targets with the relevant owners before a pilot.
+The browser uses register pages. The incremental feed is available to API clients. Multi-asset offline inspection rounds, independent verification of repairs and institutional approval of export permissions are outstanding. Review role definitions, operational vocabulary, location disclosure, receipt retention, key rotation, device custody and recovery targets with the relevant owners before a pilot.
 
 ## Verification baseline
 

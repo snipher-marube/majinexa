@@ -489,10 +489,20 @@ export default function Register({
       )}
       {manager && !adding && (
         <DraftQueue
+          key={user + "/" + org.id}
+          target={
+            selected ? { assetId: selected.id, code: selected.code } : undefined
+          }
           user={user}
           org={org}
           lang={lang}
-          refresh={() => {
+          refresh={(assetId) => {
+            if (assetId) {
+              void client.invalidateQueries({
+                queryKey: [base + assetId + "/inspections/"],
+              });
+              return;
+            }
             setPage(1);
             refreshAreas();
             void q.refetch();

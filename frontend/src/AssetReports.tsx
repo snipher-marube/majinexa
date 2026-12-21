@@ -1,3 +1,4 @@
+import type { InspectionDraft } from "./draftFields";
 import Progress, { progressLabels, type IncidentState } from "./Progress";
 import { useReportPost } from "./useReportPost";
 import { useRef, useState } from "react";
@@ -195,71 +196,11 @@ export default function AssetReports({
             });
           }}
         >
-          <label>
-            {t.date}
-            <input
-              name="observed_at"
-              type="datetime-local"
-              required
-              disabled={save.isPending}
-            />
-          </label>
-          <label>
-            {t.classification}
-            <select
-              name={field}
-              required
-              defaultValue=""
-              disabled={save.isPending}
-            >
-              <option disabled value="">
-                —
-              </option>
-              {Object.keys(choices).map((c) => (
-                <option value={c} key={c}>
-                  {choices[c]}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="workspace-body">
-            {t.notes}
-            <textarea
-              name="findings"
-              required
-              maxLength={1000}
-              rows={3}
-              disabled={save.isPending}
-            />
-            <small>{t.hint}</small>
-          </label>
-          <details className="workspace-body">
-            <summary>{evidence.title}</summary>
-            <small>{evidence.hint}</small>
-            <fieldset className="assetform" disabled={save.isPending}>
-              {(["flow_lpm", "pressure_kpa"] as const).map((name) => (
-                <label key={name}>
-                  {evidence[name]}
-                  <input
-                    type="number"
-                    min="0"
-                    max="9999999.999"
-                    step="0.001"
-                    name={name}
-                  />
-                </label>
-              ))}
-              <label>
-                {evidence.evidence_ref}
-                <input
-                  name="evidence_ref"
-                  autoComplete="off"
-                  maxLength={48}
-                  pattern="[A-Za-z0-9][A-Za-z0-9_\-]*"
-                />
-              </label>
-            </fieldset>
-          </details>
+          <ObservationFields
+            kind={kind}
+            lang={lang}
+            disabled={save.isPending}
+          />
           <button className="primary" disabled={save.isPending}>
             {t.save}
           </button>
@@ -362,5 +303,122 @@ export default function AssetReports({
         <button onClick={() => setPage(page + 1)}>{common.next}</button>
       )}
     </details>
+  );
+}
+
+export function ObservationFields({
+  kind,
+  lang,
+  disabled = false,
+}: {
+  kind: "inspections" | "incidents";
+  lang: keyof typeof copy;
+  disabled?: boolean;
+}) {
+  const evidence = evidenceLabels[lang];
+  const t = kind === "inspections" ? inspections[lang] : incidents[lang];
+  const field = kind === "inspections" ? "condition" : "category";
+  const choices: Record<string, string> = t.choices;
+  return (
+    <>
+      {" "}
+      <label>
+        {t.date}
+        <input
+          name="observed_at"
+          type="datetime-local"
+          required
+          disabled={disabled}
+        />
+      </label>
+      <label>
+        {t.classification}
+        <select name={field} required defaultValue="" disabled={disabled}>
+          <option disabled value="">
+            —
+          </option>
+          {Object.keys(choices).map((c) => (
+            <option value={c} key={c}>
+              {choices[c]}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label className="workspace-body">
+        {t.notes}
+        <textarea
+          name="findings"
+          required
+          maxLength={1000}
+          rows={3}
+          disabled={disabled}
+        />
+        <small>{t.hint}</small>
+      </label>
+      <details className="workspace-body">
+        <summary>{evidence.title}</summary>
+        <small>{evidence.hint}</small>
+        <fieldset className="assetform" disabled={disabled}>
+          {(["flow_lpm", "pressure_kpa"] as const).map((name) => (
+            <label key={name}>
+              {evidence[name]}
+              <input
+                type="number"
+                min="0"
+                max="9999999.999"
+                step="0.001"
+                name={name}
+              />
+            </label>
+          ))}
+          <label>
+            {evidence.evidence_ref}
+            <input
+              name="evidence_ref"
+              autoComplete="off"
+              maxLength={48}
+              pattern="[A-Za-z0-9][A-Za-z0-9_\-]*"
+            />
+          </label>
+        </fieldset>
+      </details>
+    </>
+  );
+}
+
+export function InspectionReview({
+  draft,
+  lang,
+}: {
+  draft: InspectionDraft;
+  lang: keyof typeof copy;
+}) {
+  const t = inspections[lang];
+  const item = draft.inspection;
+  return (
+    <>
+      <strong>
+        {t.title} · {draft.code}
+      </strong>
+      <div>
+        <p>
+          {t.date} · {new Date(item.observed_at).toLocaleString(lang)}
+        </p>
+        <p>
+          {t.classification} · {t.choices[item.condition]}
+        </p>
+        <p>
+          {t.notes} · {item.findings}
+        </p>
+        {evidenceFields.map(
+          (name) =>
+            item[name] && (
+              <p key={name}>
+                {evidenceLabels[lang][name]} · {item[name]}
+              </p>
+            ),
+        )}
+      </div>
+    </>
   );
 }

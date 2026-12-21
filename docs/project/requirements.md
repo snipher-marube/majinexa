@@ -13,4 +13,4 @@ Use synthetic records in two organizations. These checks describe implemented be
 
 ## Proposed field requirements
 
-Evaluate whether staff need to capture inspections offline, when evidence should be mandatory, and how assigned workers acknowledge a task. A future offline inspection must survive restart, preserve the observation time and require fresh authorization before submission. Validate these needs through [discovery](../institutional-co-design/discovery.md).
+Evaluate whether staff need to capture inspections offline, when evidence should be mandatory, and how assigned workers acknowledge a task. A saved offline inspection must survive reload, preserve the observation time and require fresh authorization before submission. Validate these needs through [discovery](../institutional-co-design/discovery.md).

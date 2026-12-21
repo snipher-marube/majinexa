@@ -1,3 +1,5 @@
+import { ObservationFields, InspectionReview } from "./AssetReports";
+import type { InspectionTarget } from "./draftFields";
 import { sendDraft } from "./sendDraft";
 import { useRef, useContext, useState, useEffect } from "react";
 import { useMutation } from "@tanstack/react-query";
@@ -15,6 +17,13 @@ import type { Language } from "./preferences";
 
 const labels = {
   en: {
+    inspect: "Offline inspection",
+    inspectionHint:
+      "Save inspections for this asset only. Reconnect to review and send each draft. Clearing browser storage deletes pending drafts.",
+    inspectionCheck:
+      "Check the condition, findings, readings and record code. Observation time must not be in the future.",
+    inspectionInvalid:
+      "Inspection rejected. Check the asset and observation details before retrying.",
     field: "Field mode",
     pending: "Pending drafts",
     full: "Draft limit reached. Send reviewed drafts online before saving more. Keep any unsaved form open.",
@@ -51,6 +60,13 @@ const labels = {
     close: "Close drafts",
   },
   sw: {
+    inspect: "Ukaguzi nje ya mtandao",
+    inspectionHint:
+      "Hifadhi ukaguzi wa kifaa hiki pekee. Unganisha tena ili ukague na kutuma kila rasimu. Kufuta data ya kivinjari huondoa rasimu.",
+    inspectionCheck:
+      "Kagua hali, matokeo, vipimo na msimbo wa rekodi. Usitumie muda ujao.",
+    inspectionInvalid:
+      "Ukaguzi umekataliwa. Kagua kifaa na taarifa za ukaguzi kabla ya kujaribu tena.",
     field: "Hali ya kazi ya nje",
     pending: "Rasimu zinazosubiri",
     full: "Umefikia kikomo cha rasimu. Tuma rasimu zilizokaguliwa mtandaoni kabla ya kuhifadhi nyingine. Acha fomu ambayo haijahifadhiwa wazi.",
@@ -118,10 +134,11 @@ export function FieldForm({
   return (
     <section className="workspace">
       <h1>
-        {t.field} · {capture.name}
+        {capture.target ? t.inspect + " · " + capture.target.code : t.field} ·{" "}
+        {capture.name}
       </h1>
       <p>{online ? t.online : t.offline}</p>
-      <p>{t.hint}</p>
+      <p>{capture.target ? t.inspectionHint : t.hint}</p>
       <p>
         {t.pending} · {pending}/{draftLimit}
       </p>
@@ -145,7 +162,12 @@ export function FieldForm({
         }}
       >
         <fieldset className="assetform" disabled={save.isPending}>
-          {(dirty || pending < draftLimit) && <AssetFields t={copy[lang]} />}
+          {(dirty || pending < draftLimit) &&
+            (capture.target ? (
+              <ObservationFields kind="inspections" lang={lang} />
+            ) : (
+              <AssetFields t={copy[lang]} />
+            ))}
           <div className="actions">
             <button
               disabled={!dirty && pending >= draftLimit}
@@ -168,7 +190,9 @@ export function FieldForm({
       {save.isError && save.error.message !== "full" && (
         <p role="alert">
           {save.error.message === "invalid"
-            ? t.check
+            ? capture.target
+              ? t.inspectionCheck
+              : t.check
             : save.error.name === "QuotaExceededError"
               ? t.quota
               : t.failed}
@@ -184,11 +208,13 @@ export function DraftQueue({
   org,
   lang,
   refresh,
+  target,
 }: {
+  target?: InspectionTarget;
   user: string;
   org: { id: string; name: string };
   lang: Language;
-  refresh: () => void;
+  refresh: (assetId?: string) => void;
 }) {
   const t = labels[lang],
     start = useContext(FieldMode);
@@ -221,13 +247,17 @@ export function DraftQueue({
     networkMode: "always",
     gcTime: 0,
     mutationFn: async (
-      op: "capture" | "review" | { item: Item; send: boolean },
+      op:
+        | { target?: InspectionTarget }
+        | "review"
+        | { item: Item; send: boolean },
     ) => {
-      if (op === "capture") {
+      if (typeof op === "object" && !("item" in op)) {
         const key = await access(user, org.id, "encrypt");
         const pending = await drafts.where({ scope }).count();
         if (pending >= draftLimit) throw Error("full");
-        return () => start({ scope, key, name: org.name, pending });
+        return () =>
+          start({ target: op.target, scope, key, name: org.name, pending });
       }
       if (op === "review") {
         const version = reviewVersion.current;
@@ -241,6 +271,7 @@ export function DraftQueue({
       }
       const { item, send } = op;
       if (!item.fields) throw Error();
+      const inspection = "inspection" in item.fields ? item.fields : null;
       if (send) {
         const token = document.cookie
           .split("; ")
@@ -252,20 +283,29 @@ export function DraftQueue({
         setSending(true);
         try {
           await sendDraft(
-            "/api/v1/organizations/" + org.id + "/assets/",
+            "/api/v1/organizations/" +
+              org.id +
+              "/assets/" +
+              (inspection ? inspection.assetId + "/inspections/" : ""),
             {
               "Content-Type": "application/json",
               "X-CSRFToken": token,
               "X-Draft-Owner": user,
               "Idempotency-Key": item.id,
             },
-            JSON.stringify(item.fields),
+            JSON.stringify(inspection?.inspection ?? item.fields),
             controller.signal,
             () => setRetrying(true),
           );
         } catch (error) {
           if (controller.signal.aborted)
             throw Error("stopped", { cause: error });
+          if (
+            inspection &&
+            error instanceof Error &&
+            error.message === "invalid"
+          )
+            throw Error("inspectionInvalid", { cause: error });
           throw error;
         } finally {
           upload.current = null;
@@ -277,12 +317,12 @@ export function DraftQueue({
         await drafts.delete(item.id);
       } catch (error) {
         if (!send) throw error;
-        refresh();
+        refresh(inspection?.assetId);
         throw Error("cleanup", { cause: error });
       }
       return () => {
         setItems((current) => current?.filter((i) => i.id !== item.id) ?? null);
-        if (send) refresh();
+        if (send) refresh(inspection?.assetId);
       };
     },
     onSuccess: (apply) => apply?.(),
@@ -298,10 +338,15 @@ export function DraftQueue({
       )}
       <button
         className="focus-visible:underline"
-        onClick={() => action.mutate("capture")}
+        onClick={() => action.mutate({})}
       >
         {t.field}
       </button>
+      {target && (
+        <button type="button" onClick={() => action.mutate({ target })}>
+          {t.inspect} · {target.code}
+        </button>
+      )}
       <button
         onClick={() => {
           if (items) {
@@ -319,11 +364,13 @@ export function DraftQueue({
             ? t.stopped
             : action.error.message === "cleanup"
               ? t.cleanup
-              : action.error.message === "invalid"
-                ? t.invalid
-                : action.error.message === "full"
-                  ? t.full
-                  : t.error}
+              : action.error.message === "inspectionInvalid"
+                ? t.inspectionInvalid
+                : action.error.message === "invalid"
+                  ? t.invalid
+                  : action.error.message === "full"
+                    ? t.full
+                    : t.error}
         </p>
       )}
       {items?.length === 0 && <p role="status">{t.empty}</p>}
@@ -345,18 +392,25 @@ export function DraftQueue({
       {items?.map(({ id, fields }) =>
         fields ? (
           <div key={id} className="detail">
-            <strong>
-              {fields.name} · {fields.code}
-            </strong>
-            <div>
-              {Object.entries(fields)
-                .filter(([k]) => k !== "name" && k !== "code")
-                .map(([k, v]) => (
-                  <p key={k}>
-                    {copy[lang][k as keyof typeof copy.en]} · {v}
-                  </p>
-                ))}
-            </div>
+            {"inspection" in fields ? (
+              <InspectionReview draft={fields} lang={lang} />
+            ) : (
+              <>
+                {" "}
+                <strong>
+                  {fields.name} · {fields.code}
+                </strong>
+                <div>
+                  {Object.entries(fields)
+                    .filter(([k]) => k !== "name" && k !== "code")
+                    .map(([k, v]) => (
+                      <p key={k}>
+                        {copy[lang][k as keyof typeof copy.en]} · {v}
+                      </p>
+                    ))}
+                </div>
+              </>
+            )}
             <div>
               <button
                 onClick={() =>

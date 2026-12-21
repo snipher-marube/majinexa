@@ -8,7 +8,7 @@ Start with the [roadmap](https://github.com/snipher-marube/majinexa/blob/main/RO
 | --- | --- | --- |
 | Accounts | [Local sessions and organization roles](../guide/roles.md) | Institutional onboarding, recovery and offboarding responsibilities |
 | Field register | [Asset, map and boundary workflows](../guide/field-guide.md#find-an-activity) | Field vocabulary and permission to retain precise locations |
-| Connectivity | [Encrypted registration drafts](../architecture/offline-first.md) | Device custody, storage loss and need for offline inspections |
+| Connectivity | [Encrypted registration and inspection drafts](../architecture/offline-first.md) | Device custody, storage loss and need for offline inspections |
 | Maintenance | [Reports, assignments and repair history](../guide/field-guide.md#check-linked-work) | How a worker acknowledges a task and who verifies restoration |
 | Reporting | [Current status and dated activity](../guide/reports.md) | Local interpretation and approved disclosure |
 | Exchange | [API and files](../interoperability/api.md) | Partner evidence, transfer authority and handling of corrections |

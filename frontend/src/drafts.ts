@@ -1,9 +1,14 @@
-import { validFields } from "./draftFields";
+import {
+  validFields,
+  validInspection,
+  type InspectionTarget,
+} from "./draftFields";
 import { createContext } from "react";
 import { db } from "./preferences";
 
 export const draftLimit = 100;
 export type Capture = {
+  target?: InspectionTarget;
   pending: number;
   scope: string;
   key: CryptoKey;
@@ -49,8 +54,19 @@ export async function store(capture: Capture, form: FormData) {
     scope: capture.scope,
     iv: crypto.getRandomValues(new Uint8Array(12)),
   };
-  const fields = Object.fromEntries(form);
-  if (!validFields(fields)) throw Error("invalid");
+  const data = Object.fromEntries(form);
+  if (capture.target) {
+    for (const name of ["flow_lpm", "pressure_kpa", "evidence_ref"])
+      if (!data[name]) delete data[name];
+    const observed = new Date(String(data.observed_at));
+    if (!Number.isFinite(observed.valueOf())) throw Error("invalid");
+    data.observed_at = observed.toISOString();
+  }
+  const fields = capture.target
+    ? { ...capture.target, inspection: data }
+    : data;
+  if (!(capture.target ? validInspection(fields) : validFields(fields)))
+    throw Error("invalid");
   const plain = encoder.encode(JSON.stringify(fields));
   const ciphertext = await crypto.subtle.encrypt(
     params(record),
@@ -87,7 +103,11 @@ export async function readDrafts(scope: string, key: CryptoKey) {
         const fields: unknown = JSON.parse(
           new TextDecoder("utf-8", { fatal: true }).decode(plain),
         );
-        return { id: row.id, fields: validFields(fields) ? fields : null };
+        return {
+          id: row.id,
+          fields:
+            validFields(fields) || validInspection(fields) ? fields : null,
+        };
       } catch {
         return { id: row.id, fields: null };
       }

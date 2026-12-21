@@ -245,3 +245,105 @@ test("concurrent tabs cannot exceed the scoped draft limit", async ({
   await fresh.getByRole("button", { name: "Field mode" }).click();
   await expect(fresh.getByText(/Pending drafts · 0\/100/)).toBeVisible();
 });
+
+test.describe("inspection timezone", () => {
+  test.use({ timezoneId: "Africa/Nairobi" });
+  test("prepared inspections survive offline reload and replay only for the original asset and account", async ({
+    page,
+    context,
+  }) => {
+    const id = "00000000-0000-4000-8000-000000000001";
+    const base = "/api/v1/organizations/one/assets/";
+    let user = "manager";
+    const keys: string[] = [];
+    await page.route("**/api/v1/**", (route) => {
+      const req = route.request();
+      const path = new URL(req.url()).pathname;
+      const json = (data: object) => route.fulfill({ json: data });
+      if (path.endsWith("/session/"))
+        return route.fulfill({
+          json: { user_id: user },
+          headers: { "Set-Cookie": "csrftoken=test; Path=/" },
+        });
+      if (path.endsWith("/ready/")) return json({ status: "ready" });
+      if (path.endsWith("/organizations/"))
+        return json({
+          results: [{ id: "one", name: "Team", role: "manager" }],
+        });
+      if (path.endsWith("/draft-key/"))
+        return json({ user_id: user, key: btoa("a".repeat(32)) });
+      if (req.method() === "POST") {
+        expect(path).toBe(base + id + "/inspections/");
+        expect(req.headers()["x-draft-owner"]).toBe("manager");
+        expect(req.postDataJSON()).toEqual({
+          observed_at: "2025-02-01T09:30:00.000Z",
+          condition: "poor",
+          findings: "Damaged apron",
+          flow_lpm: "0",
+          evidence_ref: "LOG-42",
+        });
+        keys.push(req.headers()["idempotency-key"]);
+        return keys.length === 1
+          ? route.abort("failed")
+          : route.fulfill({ status: 201, json: { id: 2 } });
+      }
+      if (path === base)
+        return json({
+          count: 1,
+          results: [
+            {
+              id,
+              code: "W-1",
+              name: "West well",
+              kind: "well",
+              longitude: 36,
+              latitude: 0,
+              status: "working",
+              owner: "County",
+              operator: "Team",
+            },
+          ],
+        });
+      return json({ count: 0, results: [] });
+    });
+    const button = (name: string) =>
+      page.getByRole("button", { name, exact: true });
+    await page.goto("/");
+    await page.evaluate(async () => {
+      await navigator.serviceWorker.ready;
+    });
+    await button("Offline inspection · W-1").click();
+    await expect(page.getByLabel("Physical condition")).toBeVisible();
+    await context.setOffline(true);
+    await expect(page.getByText("Offline", { exact: true })).toBeVisible();
+    await page.getByLabel("Observed at").fill("2025-02-01T12:30");
+    await page.getByLabel("Physical condition").selectOption("poor");
+    await page.getByLabel("Findings").fill("   ");
+    await button("Save on device").click();
+    await expect(page.getByRole("alert")).toContainText("Check the condition");
+    await page.getByLabel("Findings").fill("Damaged apron");
+    await page.getByText(/Supporting evidence/).click();
+    await page.getByLabel("Flow (L/min)").fill("0");
+    await page.getByLabel("Record code").fill("LOG-42");
+    await button("Save on device").click();
+    await expect(page.getByText("Draft saved on this device.")).toBeVisible();
+    await page.reload();
+    await expect(page.getByText("You’re offline")).toBeVisible();
+    user = "other";
+    await context.setOffline(false);
+    await button("Review drafts").click();
+    await expect(page.getByText(/No pending drafts/)).toBeVisible();
+    user = "manager";
+    await page.reload();
+    await button("Review drafts").click();
+    await expect(page.getByText(/Damaged apron/)).toBeVisible();
+    await button("Kiswahili").click();
+    await expect(page.getByText("Ukaguzi wa miundombinu · W-1")).toBeVisible();
+    expect(keys).toHaveLength(0);
+    await button("Tuma kwenye rejista").click();
+    await expect(page.getByText(/Hakuna rasimu/)).toBeVisible();
+    expect(keys).toHaveLength(2);
+    expect(keys[0]).toMatch(/^[a-f0-9-]{36}$/);
+    expect(keys[1]).toBe(keys[0]);
+  });
+});
