@@ -28,7 +28,7 @@ Dexie database majinexa-device version 2 retains the language preference and add
 
 ## Field mode
 
-Only an online manager may start field mode. The open tab retains an encryption-only Web Crypto key, the organization name and either a registration form or an inspection form bound to one selected asset code and UUID. It stays mounted across connectivity changes. Saved entries are encrypted before the IndexedDB write. The form resets only after a successful write. Unsaved input can be lost if the browser terminates. Finish collection before sharing the device.
+Only an online manager may start field mode. The open tab retains an encryption-only Web Crypto key, the organization name and either a registration form or an inspection form with up to 100 selected asset codes and UUIDs. The round list stays in memory. The current target must belong to that list. Switching targets replaces the form only after confirming any unsaved edits. A pending save disables switching. It stays mounted across connectivity changes. Saved entries are encrypted before the IndexedDB write. The form resets only after a successful write. Unsaved input can be lost if the browser terminates. Finish collection before sharing the device.
 
 Review requires an online authorized manager for the original account and organization. A separate key import allows decryption in memory. A failed integrity check leaves the damaged record on the device and does not prevent other records from being reviewed. Private records already displayed cannot be recalled remotely. Browser profiles, hostnames and ports use separate stores.
 

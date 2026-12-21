@@ -17,9 +17,16 @@ import type { Language } from "./preferences";
 
 const labels = {
   en: {
+    round: "Inspection round",
+    select:
+      "Select an asset on the register, then add it here. Repeat for each stop before going offline.",
+    add: "Add to round",
+    removeAsset: "Remove from round",
+    begin: "Start offline round",
+    current: "Asset to inspect",
     inspect: "Offline inspection",
     inspectionHint:
-      "Save inspections for this asset only. Reconnect to review and send each draft. Clearing browser storage deletes pending drafts.",
+      "Check the asset code before saving. Reconnect to review and send each draft. Clearing browser storage deletes pending drafts.",
     inspectionCheck:
       "Check the condition, findings, readings and record code. Observation time must not be in the future.",
     inspectionInvalid:
@@ -60,9 +67,16 @@ const labels = {
     close: "Close drafts",
   },
   sw: {
+    round: "Ziara ya ukaguzi",
+    select:
+      "Chagua kifaa kwenye rejista, kisha ukiongeze hapa. Rudia kwa kila kifaa kabla ya kuondoka mtandaoni.",
+    add: "Ongeza kwenye ziara",
+    removeAsset: "Ondoa kwenye ziara",
+    begin: "Anza ziara nje ya mtandao",
+    current: "Kifaa cha kukagua",
     inspect: "Ukaguzi nje ya mtandao",
     inspectionHint:
-      "Hifadhi ukaguzi wa kifaa hiki pekee. Unganisha tena ili ukague na kutuma kila rasimu. Kufuta data ya kivinjari huondoa rasimu.",
+      "Hakikisha msimbo wa kifaa kabla ya kuhifadhi. Unganisha tena ili ukague na kutuma kila rasimu. Kufuta data ya kivinjari huondoa rasimu.",
     inspectionCheck:
       "Kagua hali, matokeo, vipimo na msimbo wa rekodi. Usitumie muda ujao.",
     inspectionInvalid:
@@ -113,6 +127,7 @@ export function FieldForm({
   const t = labels[lang],
     finish = useContext(FieldMode);
   const [pending, setPending] = useState(capture.pending);
+  const [target, setTarget] = useState(capture.targets?.[0]);
   const [dirty, setDirty] = useState(false);
   useEffect(() => {
     if (!dirty) return;
@@ -126,7 +141,7 @@ export function FieldForm({
   const save = useMutation({
     networkMode: "always",
     gcTime: 0,
-    mutationFn: (data: FormData) => store(capture, data),
+    mutationFn: (data: FormData) => store(capture, data, target),
     onError: (error) => {
       if (error.message === "full") setPending(draftLimit);
     },
@@ -134,16 +149,40 @@ export function FieldForm({
   return (
     <section className="workspace">
       <h1>
-        {capture.target ? t.inspect + " · " + capture.target.code : t.field} ·{" "}
-        {capture.name}
+        {target ? t.inspect + " · " + target.code : t.field} · {capture.name}
       </h1>
       <p>{online ? t.online : t.offline}</p>
-      <p>{capture.target ? t.inspectionHint : t.hint}</p>
+      {capture.targets && capture.targets.length > 1 && (
+        <label>
+          {t.current}
+          <select
+            value={target?.assetId}
+            disabled={save.isPending}
+            onChange={(event) => {
+              const next = capture.targets?.find(
+                (asset) => asset.assetId === event.currentTarget.value,
+              );
+              if (!next || (dirty && !confirm(t.leave))) return;
+              save.reset();
+              setDirty(false);
+              setTarget(next);
+            }}
+          >
+            {capture.targets.map((asset, index) => (
+              <option key={asset.assetId} value={asset.assetId}>
+                {index + 1} · {asset.code}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+      <p>{target ? t.inspectionHint : t.hint}</p>
       <p>
         {t.pending} · {pending}/{draftLimit}
       </p>
       {pending >= draftLimit && <p role="alert">{t.full}</p>}
       <form
+        key={target?.assetId}
         autoComplete="off"
         onChange={() => {
           setDirty(true);
@@ -163,7 +202,7 @@ export function FieldForm({
       >
         <fieldset className="assetform" disabled={save.isPending}>
           {(dirty || pending < draftLimit) &&
-            (capture.target ? (
+            (target ? (
               <ObservationFields kind="inspections" lang={lang} />
             ) : (
               <AssetFields t={copy[lang]} />
@@ -190,7 +229,7 @@ export function FieldForm({
       {save.isError && save.error.message !== "full" && (
         <p role="alert">
           {save.error.message === "invalid"
-            ? capture.target
+            ? target
               ? t.inspectionCheck
               : t.check
             : save.error.name === "QuotaExceededError"
@@ -219,6 +258,7 @@ export function DraftQueue({
   const t = labels[lang],
     start = useContext(FieldMode);
   const scope = user + "/" + org.id;
+  const [round, setRound] = useState<InspectionTarget[]>([]);
   const [items, setItems] = useState<Item[] | null>(null);
   const upload = useRef<AbortController | null>(null);
   const [sending, setSending] = useState(false);
@@ -248,7 +288,7 @@ export function DraftQueue({
     gcTime: 0,
     mutationFn: async (
       op:
-        | { target?: InspectionTarget }
+        | { targets?: InspectionTarget[] }
         | "review"
         | { item: Item; send: boolean },
     ) => {
@@ -257,7 +297,7 @@ export function DraftQueue({
         const pending = await drafts.where({ scope }).count();
         if (pending >= draftLimit) throw Error("full");
         return () =>
-          start({ target: op.target, scope, key, name: org.name, pending });
+          start({ targets: op.targets, scope, key, name: org.name, pending });
       }
       if (op === "review") {
         const version = reviewVersion.current;
@@ -343,7 +383,10 @@ export function DraftQueue({
         {t.field}
       </button>
       {target && (
-        <button type="button" onClick={() => action.mutate({ target })}>
+        <button
+          type="button"
+          onClick={() => action.mutate({ targets: [target] })}
+        >
           {t.inspect} · {target.code}
         </button>
       )}
@@ -357,6 +400,52 @@ export function DraftQueue({
       >
         {items ? t.close : t.review}
       </button>
+      <details className="inspection-round">
+        <summary>
+          {t.round} · {round.length}/{draftLimit}
+        </summary>
+        <p>{t.select}</p>
+        <div className="actions">
+          <button
+            type="button"
+            disabled={
+              !target ||
+              round.length >= draftLimit ||
+              round.some((asset) => asset.assetId === target.assetId)
+            }
+            onClick={() => target && setRound([...round, target])}
+          >
+            {t.add}
+            {target && " · " + target.code}
+          </button>
+          <button
+            type="button"
+            className="primary"
+            disabled={!round.length}
+            onClick={() => action.mutate({ targets: round })}
+          >
+            {t.begin}
+          </button>
+        </div>
+        {round.length > 0 && (
+          <ol>
+            {round.map((asset) => (
+              <li key={asset.assetId}>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setRound(
+                      round.filter((item) => item.assetId !== asset.assetId),
+                    )
+                  }
+                >
+                  {t.removeAsset} · {asset.code}
+                </button>
+              </li>
+            ))}
+          </ol>
+        )}
+      </details>
       {retrying && <p role="status">{t.retry}</p>}
       {action.isError && (
         <p role="alert">
