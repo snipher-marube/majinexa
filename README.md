@@ -2,7 +2,16 @@
 
 MajiNexa helps water teams register infrastructure, record inspections, follow breakdowns and request maintenance. It combines an English and Kiswahili web client with a Django API and a spatial PostgreSQL database.
 
-**Development preview · Phase 8** — Open [Institutional report](docs/guide/field-guide.md#generate-an-institutional-report) under **Water assets** to review and print activity for a date range. Use [Compare areas](docs/guide/field-guide.md#compare-areas) to review service across imported boundaries. Choose [Service status](docs/guide/field-guide.md#check-service-status) under **Water assets** to filter the register and map. Select a state under [Incident reports](docs/guide/field-guide.md#review-incident-reports) to review matching breakdowns. Select a [maintenance state](docs/guide/field-guide.md#review-maintenance-performance) to find matching orders. Open **Work orders → Repair history** to review progress. Managers can record repairs and reopen completed work. Use synthetic data while institutional access, retention and recovery procedures are under review.
+**Development preview · Phase 8** — Use synthetic data while institutional access, retention and recovery procedures are under review.
+
+Under **Water assets**, choose a task.
+
+| Task | Where to start |
+| --- | --- |
+| Check the register and map | [Service status](docs/guide/field-guide.md#check-service-status) or [Compare areas](docs/guide/field-guide.md#compare-areas) |
+| Follow a breakdown or repair | [Incident reports](docs/guide/field-guide.md#review-incident-reports) or [Maintenance](docs/guide/field-guide.md#review-maintenance-performance) |
+| Print activity for a date range | [Institutional report](docs/guide/field-guide.md#generate-an-institutional-report) |
+| Download matching points as a manager | [Export assets](docs/guide/field-guide.md#export-assets) |
 
 [Handbook](docs/index.md) · [Field guide](docs/guide/field-guide.md) · [Kiswahili](docs/guide/kiswahili.md) · [API](docs/interoperability/api.md) · [Roadmap](ROADMAP.md)
 

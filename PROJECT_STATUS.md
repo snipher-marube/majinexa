@@ -1,6 +1,6 @@
 # Project status · 21 December 2026
 
-**Phase 8 is underway.** [PR #37](https://github.com/snipher-marube/majinexa/pull/37) merged geographic summaries. The [institutional report](docs/guide/field-guide.md#generate-an-institutional-report) covers recorded activity for an organization or selected area and UTC period. CSV and GeoJSON exports are next. Use synthetic data for evaluation.
+**Phase 8 is ready for review.** [PR #38](https://github.com/snipher-marube/majinexa/pull/38) merged institutional reporting. Managers can [export matching assets](docs/guide/field-guide.md#export-assets) across all register pages. Phase 9 starts with API compatibility and publication policy. Use synthetic data for evaluation.
 
 ## Available now
 
@@ -11,7 +11,7 @@
 
 ## What still needs decisions
 
-The browser uses register pages. The incremental feed is available to API clients. Offline inspection capture, independent verification of repairs and institutional exports are outstanding. Review role definitions, operational vocabulary, location disclosure, receipt retention, key rotation, device custody and recovery targets with the relevant owners before a pilot.
+The browser uses register pages. The incremental feed is available to API clients. Offline inspection capture, independent verification of repairs and institutional approval of export permissions are outstanding. Review role definitions, operational vocabulary, location disclosure, receipt retention, key rotation, device custody and recovery targets with the relevant owners before a pilot.
 
 ## Verification baseline
 

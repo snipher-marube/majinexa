@@ -338,6 +338,7 @@ test("viewer compares service counts without import controls", async ({
     "3",
     "4",
   ]);
+  await expect(page.locator(".asset-export")).toHaveCount(0);
   await expect(page.locator("input[type=file]")).toHaveCount(0);
   await page.getByText("Kiswahili").click();
   await page.setViewportSize({ width: 320, height: 720 });

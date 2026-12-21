@@ -73,3 +73,7 @@ Kifaa kilicho kwenye mpaka wa pamoja kinaweza kuhesabiwa katika maeneo yote mawi
 Chagua taasisi. Kwa ripoti ya eneo moja, [chagua mpaka](#linganisha-maeneo) kwanza. Fungua **Ripoti ya taasisi**, hakiki eneo, kisha chagua **Kuanzia** na **Hadi**. Bonyeza **Tengeneza ripoti**. Tarehe zote mbili zinajumuishwa kwa saa za UTC. Vichujio vya hali na viwianishi havitumiki.
 
 Ripoti hutumia tarehe za kurekodi ukaguzi na hitilafu na tarehe za kuunda maagizo ya kazi. Kila hitilafu iliyotatuliwa na kila agizo lililokamilika huhesabiwa mara moja katika kipindi hicho. Hakiki takwimu kisha chagua **Chapisha ripoti** au **Funga**.
+
+## Pakua vifaa
+
+Kama msimamizi, hakiki taasisi na vichujio vya eneo, huduma, hitilafu na matengenezo. Chagua **Pakua vifaa** kisha **Vifaa · CSV** au **Vifaa · GeoJSON**. Faili inajumuisha vifaa vinavyolingana kwenye kurasa zote na viwianishi kamili vya kila kifaa. Hifadhi faili kwenye kifaa kilichoidhinishwa na uwatumie walioidhinishwa pekee. Kwa mipaka ya maeneo, tumia **Mipaka ya kiutawala**.

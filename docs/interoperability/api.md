@@ -72,6 +72,8 @@ The base path is /api/v1/organizations/{organization_id}/assets/. All endpoints 
 | GET | boundaries/ | Administrative boundary metadata and service counts |
 | POST | boundaries/ | Import a GeoJSON collection |
 | GET | boundaries/{unit_id}/ | Retrieve one boundary collection |
+| GET | export/csv/ | Manager download of [asset rows](#asset-exports) |
+| GET | export/geojson/ | Manager download of [asset points](#asset-exports) |
 | GET | report/?start=2026-01-01&end=2026-01-31 | [Institutional report](#institutional-report) for members |
 | GET | changes/?after=0 | Current asset snapshots since a cursor |
 | GET | {asset_id}/history/ | Status and recorded time, newest first |
@@ -227,3 +229,11 @@ Organization members can request `GET /api/v1/organizations/{organization_id}/as
 Both dates are required in YYYY-MM-DD format. The interval begins at midnight UTC and ends just before the following midnight or at generation time for today. Invalid, reversed or future dates return 400. Inaccessible organizations and foreign boundaries return 404.
 
 The response includes organization, area, start, end, generated_at and the selected unit ID when supplied. Inspections and incidents use recorded_at. Orders use created_at. Resolved and completed count distinct incident and work order IDs with a matching update recorded during the period. No notes, coordinates or staff identifiers are included. [Print the report](../guide/field-guide.md#generate-an-institutional-report).
+
+## Asset exports
+
+Managers can request `GET /api/v1/organizations/{organization_id}/assets/export/csv/?status=limited` or `GET /api/v1/organizations/{organization_id}/assets/export/geojson/?status=limited`. The path selects the file type. Use the same unit, bbox, status, incident_status and repair_status filters as the register. Pagination does not apply. Invalid filters return 400 and inaccessible organizations or boundaries return 404.
+
+[CSV example](../examples/assets.csv) uses UTF-8 with a header for id, code, name, kind, status, updated_at, longitude and latitude. Import codes as text to preserve leading zeros. Formula-like names receive a leading apostrophe in CSV. [GeoJSON example](../examples/assets.geojson) uses a FeatureCollection with WGS84 Point coordinates in longitude, latitude order. The asset UUID is the feature ID. Properties retain the original name, code, kind, status and update timestamp.
+
+Empty matches yield a header or an empty collection. Both formats omit owner, operator, account identifiers and notes. [Download from the register](../guide/field-guide.md#export-assets).

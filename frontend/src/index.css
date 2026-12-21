@@ -828,3 +828,23 @@ footer span:before,
     padding: 0;
   }
 }
+.asset-export[open] {
+  flex-basis: 100%;
+}
+.asset-export p {
+  color: var(--muted);
+  font-size: 14px;
+}
+.asset-export a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 12px;
+  color: var(--blue);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.asset-export a:hover {
+  background: var(--ground);
+}

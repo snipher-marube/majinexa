@@ -1124,3 +1124,106 @@ def test_institutional_report(client, team):
     Membership.objects.create(organization=other, user=viewer, role="viewer")
     assert client.get(other_path, {**dates, "unit": unit}).status_code == 404
     assert client.get(other_path, dates).json()["incidents"] == 0
+
+
+def test_register_exports(client, team, monkeypatch):
+    import csv
+    import json
+    from io import StringIO
+
+    from .api import RegisterPage
+
+    org, other, viewer = team
+    base = url(org)
+    monkeypatch.setattr(RegisterPage, "page_size", 1)
+    name = '=1+2,"Kisima"\nMaji'
+    first = client.post(base, {**data, "name": name}).json()
+    client.post(base, {**data, "code": "BH-2", "status": "limited"})
+    assert upload(client, base + "boundaries/", area()).status_code == 201
+    unit = client.get(base + "boundaries/").json()["results"][0]["unit_id"]
+    root = base + first["id"] + "/"
+    report = client.post(
+        root + "incidents/",
+        {
+            "category": "leak",
+            "findings": "Private note",
+            "observed_at": "2025-03-01T00:00:00Z",
+        },
+    ).json()
+    assert (
+        client.post(
+            root + "work-orders/",
+            {
+                "priority": "routine",
+                "instructions": "Private note",
+                "incident_id": report["id"],
+            },
+        ).status_code
+        == 201
+    )
+    filters = {
+        "unit": unit,
+        "status": "working",
+        "bbox": "36,-2,37,0",
+        "incident_status": "reported",
+        "repair_status": "requested",
+    }
+
+    def fetch(ext, params):
+        response = client.get(
+            base + "export/" + ext + "/",
+            params,
+            HTTP_ACCEPT="text/csv" if ext == "csv" else "application/geo+json",
+        )
+        assert response.status_code == 200
+        assert "no-store" in response["Cache-Control"]
+        assert (
+            response["Content-Disposition"]
+            == f'attachment; filename="majinexa-assets.{ext}"'
+        )
+        assert response["Content-Type"].startswith(
+            "text/csv" if ext == "csv" else "application/geo+json"
+        )
+        content = b"".join(response.streaming_content).decode()
+        assert "Private note" not in content
+        return (
+            list(csv.DictReader(StringIO(content)))
+            if ext == "csv"
+            else json.loads(content)["features"]
+        )
+
+    assert len(client.get(base).json()["results"]) == 1
+    for ext in ["csv", "geojson"]:
+        assert len(fetch(ext, {})) == 2
+        assert fetch(ext, {"status": "down"}) == []
+        assert (
+            client.get(base + "export/" + ext + "/", {"bbox": "bad"}).status_code == 400
+        )
+        assert client.get(url(other) + "export/" + ext + "/").status_code == 404
+    (row,) = fetch("csv", filters)
+    (point,) = fetch("geojson", filters)
+    assert row["id"] == point["id"] == first["id"]
+    assert row["name"] == "'" + name and point["properties"]["name"] == name
+    assert point["geometry"] == {
+        "type": "Point",
+        "coordinates": [data["longitude"], data["latitude"]],
+    }
+    assert set(row) == {
+        "id",
+        "code",
+        "name",
+        "kind",
+        "status",
+        "longitude",
+        "latitude",
+        "updated_at",
+    }
+    assert set(point["properties"]) == {"name", "kind", "code", "status", "updated_at"}
+    client.force_login(viewer)
+    Membership.objects.create(organization=other, user=viewer, role="manager")
+    for ext in ["csv", "geojson"]:
+        assert client.get(base + "export/" + ext + "/").status_code == 404
+        assert (
+            client.get(url(other) + "export/" + ext + "/", {"unit": unit}).status_code
+            == 404
+        )
