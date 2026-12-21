@@ -12,6 +12,7 @@ MajiNexa helps a water team answer three questions. Which assets are operating? 
 | --- | --- | --- |
 | Try the app for the first time | [Install and sign in](development/setup.md) | [Practice with a sample borehole](guide/field-guide.md) |
 | Use the register in Kiswahili | [Mwongozo wa matumizi](guide/kiswahili.md) | [Roles and accounts](guide/roles.md) |
+| Check a repair | [Follow linked orders](guide/field-guide.md#check-linked-work) | [Review role permissions](guide/roles.md) |
 | Work without a connection | [Prepare field mode](guide/field-guide.md#collect-new-assets-offline) | [Protect unsent drafts](architecture/offline-first.md#device-limits) |
 | Recover an account | [Operator verification](development/setup.md#account-recovery) | [Privacy and shared devices](security/privacy.md) |
 | Develop or integrate | [Architecture](architecture/overview.md) | [API reference](interoperability/api.md) and [tests](development/testing.md) |

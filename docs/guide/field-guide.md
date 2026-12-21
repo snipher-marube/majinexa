@@ -115,3 +115,12 @@ Members can see **Assigned to you** on their own orders. Assignment grants no ex
 3. Check the newest entry. If another manager changed the order, review the assignment and latest update before retrying.
 
 Choose **Reopen · In progress** and explain why if completed work needs another visit. Completion leaves the linked breakdown and asset status unchanged. Confirm service separately before updating either record.
+
+## Check linked work
+
+1. Open **Breakdown reports** on the asset. Choose **View linked work orders** under a report. The report number above the results identifies the filter. An empty list means no orders link to this report.
+2. Expand **Repair history**. Managers can match **Assignment revision** to the numbered entry in [assignment history](#assign-a-work-order). Revision zero means nobody has made a manual assignment yet. Membership removal can clear a grant without another manual revision.
+3. **Recorded by** identifies the account that saved the note. Confirm who performed the repair separately.
+4. Choose the **Breakdown report** number on the order to [check incident progress](#track-a-breakdown). Use **Show all breakdowns** and **Show all work orders** to clear the respective filters.
+
+Viewing linked orders leaves the creation form unchanged. To create a linked order, choose [Plan work for this report](#create-a-work-order).

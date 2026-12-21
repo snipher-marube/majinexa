@@ -1,6 +1,6 @@
 # Project status · 21 December 2026
 
-**Phase 7 is in progress.** [PR #29](https://github.com/snipher-marube/majinexa/pull/29) merged assignment. Repair tracking and per-order history are ready for review. Operational accountability is next. This checkout is for local evaluation with synthetic records.
+**Phase 7 is ready for review.** [PR #30](https://github.com/snipher-marube/majinexa/pull/30) merged repair tracking. Members can follow breakdowns to work orders and back. Managers can trace repair entries to the recorder and manual assignment revision. Next come Phase 8 infrastructure functionality indicators. Use synthetic records for local evaluation.
 
 ## Available now
 

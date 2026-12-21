@@ -55,6 +55,8 @@ test("mobile registration and status history in both languages", async ({
         note: "Pump serviced",
       });
       const event = {
+        actor_id: "demo",
+        assignment_revision: 1,
         revision: 1,
         status: body.status,
         note: body.note,
@@ -297,6 +299,13 @@ test("mobile registration and status history in both languages", async ({
   await work.getByRole("button", { name: "Breakdown report #1" }).click();
   await source;
   await expect(incident.getByText("Split pipe")).toBeVisible();
+  await expect(repair.getByText(/Recorded by · demo/)).toBeVisible();
+  const linked = page.waitForRequest((r) =>
+    r.url().includes("/work-orders/?page=1&incident_id=1"),
+  );
+  await incident.getByText("View linked work orders").click();
+  await linked;
+  await work.getByText("Show all work orders").click();
   await incident.getByRole("button", { name: "Show all breakdowns" }).click();
   await page.getByText("Kiswahili").click();
   await expect(work.locator("li").last()).toContainText("Dharura");

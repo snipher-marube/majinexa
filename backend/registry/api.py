@@ -399,9 +399,10 @@ class WorkOrderData(serializers.ModelSerializer):
 
 @method_decorator(never_cache, name="dispatch")
 @extend_schema_view(
+    get=extend_schema(parameters=[OpenApiParameter("incident_id", int)]),
     post=extend_schema(
         parameters=[KEY_HEADER], responses={201: WorkOrderData, 409: dict}
-    )
+    ),
 )
 class WorkOrders(generics.ListCreateAPIView):
     serializer_class = WorkOrderData
@@ -412,11 +413,13 @@ class WorkOrders(generics.ListCreateAPIView):
             visible_assets(self.request, self.kwargs["organization_id"]),
             pk=self.kwargs["asset_id"],
         )
-        return (
-            WorkOrder.objects.filter(asset=asset)
-            .select_related("assignee__user")
-            .order_by("-pk")
-        )
+        orders = WorkOrder.objects.filter(asset=asset)
+        if "incident_id" in self.request.query_params:
+            target = serializers.IntegerField(
+                min_value=1, max_value=2147483647
+            ).run_validation(self.request.query_params["incident_id"])
+            orders = orders.filter(incident_id=target)
+        return orders.select_related("assignee__user").order_by("-pk")
 
     @transaction.atomic
     def create(self, request, *args, **kwargs):

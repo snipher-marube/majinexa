@@ -626,6 +626,10 @@ def test_work_orders(client, team):
     standalone = client.post(
         path, {"priority": "routine", "instructions": "Inspect pump"}
     )
+    assert client.get(path, {"incident_id": incident["id"]}).json()["results"] == [
+        first.json()
+    ]
+    assert client.get(path, {"incident_id": 0}).status_code == 400
     assert standalone.status_code == 201 and standalone.json()["incident_id"] is None
     assert client.get(url(org)).json()["results"] == [asset]
     assert Incident.objects.get().revision == 0
@@ -826,6 +830,9 @@ def test_repair_timeline(client, team):
     )
     assert Incident.objects.get().revision == 0
     assert client.get(url(org)).json()["results"] == [asset]
+    audit = client.get(path).json()["results"][0]
+    assert audit["actor_id"] == str(RepairUpdate.objects.get(revision=4).actor_id)
+    assert audit["assignment_revision"] == 1
     wrong = path.replace(asset["id"], str(uuid4()))
     assert client.get(wrong).status_code == 404
     assert client.post(wrong, body).status_code == 404
@@ -835,7 +842,7 @@ def test_repair_timeline(client, team):
     assert "no-store" in response["Cache-Control"]
     rows = response.json()["results"]
     assert [row["revision"] for row in rows] == [4, 3, 2, 1]
-    assert "actor_id" not in rows[0]
+    assert "actor_id" not in rows[0] and "assignment_revision" not in rows[0]
     assert client.post(path, body).status_code == 403
     foreign = path.replace(url(org), url(other))
     assert client.get(foreign).status_code == 404

@@ -9,7 +9,8 @@ Start with the organization selector. A person can manage one organization and h
 | Register assets, collect drafts and change asset status | No | Yes |
 | Record inspections, report incidents and update progress | No | Yes |
 | Create work orders or import boundaries | No | Yes |
-| Read repair history | Yes | Yes |
+| Read repair notes and follow linked orders | Yes | Yes |
+| See recorder IDs and assignment revisions in repair history | No | Yes |
 | Record or reopen repairs | No | Yes |
 | Assign work and read assignment reasons | No | Yes |
 | See whether an order is assigned to you | Yes | Yes |

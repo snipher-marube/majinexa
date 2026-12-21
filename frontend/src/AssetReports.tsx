@@ -108,6 +108,7 @@ const incidents = {
 export default function AssetReports({
   kind,
   onOrder,
+  onRelated,
   source = null,
   clearSource,
   url,
@@ -116,6 +117,7 @@ export default function AssetReports({
 }: {
   source?: number | null;
   clearSource?: () => void;
+  onRelated?: (id: number) => void;
   onOrder?: (id: number) => void;
   kind: "inspections" | "incidents";
   url: string;
@@ -312,6 +314,13 @@ export default function AssetReports({
                     refresh={() => history.refetch()}
                   />
                 )}
+              {onRelated && (
+                <button type="button" onClick={() => onRelated(row.id)}>
+                  {lang === "en"
+                    ? "View linked work orders"
+                    : "Angalia maagizo ya kazi yanayohusiana"}
+                </button>
+              )}
               {manager && onOrder && (
                 <button type="button" onClick={() => onOrder(row.id)}>
                   {lang === "en"
