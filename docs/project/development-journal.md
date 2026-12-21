@@ -473,3 +473,11 @@ The owner approved v0.1.0-alpha.1 from 0d6eea9. Published the prerelease and ver
 Added a shared Nginx limit matching the existing average login rate. Ruff and the loopback HTTPS check passed. The second worker returned 429 after ten immediate requests on the first, other routes remained available and a later request succeeded. Next verify shared addresses and multi-instance behavior in the proposed hosting environment.
 
 Suggested commit — security: share login throttling across Nginx workers
+
+## 2026-12-21 — Bilingual field keyboard navigation
+
+Exercise the path between work orders, linked breakdowns and unfiltered results in Chromium at 320 CSS pixels. Verify stable keyboard focus and translated accessible names using synthetic viewer data. Keep physical-device and screen-reader validation open.
+
+Reproduced focus loss in both languages when clearing a breakdown filter. Restored focus to the summary and named the work order results region. All 12 map browser tests passed on an isolated Vite port, including both keyboard routes at 320 pixels. Physical phone and screen reader checks remain open.
+
+Suggested commit — fix: preserve keyboard focus across linked field records

@@ -1,4 +1,5 @@
 # Unreleased
+- Return keyboard focus to the breakdown summary after clearing a filter and name the work order results region in both languages.
 - Added shared login throttling to the Nginx example and a two-worker HTTPS regression check.
 
 # [v0.1.0-alpha.1](https://github.com/snipher-marube/majinexa/releases/tag/v0.1.0-alpha.1) · 21 December 2026

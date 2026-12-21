@@ -19,6 +19,17 @@ The sign-in checks used synthetic session and service responses in Linux Chromiu
 
 Orca output was inspected as text. Pronunciation, audio clarity and touch navigation still need user review. These checks cover selected tasks and do not establish accessibility conformance.
 
+## Linked breakdowns and work orders
+
+On 21 December 2026, Playwright exercised synthetic viewer records in Chromium at 320 by 720 CSS pixels. Both languages lost focus when the **Show all breakdowns** button disappeared. Focus now returns to the open breakdown summary. The work order results have a translated region name.
+
+1. Select an asset with a work order linked to a breakdown. Activate **Work orders** or **Maagizo ya kazi** with Enter.
+2. From the open summary, press Tab to reach the linked report. Press Enter to open it, then Enter again on **Show all breakdowns** or **Onyesha hitilafu zote**.
+3. Confirm focus returns to **Breakdown reports** or **Ripoti za hitilafu**. Tab through the incident history to **View linked work orders** or **Angalia maagizo ya kazi yanayohusiana**.
+4. Press Enter. Focus moves to the named work order results. Tab to the button that clears the filter, press Enter and check that the results retain focus.
+
+Repeat with `pnpm exec playwright test e2e/map.spec.ts -g "keyboard follows"` from the frontend directory. Both routes passed without horizontal page overflow. The automated checks cover browser focus and accessible names. Speech and touch navigation require separate device tests.
+
 ## Repeat and extend
 
 From the frontend directory with the [test environment](testing.md) available, run `pnpm exec playwright test e2e/home.spec.ts`. For manual checks use a fresh browser profile, synthetic records and a screen reader. Keep real session details out of recordings.
