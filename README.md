@@ -2,7 +2,7 @@
 
 MajiNexa helps water teams register infrastructure, record inspections, follow breakdowns and request maintenance. It combines an English and Kiswahili web client with a Django API and a spatial PostgreSQL database.
 
-**Development preview · Phase 9** — Read the [API compatibility and publication policy](docs/interoperability/api-policy.md) before planning an integration. Use synthetic data while institutional access, retention and recovery procedures are under review.
+**Development preview · Phase 9** — Read the [API compatibility and publication policy](docs/interoperability/api-policy.md) and [WPdx compatibility assessment](docs/interoperability/wpdx.md) before planning an integration. Use synthetic data while institutional access, retention and recovery procedures are under review.
 
 Under **Water assets**, choose a task.
 

@@ -21,6 +21,7 @@ MajiNexa helps a water team answer three questions. Which assets are operating? 
 | Check a repair | [Follow linked orders](guide/field-guide.md#check-linked-work) | [Review role permissions](guide/roles.md) |
 | Work without a connection | [Prepare field mode](guide/field-guide.md#collect-new-assets-offline) | [Protect unsent drafts](architecture/offline-first.md#device-limits) |
 | Recover an account | [Operator verification](development/setup.md#account-recovery) | [Privacy and shared devices](security/privacy.md) |
+| Assess WPdx exchange | [Compatibility and gaps](interoperability/wpdx.md) | [Field crosswalk](examples/wpdx-crosswalk.csv) |
 | Review an API change | [Compatibility and publication](interoperability/api-policy.md) | [Exchange planning](interoperability/integration-strategy.md) |
 | Develop or integrate | [Architecture](architecture/overview.md) | [API reference](interoperability/api.md) and [tests](development/testing.md) |
 | Operate a development instance | [Service checks](deployment/operations.md) | [Troubleshooting](development/troubleshooting.md) and [recovery rehearsal](deployment/backup-recovery.md) |

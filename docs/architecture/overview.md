@@ -20,6 +20,8 @@ flowchart TB
 
 The [v1 policy](../interoperability/api-policy.md) covers the HTTP contract, offline retry behavior, report definitions and downloadable file layouts. Review changes against both the generated schema and client behavior.
 
+For exchange, distinguish the current asset record from an observation at a specific time. The [WPdx assessment](../interoperability/wpdx.md) explains which visit facts require additional evidence.
+
 ## Where to look in the code
 
 | Concern | Entry points relative to repository root |

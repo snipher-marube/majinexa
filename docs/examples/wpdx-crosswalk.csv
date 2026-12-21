@@ -1,0 +1,27 @@
+wpdx_field,requirement,majinexa_candidate,decision,review
+#lat_deg,required,latitude,conditional,Verify original coordinate precision and disclosure approval
+#lon_deg,required,longitude,conditional,Verify original coordinate precision and disclosure approval
+#status_id,required,,missing,Collect explicit visit water presence
+#report_date,required,Inspection.observed_at,conditional,Use the same assessment and confirmed local collection date
+#source,required,Organization.name,conditional,Confirm the collecting organization for this visit
+#water_source,one_of,Asset.kind,conditional,Confirm borehole or well or spring as the source
+#water_tech,one_of,,missing,Record delivery technology separately
+#country_id,optional,,missing,Obtain verified country code
+#adm1,optional,AdministrativeUnit.name,conditional,Verify first level and resolve overlaps
+#adm2,optional,AdministrativeUnit.name,conditional,Verify second level and resolve overlaps
+#adm3,optional,AdministrativeUnit.name,conditional,Verify third level and resolve overlaps
+#activity_id,optional,Asset.id,conditional,Confirm provider identifier and disclosure policy
+#scheme_id,optional,,missing,Collect scheme identifier
+#install_year,optional,,missing,Obtain installation history
+#installer,optional,,missing,Obtain installer record
+#rehab_year,optional,,missing,Confirm rehabilitation event
+#rehabilitator,optional,,missing,Verify organization performing rehabilitation
+#management,optional,,missing,Classify management arrangement independently
+#pay,optional,,missing,Collect payment arrangements
+#status,optional,Inspection.condition,conditional,Check same visit and condition vocabulary
+#orig_lnk,optional,,withhold,Only an approved public URL qualifies
+#photo_lnk,optional,,withhold,No approved public photograph
+#fecal_coliform_presence,optional,,missing,Requires laboratory or field test evidence
+#fecal_coliform_value,optional,,missing,Requires quantified test results
+#subjective_quality,optional,,missing,Collect quality perception separately
+#notes,optional,Inspection.findings,withhold,Exclude unrestricted free text

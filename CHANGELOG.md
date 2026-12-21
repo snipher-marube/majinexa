@@ -2,6 +2,7 @@
 Planning and discovery started.
 
 ## 2026-12-21
+- Assessed the [January 2021 WPdx standard](docs/interoperability/wpdx.md) against register exports and added a field crosswalk and synthetic visit examples.
 - Documented [v1 compatibility, migration and publication decisions](docs/interoperability/api-policy.md). Existing routes and payloads are unchanged.
 - Added manager downloads for CSV and GeoJSON asset points across all matching register pages.
 - Added a printable institutional report for inspections, breakdowns, resolutions, work orders and completions recorded in a UTC date range.

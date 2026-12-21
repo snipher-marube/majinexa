@@ -1,6 +1,6 @@
 # Project status · 21 December 2026
 
-**Phase 9 is underway.** [PR #39](https://github.com/snipher-marube/majinexa/pull/39) completed Phase 8 with filtered asset exports. The [API compatibility and publication policy](docs/interoperability/api-policy.md) is ready for review. Next assess Water Point Data Exchange compatibility using synthetic examples.
+**Phase 9 is underway.** [PR #40](https://github.com/snipher-marube/majinexa/pull/40) merged the v1 policy. The [WPdx assessment](docs/interoperability/wpdx.md) found partial field compatibility. Automated submission remains unsupported. Next design an external adapter using synthetic data.
 
 ## Available now
 
