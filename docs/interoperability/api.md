@@ -16,7 +16,7 @@ For a configured checkout, run `uv sync --locked`, restart with `make dev` and [
 
 Try **GET /api/v1/organizations/** in Swagger UI. Choose **Try it out**, then **Execute**. Use a returned organization ID to explore the register. Swagger sends real requests with the current session. Use synthetic records when testing changes. Viewing an operation grants no additional access.
 
-All three routes require an active session. If you receive 403, sign in again on the same hostname and reload the documentation. Avoid switching between localhost and 127.0.0.1. Vite proxies these paths to Django, which also serves them directly on port 8000 by default. Keep trailing slashes.
+All three routes require an active session. Open Swagger or ReDoc through the frontend on port 5173. When signed out, you will return to the viewer after signing in. Django alone on port 8000 does not serve the sign-in screen. A direct schema download still returns 403 without a session. Sign in on the same hostname and retry. Cookies for localhost and 127.0.0.1 are separate.
 
 The application links download both file formats. Importing the contract into another tool does not transfer the browser session. Follow [session setup](#institutional-sessions) for authenticated calls. Close documentation tabs after use, especially on shared devices.
 

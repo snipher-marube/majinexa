@@ -36,7 +36,7 @@ test("institutional sign-in and logout", async ({ page }) => {
       ? route.fulfill({ json: { user_id: "demo" } })
       : route.fulfill({ status: 403 });
   });
-  await page.goto("/");
+  await page.goto("/?next=https://example.org");
   await page.getByLabel("Username").fill("demo");
   await page.getByLabel("Password").fill("fake");
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
@@ -157,4 +157,31 @@ test("private activity opens on request and switches language", async ({
   await expect(
     page.getByText("Msimamizi alibadilisha nenosiri lako"),
   ).toHaveCount(0);
+});
+
+test("sign-in returns to the requested API viewer", async ({ page }) => {
+  await page.route("**/api/v1/session/", (route) =>
+    route.fulfill({ status: 403 }),
+  );
+  await page.route("**/api/v1/ready/", (route) =>
+    route.fulfill({ json: { status: "ready" } }),
+  );
+  await page.route("**/api/v1/session/csrf/", (route) =>
+    route.fulfill({
+      status: 204,
+      headers: { "Set-Cookie": "csrftoken=test; Path=/" },
+    }),
+  );
+  await page.route("**/api/v1/session/login/", (route) =>
+    route.fulfill({ status: 204 }),
+  );
+  await page.route(
+    (url) => url.pathname === "/api/docs/",
+    (route) => route.fulfill({ body: "Swagger UI" }),
+  );
+  await page.goto("/?next=/api/docs/");
+  await page.getByLabel("Username").fill("demo");
+  await page.getByLabel("Password").fill("test");
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page).toHaveURL("/api/docs/");
 });

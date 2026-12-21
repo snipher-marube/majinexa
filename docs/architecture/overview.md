@@ -23,6 +23,7 @@ Django serves [interactive documentation](../interoperability/api.md#interactive
 The [v1 policy](../interoperability/api-policy.md) covers the HTTP contract, offline retry behavior, report definitions and downloadable file layouts. Review changes against both the generated schema and client behavior.
 
 For exchange, distinguish the current asset record from an observation at a specific time. The [WPdx assessment](../interoperability/wpdx.md) explains which visit facts require additional evidence.
+The [local WPdx adapter](../interoperability/wpdx.md#local-adapter) accepts scoped visit evidence in memory. It has no register query or delivery channel.
 
 ## Where to look in the code
 

@@ -33,3 +33,11 @@ For optional fields, keep physical condition (`#status`) separate from water pre
 1. Recheck the target standard and [WPdx submission guidance](https://www.waterpointdata.org/share-data/). Confirm eligible infrastructure, the observation key, field timezone, coordinate precision and vocabulary with the collector.
 2. Rehearse the synthetic cases locally. Keep a reason for each held record, compare input and output counts and verify that retries preserve visit history. A future adapter needs a separate reviewed design for missing evidence.
 3. Follow the [publication policy](api-policy.md#publication-decisions). The [WPdx provider agreement](https://www.waterpointdata.org/share-data/) describes CC BY 4.0 licensing for previously unpublished contributions. Obtain an explicit decision on rights, attribution and precise location disclosure before sharing anything. Keep the [manager export](../guide/field-guide.md#export-assets) private by default.
+
+## Local adapter
+
+Run `uv run pytest backend/registry/test_wpdx.py` from the repository root. The test compares candidate rows with the two synthetic visits above. No database, network connection or export permission is used by the mapper.
+
+Call `registry.wpdx.rehearse` with one batch of typed visits from one provider and organization. Supply verified WGS84 coordinates, the local time with its confirmed offset and an explicit water observation. The caller must verify precision, vocabulary and identity before mapping. The adapter uses the local calendar date and preserves each distinct observation key.
+
+A blank key stops the batch. Conflicting versions hold the entire key for review. Missing evidence holds the key with the first reason. Count candidate rows plus held keys plus extra occurrences of keys to reconcile the input total. Deduplication applies within one batch only. Persistent reconciliation and disclosure approval remain prerequisites for partner delivery.

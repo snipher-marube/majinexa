@@ -314,3 +314,13 @@ Added signed-in Swagger UI, ReDoc and schema routes in backend/config, a local R
 Passed uv run pytest (56), mypy, Ruff, 26 Vitest and 17 Chromium tests, production build and strict handbook build with 48 pages and no broken internal links. A separate live Django browser test verified Swagger GET organizations, ReDoc rendering and both downloads. The generated YAML matched the Phase 8 contract byte for byte. The untracked schema.yml was unchanged. Swagger writes use the active account. Next design the external adapter.
 
 Suggested commit — feat: add authenticated Swagger UI, ReDoc and OpenAPI downloads
+
+## 2026-12-21 — Documentation sign-in and Phase 9 visit mapping
+
+Plan to return signed-out readers to either viewer after sign-in, reject arbitrary return URLs and retain protected downloads. Exercise a local WPdx adapter with synthetic evidence, missing fields and replay conflicts. Keep partner transmission disabled.
+
+Django now redirects anonymous viewers to the frontend. Only the two viewer paths can be resumed. Schema downloads still require a session. The mapper reconciles one synthetic batch, holds conflicting revisions and preserves local dates. Cross-batch reconciliation and publication controls remain open. No new dependencies or migrations.
+
+Passed 58 backend tests, Ruff, mypy, 26 frontend unit tests, lint, build and 17 Chromium tests on an alternate port. The proxy test requires CI configuration and was skipped locally.
+
+Suggested commit — fix documentation sign-in and rehearse WPdx visit mapping

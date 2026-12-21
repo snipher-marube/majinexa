@@ -127,7 +127,8 @@
 - [x] Define [external API compatibility and publication policy](docs/interoperability/api-policy.md).
 - [x] [Water Point Data Exchange compatibility assessment](docs/interoperability/wpdx.md).
 - [x] [Signed-in Swagger UI, ReDoc and downloadable OpenAPI](docs/interoperability/api.md#interactive-documentation).
-- [ ] External integration adapters.
+- [x] [Local WPdx adapter for synthetic visits](docs/interoperability/wpdx.md#local-adapter).
+- [ ] Partner delivery pending evidence, publication controls and approval.
 - [ ] Open data publication controls.
 - [ ] Data portability.
 - [ ] Institutional identity federation assessment.

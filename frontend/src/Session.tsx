@@ -79,6 +79,11 @@ export default function Session({ lang }: { lang: "en" | "sw" }) {
       });
       if (response.ok) {
         form.reset();
+        const next = new URLSearchParams(window.location.search).get("next");
+        if (!signed && (next === "/api/docs/" || next === "/api/redoc/")) {
+          window.location.replace(next);
+          return;
+        }
         client.clear();
       } else
         setError(

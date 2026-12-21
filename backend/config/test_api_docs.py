@@ -5,8 +5,12 @@ from accounts.models import User
 @pytest.mark.django_db
 def test_reference_requires_session(client):
     paths = ["/api/docs/", "/api/redoc/", "/api/schema/"]
-    for path in paths:
-        assert client.get(path).status_code == 403
+    for path in paths[:2]:
+        response = client.get(path)
+        assert response.status_code == 302
+        assert response.url == "/?next=" + path
+        assert "no-store" in response["Cache-Control"]
+    assert client.get(paths[2]).status_code == 403
     client.force_login(User.objects.create_user(username="reader"))
     for path in paths:
         response = client.get(path)
