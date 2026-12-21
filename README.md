@@ -23,7 +23,7 @@ MajiNexa connects a water point on a map to the people responsible for its maint
 
 **Development preview · Phase 10.** Use synthetic data. [Production readiness](docs/deployment/production.md), [privacy review](docs/security/data-protection.md) and [deployment-scale recovery validation](docs/deployment/backup-recovery.md) remain open.
 
-Download the checksummed **alpha-preview** bundle from a successful [Foundation run](https://github.com/snipher-marube/majinexa/actions/workflows/check.yml). See [preview verification and release drafts](docs/deployment/production.md#prepare-an-alpha-preview).
+Download the first public prerelease [v0.1.0-alpha.1](https://github.com/snipher-marube/majinexa/releases/tag/v0.1.0-alpha.1). For newer development builds, download the checksummed **alpha-preview** bundle from a successful [Foundation run](https://github.com/snipher-marube/majinexa/actions/workflows/check.yml). See [preview verification and release drafts](docs/deployment/production.md#prepare-an-alpha-preview).
 
 [![Desktop water asset register with synthetic service records](docs/guide/images/register-desktop.png)](docs/guide/field-guide.md)
 
@@ -56,6 +56,7 @@ Open [the app](http://127.0.0.1:5173) and check [database readiness](http://127.
 | `make dev` | Start the database, apply migrations and run both servers |
 | `make backend` / `make frontend` | Start Django and Vite in separate terminals |
 | `make pwa` | Preview the production web client on port 4178 with Django running |
+| `make login-limit-check` | [Test the shared login limit](docs/deployment/production.md#shared-login-limit) with Nginx and OpenSSL |
 | `make deploy-check` | Check [injected production settings](docs/deployment/production.md) without starting services |
 | `make release-image-check` | [Scan the selected database image](docs/security/dependencies.md#repeat-the-checks) and block release on high or critical findings |
 | `make alpine-recovery-check` | Build, restore and scan the [isolated Alpine candidate](docs/security/dependencies.md#alpine-evaluation) |

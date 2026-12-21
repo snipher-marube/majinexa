@@ -1,5 +1,9 @@
 # Unreleased
-Planning and discovery started.
+- Added shared login throttling to the Nginx example and a two-worker HTTPS regression check.
+
+# [v0.1.0-alpha.1](https://github.com/snipher-marube/majinexa/releases/tag/v0.1.0-alpha.1) · 21 December 2026
+
+First public development preview for synthetic data.
 
 ## 2026-12-21
 - Added versioned alpha bundles and owner-triggered draft prereleases. Fresh Alpine candidates use ICU and verify sorting and installed extensions during recovery.
