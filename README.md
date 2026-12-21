@@ -35,6 +35,7 @@ MajiNexa connects a water point on a map to the people responsible for its maint
 | Try a field visit | [Training borehole](docs/guide/first-session.md) | [Status meanings](docs/guide/glossary.md) |
 | Manage a water team | [Roles and permissions](docs/guide/roles.md) | [Reports and downloads](docs/guide/reports.md) |
 | Build an integration | [First API request](docs/interoperability/first-request.md) | [API compatibility](docs/interoperability/api-policy.md) and [WPdx](docs/interoperability/wpdx.md) |
+| Review digital public good readiness | [DPG Standard assessment](docs/dpg/compliance-matrix.md) | [Outstanding actions](docs/dpg/readiness.md) |
 | Assess a pilot | [Proposed exercise](docs/institutional-co-design/pilot-strategy.md) | [Evidence and gaps](docs/dpg/evidence-register.md) |
 
 ## Start locally

@@ -145,7 +145,8 @@
 - [ ] Remediate remaining container findings and verify migration from existing volumes.
 - [x] [Rehearse backup and recovery with measured results](docs/deployment/backup-recovery.md#measured-results).
 - [ ] Validate deployment-scale restoration with an independent operator and agreed recovery targets.
-- [ ] Complete an evidence-based DPG Standard assessment.
+- [x] [Assess the core software against DPG Standard v1.1.6](docs/dpg/compliance-matrix.md).
+- [ ] Resolve ownership, privacy, content safety and safeguarding gaps before considering submission.
 - [ ] Complete the production readiness review and resolve release blockers.
 
 ### Phase 11 — Pilot and institutional co-design

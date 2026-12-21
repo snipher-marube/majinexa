@@ -81,4 +81,5 @@ MajiNexa has no approved production deployment or verified institutional pilot.
 
 - [Identify data protection risks](security/data-protection.md)
 - [Review deployment requirements](deployment/production.md)
+- [Review the DPG Standard assessment](dpg/compliance-matrix.md)
 - [Check the evidence register](dpg/evidence-register.md)
