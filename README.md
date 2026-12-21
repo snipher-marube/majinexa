@@ -21,7 +21,7 @@
 
 MajiNexa connects a water point on a map to the people responsible for its maintenance. Register a borehole, record an inspection, report a leak and follow a work order through completion. Teams record service restoration separately so a closed order cannot silently change the reported water supply.
 
-**Development preview · Phase 10.** Use synthetic data. [Production readiness](docs/deployment/production.md), [privacy review](docs/security/data-protection.md) and [database recovery](docs/deployment/backup-recovery.md) remain open.
+**Development preview · Phase 10.** Use synthetic data. [Production readiness](docs/deployment/production.md), [privacy review](docs/security/data-protection.md) and [deployment-scale recovery validation](docs/deployment/backup-recovery.md) remain open.
 
 [![Desktop water asset register with synthetic service records](docs/guide/images/register-desktop.png)](docs/guide/field-guide.md)
 
@@ -55,6 +55,7 @@ Open [the app](http://127.0.0.1:5173) and check [database readiness](http://127.
 | `make pwa` | Preview the production web client on port 4178 with Django running |
 | `make db` / `make stop-db` | Start or stop PostGIS while keeping the data volume |
 | `make docs` | Browse the handbook on [port 8001](http://127.0.0.1:8001) |
+| `make recovery-check` | [Rehearse synthetic database backup, upgrade and rollback](docs/deployment/backup-recovery.md) |
 | `make docs-check` | Build the handbook and verify links, images and logo consistency |
 
 ## Try one complete workflow

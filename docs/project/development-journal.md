@@ -407,3 +407,13 @@ Reused the application logo in the README, header and favicon. Added responsive 
 Verified the isolated documentation build, 3,980 internal references across 57 pages and negative tests for a missing image, fragment and version escape. Chromium checked navigation, English and Kiswahili search and layouts down to 320 pixels. The final home page layout audit reported zero findings at four widths. Next resume the backup and recovery rehearsal.
 
 Suggested commit — docs: brand and reorganize the MajiNexa handbook and verify links in CI
+
+## 2026-12-21 — Phase 10 recovery rehearsal
+
+Plan a synthetic logical backup on the pinned PostgreSQL 17 and PostGIS 3.5 image. Restore into isolated, empty PostgreSQL 18 and 17 clusters. Measure timing and archive size, compare migrations and application data, exercise spatial access and write replay, and confirm a failed archive cannot be accepted. Keep working databases and existing volumes outside the exercise.
+
+Added make recovery-check and a CI step using disposable offline containers and an in-memory archive. All 17 account and registry models were populated. The 96,067-byte backup took 0.23 seconds. Restores took 0.38 seconds on PostgreSQL 18 and 0.44 seconds on PostgreSQL 17, excluding provisioning and checks. Both matched the 32 migration identifiers and application records. Role, spatial, replay, linked work and fresh write checks passed. A truncated archive failed verification. Neither restored copy included a deliberate later source write.
+
+Ruff and strict handbook checks passed. No new dependencies, existing database changes or live backup. Deployment-scale timing, external roles, protected archive storage and independent review remain open. Next assess DPG evidence.
+
+Suggested commit — ops: rehearse synthetic PostGIS backup, upgrade and rollback
