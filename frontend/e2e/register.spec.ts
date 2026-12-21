@@ -169,7 +169,15 @@ test("mobile registration and status history in both languages", async ({
         results: [{ created_at: "2026-12-20T00:00:00Z", status: asset.status }],
       });
     if (request.method() === "GET")
-      return send({ count: created ? 1 : 0, results: created ? [asset] : [] });
+      return send({
+        incident_counts: {
+          reported: incidents.length - updates.length,
+          in_progress: 0,
+          resolved: updates.length,
+        },
+        count: created ? 1 : 0,
+        results: created ? [asset] : [],
+      });
     expect(request.headers()["x-csrftoken"]).toBe("test");
     if (request.method() === "POST") {
       const key = request.headers()["idempotency-key"];
@@ -253,11 +261,13 @@ test("mobile registration and status history in both languages", async ({
   await page.getByRole("button", { name: "Report breakdown" }).click();
   await expect(page.locator(".incidents li")).toContainText("Split pipe");
   await expect(row).toContainText("Operational");
+  await expect(page.locator(".incident-summary")).toContainText("Reported 1");
   await page.getByText("Status updates · Reported").click();
   await page.getByLabel("New incident status").selectOption("resolved");
   await page.getByLabel("Progress or resolution note").fill("Pipe replaced");
   await page.getByRole("button", { name: "Update incident" }).click();
   await expect(page.getByText("Status updates · Resolved")).toBeVisible();
+  await expect(page.locator(".incident-summary")).toContainText("Resolved 1");
   await expect(page.getByText("Pipe replaced", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Plan work for this report" }).click();
   const work = page.locator(".work-orders");

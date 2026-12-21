@@ -206,3 +206,9 @@ Repair history GET includes `actor_id` and `assignment_revision` only for manage
 Use `GET /api/v1/organizations/{organization_id}/assets/?status=limited` as a current member. The optional status accepts `working`, `limited`, `down` or `unknown`. Invalid values return 400.
 
 The paginated response adds `status_counts`, for example `{"working":6,"limited":2,"down":1,"unknown":1}`. These counts include all pages after applying unit and bbox filters and before applying status. Here the limited share is 2 of 10 (20%) and the filtered count is 2. Empty areas return four zeros. [Follow the dashboard walkthrough](../guide/field-guide.md#check-service-status).
+
+## Incident counts
+
+Use `GET /api/v1/organizations/{organization_id}/assets/?incident_status=reported`. The register returns distinct assets with matching reports. Its `incident_counts` object counts all reports by current state after organization, unit, bbox and service status filters and before the incident filter. For example, `{"reported":2,"in_progress":0,"resolved":1}` can describe three reports on one asset. The service distribution in `status_counts` stays independent of both status filters.
+
+Use `GET assets/{asset_id}/incidents/?incident_status=reported` under the same organization to fetch matching reports. Both endpoints accept reported, in_progress and resolved. Invalid values return 400. Omit the parameter to remove this filter. [Field walkthrough](../guide/field-guide.md#review-incident-reports).

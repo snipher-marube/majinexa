@@ -1,4 +1,4 @@
-import Progress, { type RepairState } from "./Progress";
+import Progress, { type IncidentState, type RepairState } from "./Progress";
 import { Assignment, type Responsibility } from "./Assignment";
 import { useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -46,11 +46,15 @@ const labels = {
   },
 };
 export default function Maintenance({
+  incidentStatus,
+  refreshIncidents,
   roster,
   base,
   lang,
   manager,
 }: {
+  incidentStatus: IncidentState | "";
+  refreshIncidents: () => void;
   roster: string;
   base: string;
   lang: keyof typeof copy;
@@ -115,6 +119,8 @@ export default function Maintenance({
       />
       <AssetReports
         kind="incidents"
+        initialStatus={incidentStatus}
+        refreshIncidents={refreshIncidents}
         url={base + "incidents/"}
         lang={lang}
         manager={manager}

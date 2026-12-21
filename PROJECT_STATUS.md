@@ -1,6 +1,6 @@
 # Project status · 21 December 2026
 
-**Phase 8 is underway.** [PR #32](https://github.com/snipher-marube/majinexa/pull/32) merged the register usability pass. The [service status dashboard](docs/guide/field-guide.md#check-service-status) connects organization and area counts to registered assets. Incident reporting is next. Use synthetic data for evaluation.
+**Phase 8 is underway.** [PR #34](https://github.com/snipher-marube/majinexa/pull/34) merged service status indicators. The [incident dashboard](docs/guide/field-guide.md#review-incident-reports) connects report counts to assets, breakdowns and linked work orders. Maintenance performance is next. Use synthetic data for evaluation.
 
 ## Available now
 

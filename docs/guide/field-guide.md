@@ -33,6 +33,16 @@ Managers and viewers can open **Water assets** and select **Operational**, **Lim
 
 [API count definitions](../interoperability/api.md#service-status-counts) · [Kiswahili](kiswahili.md#hali-ya-huduma)
 
+## Review incident reports
+
+Under **Water assets → Incident reports**, managers and viewers can check the current state of every breakdown in the selected organization, area and service status. Counts cover all dates and pages. Two reports on a single pump count twice here and produce one asset row.
+
+1. Select **Reported**, **In progress** or **Resolved**. Open an asset row or map marker to read matching breakdowns. The map shows the current page.
+2. Select **View linked work orders** to [check repairs](#check-linked-work). **Show all breakdowns** expands the history for that asset.
+3. Choose **Any incident status** to include assets with no reports. To clear the service filter too, use **All statuses**.
+
+A manager’s [incident update](#track-a-breakdown) refreshes the counts. An asset leaves the filtered list when its last matching report changes state. Choose **Refresh** for changes made by others. [API definitions](../interoperability/api.md#incident-counts) · [Kiswahili](kiswahili.md#taarifa-za-hitilafu)
+
 ## Find an activity
 
 Choose a row with a chevron to expand the asset. **Back to asset** returns keyboard focus to that row and keeps your panels open. Compare the [desktop register](images/register-desktop.png) and [phone register](images/register-mobile.png) with synthetic manager data.

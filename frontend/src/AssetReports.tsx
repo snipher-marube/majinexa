@@ -1,4 +1,4 @@
-import Progress, { type IncidentState } from "./Progress";
+import Progress, { progressLabels, type IncidentState } from "./Progress";
 import { useReportPost } from "./useReportPost";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -106,6 +106,8 @@ const incidents = {
   },
 };
 export default function AssetReports({
+  initialStatus = "",
+  refreshIncidents,
   kind,
   onOrder,
   onRelated,
@@ -115,6 +117,8 @@ export default function AssetReports({
   lang,
   manager,
 }: {
+  initialStatus?: IncidentState | "";
+  refreshIncidents?: () => void;
   source?: number | null;
   clearSource?: () => void;
   onRelated?: (id: number) => void;
@@ -130,15 +134,19 @@ export default function AssetReports({
     choices: Record<string, string> = t.choices,
     common = copy[lang];
   const [open, setOpen] = useState(false);
+  const [state, setState] = useState(initialStatus);
   const [page, setPage] = useState(1);
   const history = useQuery({
-    queryKey: [url, source, page],
+    queryKey: [url, source, page, state],
     enabled: open,
     gcTime: 0,
     retry: false,
     queryFn: async ({ signal }) => {
       const response = await fetch(
-        url + (source === null ? "?page=" + page : "?incident_id=" + source),
+        url +
+          (source === null
+            ? "?page=" + page + (state ? "&incident_status=" + state : "")
+            : "?incident_id=" + source),
         {
           signal,
           cache: "no-store",
@@ -177,6 +185,8 @@ export default function AssetReports({
             save.mutate(body, {
               onSuccess: () => {
                 form.reset();
+                setState("");
+                refreshIncidents?.();
                 clearSource?.();
                 if (page === 1) void history.refetch();
                 else setPage(1);
@@ -262,13 +272,18 @@ export default function AssetReports({
           {save.isSuccess && <p role="status">{common.saved}</p>}
         </form>
       )}
-      {source !== null && (
+      {(source !== null || state) && (
         <div>
-          <strong>#{source}</strong>{" "}
+          <strong>
+            {source !== null
+              ? "#" + source
+              : state && progressLabels[lang][state]}
+          </strong>{" "}
           <button
             className="all-reports"
             onClick={() => {
               setPage(1);
+              setState("");
               clearSource?.();
             }}
           >
@@ -311,7 +326,11 @@ export default function AssetReports({
                     recorded={row.recorded_at}
                     lang={lang}
                     manager={manager}
-                    refresh={() => history.refetch()}
+                    refresh={() => {
+                      refreshIncidents?.();
+                      if (page > 1) setPage(1);
+                      return history.refetch();
+                    }}
                   />
                 )}
               {onRelated && (

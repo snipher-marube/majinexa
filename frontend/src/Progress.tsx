@@ -12,7 +12,7 @@ type Update = {
   note: string;
   recorded_at: string;
 };
-const progressLabels = {
+export const progressLabels = {
   en: {
     requested: "Requested",
     blocked: "Blocked",

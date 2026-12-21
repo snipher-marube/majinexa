@@ -91,6 +91,22 @@ def visible_assets(request, organization_id):
     return Asset.objects.filter(organization=org)
 
 
+def incident_status(request):
+    if "incident_status" in request.query_params:
+        return serializers.ChoiceField(choices=Incident.State.choices).run_validation(
+            request.query_params["incident_status"]
+        )
+    return None
+
+
+def status_counts(queryset, states):
+    counts = dict.fromkeys(states.values, 0)
+    counts.update(
+        dict(queryset.order_by().values_list("status").annotate(total=Count("pk")))
+    )
+    return counts
+
+
 class RegisterPage(Page):
     def paginate_queryset(self, queryset, request, view=None):
         selected = (
@@ -101,30 +117,47 @@ class RegisterPage(Page):
             else None
         )
         # Keep the full geographic denominator when drilling into one status.
-        self.counts = dict.fromkeys(Status.values, 0)
-        self.counts.update(
-            dict(queryset.order_by().values_list("status").annotate(total=Count("pk")))
-        )
+        state = incident_status(request)
+        self.counts = status_counts(queryset, Status)
         if selected:
             queryset = queryset.filter(status=selected)
+        reports = Incident.objects.filter(asset__in=queryset)
+        self.incidents = status_counts(reports, Incident.State)
+        if state:
+            queryset = queryset.filter(
+                pk__in=reports.filter(status=state).values("asset_id")
+            )
         return super().paginate_queryset(queryset, request, view)
 
     def get_paginated_response(self, data):
         response = super().get_paginated_response(data)
         response.data["status_counts"] = self.counts
+        response.data["incident_counts"] = self.incidents
         return response
 
     def get_paginated_response_schema(self, schema):
         result = super().get_paginated_response_schema(schema)
-        result["properties"]["status_counts"] = {
-            "type": "object",
-            "required": Status.values,
-            "properties": {
-                key: {"type": "integer", "minimum": 0} for key in Status.values
-            },
-            "description": "All pages within the area before status filtering.",
-        }
-        result["required"].append("status_counts")
+        for key, states, description in [
+            (
+                "status_counts",
+                Status,
+                "All assets in the area before service filtering.",
+            ),
+            (
+                "incident_counts",
+                Incident.State,
+                "Reports in the area after service filtering, before incident filtering.",
+            ),
+        ]:
+            result["properties"][key] = {
+                "type": "object",
+                "required": states.values,
+                "properties": {
+                    state: {"type": "integer", "minimum": 0} for state in states.values
+                },
+                "description": description,
+            }
+            result["required"].append(key)
         return result
 
 
@@ -140,6 +173,7 @@ class RegisterPage(Page):
     get=extend_schema(
         parameters=[
             OpenApiParameter("status", str, enum=Status.values),
+            OpenApiParameter("incident_status", str, enum=Incident.State.values),
             OpenApiParameter("unit", str, description="Administrative boundary UUID"),
             OpenApiParameter(
                 "bbox",
@@ -382,7 +416,12 @@ class Inspections(Observations):
 
 
 @extend_schema_view(
-    get=extend_schema(parameters=[OpenApiParameter("incident_id", int)]),
+    get=extend_schema(
+        parameters=[
+            OpenApiParameter("incident_id", int),
+            OpenApiParameter("incident_status", str, enum=Incident.State.values),
+        ]
+    ),
     post=extend_schema(
         parameters=[KEY_HEADER], responses={201: IncidentData, 409: dict}
     ),
@@ -394,6 +433,9 @@ class Incidents(Observations):
 
     def get_queryset(self):
         reports = super().get_queryset()
+        state = incident_status(self.request)
+        if state:
+            reports = reports.filter(status=state)
         if "incident_id" in self.request.query_params:
             target = serializers.IntegerField(
                 min_value=1, max_value=2147483647
