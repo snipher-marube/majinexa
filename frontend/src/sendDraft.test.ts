@@ -41,7 +41,7 @@ test("leaving the queue prevents the next POST", async () => {
   const result = expect(run()).rejects.toMatchObject({ name: "AbortError" });
   await vi.advanceTimersByTimeAsync(500);
   controller.abort();
-  await vi.runAllTimersAsync();
+  expect(vi.getTimerCount()).toBe(0);
   await result;
   expect(request).toHaveBeenCalledTimes(1);
 });
@@ -57,3 +57,11 @@ test.each([400, 401, 403, 409, 429, 503])(
     expect(request).toHaveBeenCalledTimes(1);
   },
 );
+
+test("cancellation wins over a late response so the same draft can be replayed", async () => {
+  const { controller, request, run } = setup(201);
+  const result = run();
+  controller.abort();
+  await expect(result).rejects.toMatchObject({ name: "AbortError" });
+  expect(request).toHaveBeenCalledTimes(1);
+});

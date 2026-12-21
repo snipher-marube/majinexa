@@ -481,3 +481,11 @@ Exercise the path between work orders, linked breakdowns and unfiltered results 
 Reproduced focus loss in both languages when clearing a breakdown filter. Restored focus to the summary and named the work order results region. All 12 map browser tests passed on an isolated Vite port, including both keyboard routes at 320 pixels. Physical phone and screen reader checks remain open.
 
 Suggested commit — fix: preserve keyboard focus across linked field records
+
+## 2026-12-21 — Interrupted draft recovery
+
+Allow managers to stop a reviewed upload during a request or retry delay. Preserve the original operation ID for reconciliation. Distinguish a confirmed write followed by local deletion failure. Test cancellation, manual replay and local cleanup failure with synthetic data.
+
+Added Stop upload, immediate cancellation during backoff and separate bilingual guidance for local deletion failure after acceptance. The synthetic Chromium test exercised cancellation, a simulated IndexedDB failure, reload and manual replay with one UUID. Passed 27 unit tests, four production PWA checks, lint and frontend build. The existing bundle size warning remains. Pilot receipt retention and physical device validation remain open.
+
+Suggested commit — fix: preserve offline registrations through interrupted uploads

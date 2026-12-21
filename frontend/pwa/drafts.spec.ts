@@ -28,9 +28,9 @@ test("offline drafts survive reload and are isolated by account", async ({
       expect(req.headers()["x-draft-owner"]).toBe("manager");
       expect(req.postDataJSON().code).toBe("W-02");
       keys.push(req.headers()["idempotency-key"]);
-      return keys.length <= 3 || keys.length === 5
+      return keys.length <= 4 || keys.length === 6
         ? route.abort("failed")
-        : keys.length === 4
+        : keys.length === 5
           ? route.fulfill({ status: 403 })
           : route.fulfill({ status: 201, json: { id: "created" } });
     }
@@ -130,19 +130,37 @@ test("offline drafts survive reload and are isolated by account", async ({
   await button("Review drafts").click();
   await button("Send to register").click();
   await expect(page.getByText(/Retrying this draft/)).toBeVisible();
+  await button("Stop upload").click();
+  await expect(page.getByText(/Upload stopped/)).toBeVisible();
+  await expect(button("Send to register")).toBeEnabled();
+  expect(keys).toHaveLength(1);
+  await button("Send to register").click();
   await expect(page.getByText(/Could not complete/)).toBeVisible({
     timeout: 8000,
   });
-  expect(keys).toHaveLength(3);
+  expect(keys).toHaveLength(4);
   await page.reload();
   await button("Review drafts").click();
   await button("Send to register").click();
   await expect(page.getByText(/Could not complete/)).toBeVisible();
-  expect(keys).toHaveLength(4);
+  expect(keys).toHaveLength(5);
+  await page.evaluate(() => {
+    const original = IDBObjectStore.prototype.delete;
+    IDBObjectStore.prototype.delete = function (...args) {
+      if (this.name !== "drafts") return original.apply(this, args);
+      IDBObjectStore.prototype.delete = original;
+      throw new DOMException("Storage unavailable", "AbortError");
+    };
+  });
+  await button("Send to register").click();
+  await expect(page.getByText(/register accepted this draft/)).toBeVisible();
+  expect(keys).toHaveLength(7);
+  await page.reload();
+  await button("Review drafts").click();
   await button("Send to register").click();
   await expect(page.getByText(/Draft could not be verified/)).toBeVisible();
   await expect(button("Send to register")).toHaveCount(0);
-  expect(keys).toHaveLength(6);
+  expect(keys).toHaveLength(8);
   expect(keys[0]).toMatch(/^[a-f0-9-]{36}$/);
   expect(new Set(keys).size).toBe(1);
 });

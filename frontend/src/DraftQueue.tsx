@@ -31,6 +31,11 @@ const labels = {
     saved: "Draft saved on this device.",
     review: "Review drafts",
     retry: "Upload interrupted. Retrying this draft…",
+    stop: "Stop upload",
+    stopped:
+      "Upload stopped. The register may have received it. Check the register and retry from this same draft.",
+    cleanup:
+      "The register accepted this draft, but the device could not remove it. Check the register and retry from this same draft to finish.",
     send: "Send to register",
     remove: "Discard",
     confirm: "Permanently discard this draft?",
@@ -62,6 +67,11 @@ const labels = {
     saved: "Rasimu imehifadhiwa kwenye kifaa hiki.",
     review: "Kagua rasimu",
     retry: "Utumaji umekatizwa. Tunajaribu kutuma rasimu tena…",
+    stop: "Simamisha utumaji",
+    stopped:
+      "Utumaji umesimamishwa. Huenda rejista imepokea rasimu. Kagua rejista na ujaribu tena kwa kutumia rasimu ileile.",
+    cleanup:
+      "Rejista imepokea rasimu lakini kifaa hakikuweza kuifuta. Kagua rejista na ujaribu tena kwa kutumia rasimu ileile ili kukamilisha.",
     send: "Tuma kwenye rejista",
     remove: "Futa",
     confirm: "Futa rasimu hii kabisa?",
@@ -185,6 +195,7 @@ export function DraftQueue({
   const scope = user + "/" + org.id;
   const [items, setItems] = useState<Item[] | null>(null);
   const upload = useRef<AbortController | null>(null);
+  const [sending, setSending] = useState(false);
   const [retrying, setRetrying] = useState(false);
   const reviewVersion = useRef(0);
   useEffect(() => {
@@ -207,7 +218,6 @@ export function DraftQueue({
   }, [scope]);
   const action = useMutation({
     retry: false,
-    onSettled: () => setRetrying(false),
     networkMode: "always",
     gcTime: 0,
     mutationFn: async (
@@ -239,20 +249,37 @@ export function DraftQueue({
         if (!token) throw Error();
         const controller = new AbortController();
         upload.current = controller;
-        await sendDraft(
-          "/api/v1/organizations/" + org.id + "/assets/",
-          {
-            "Content-Type": "application/json",
-            "X-CSRFToken": token,
-            "X-Draft-Owner": user,
-            "Idempotency-Key": item.id,
-          },
-          JSON.stringify(item.fields),
-          controller.signal,
-          () => setRetrying(true),
-        );
+        setSending(true);
+        try {
+          await sendDraft(
+            "/api/v1/organizations/" + org.id + "/assets/",
+            {
+              "Content-Type": "application/json",
+              "X-CSRFToken": token,
+              "X-Draft-Owner": user,
+              "Idempotency-Key": item.id,
+            },
+            JSON.stringify(item.fields),
+            controller.signal,
+            () => setRetrying(true),
+          );
+        } catch (error) {
+          if (controller.signal.aborted)
+            throw Error("stopped", { cause: error });
+          throw error;
+        } finally {
+          upload.current = null;
+          setSending(false);
+          setRetrying(false);
+        }
       }
-      await drafts.delete(item.id);
+      try {
+        await drafts.delete(item.id);
+      } catch (error) {
+        if (!send) throw error;
+        refresh();
+        throw Error("cleanup", { cause: error });
+      }
       return () => {
         setItems((current) => current?.filter((i) => i.id !== item.id) ?? null);
         if (send) refresh();
@@ -262,6 +289,13 @@ export function DraftQueue({
   });
   return (
     <fieldset disabled={action.isPending}>
+      {sending && items && (
+        <legend>
+          <button type="button" onClick={() => upload.current?.abort()}>
+            {t.stop}
+          </button>
+        </legend>
+      )}
       <button
         className="focus-visible:underline"
         onClick={() => action.mutate("capture")}
@@ -281,11 +315,15 @@ export function DraftQueue({
       {retrying && <p role="status">{t.retry}</p>}
       {action.isError && (
         <p role="alert">
-          {action.error.message === "invalid"
-            ? t.invalid
-            : action.error.message === "full"
-              ? t.full
-              : t.error}
+          {action.error.message === "stopped"
+            ? t.stopped
+            : action.error.message === "cleanup"
+              ? t.cleanup
+              : action.error.message === "invalid"
+                ? t.invalid
+                : action.error.message === "full"
+                  ? t.full
+                  : t.error}
         </p>
       )}
       {items?.length === 0 && <p role="status">{t.empty}</p>}

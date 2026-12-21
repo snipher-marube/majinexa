@@ -131,6 +131,10 @@ The shell and language preference are available offline. The register requires a
 3. Select **Finish collection**. Reconnect and sign in with the same account and organization.
 4. Select **Review drafts** and **Send to register** for each verified record. Temporary failures trigger up to two retries. If sending still fails, review access and connectivity and retry from that same draft.
 
+Choose **Stop upload** at the top of the queue to stop waiting or cancel the next retry. The server may already have saved the asset. Check the register by asset code and retry using the same saved draft. Creating another draft assigns a different operation ID.
+
+If the register accepted the draft but the device could not remove it, check browser storage access and resend the same draft to finish cleanup. Keep site data intact. Contact the operator if the warning persists.
+
 Field mode allows up to 100 pending drafts per account and organization in this browser. Send reviewed drafts to make room. If the browser runs out of space, keep the unsaved form open, free space without clearing site data and retry. Switching tabs closes draft review. Reopen it online to continue.
 
 If the queue reports unverified drafts, stay on the same browser profile and origin. Select **Recheck drafts** online after access or the original key has been restored. If the warning persists, contact your operator before re-entering records. Keep site data intact to avoid losing unsent work.

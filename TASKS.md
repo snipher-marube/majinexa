@@ -87,6 +87,7 @@
 - [x] Incremental pull API for registration and status updates.
 - [ ] Integrate pulls into the browser after local storage policy review.
 - [x] Reject stale status updates and require manager review.
+- [x] Stop a reviewed upload and recover after device cleanup failure using the original operation ID.
 - [x] Bounded retries for reviewed registration uploads.
 - [x] Validate offline registration drafts before saving and after decryption. Allow authorized rechecks.
 - [x] Limit scoped draft counts, preserve input on storage failure and close hidden reviews.

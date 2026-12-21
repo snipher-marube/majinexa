@@ -23,3 +23,5 @@ The browser sends the original updated_at string unchanged. After authorization 
 Selecting Send starts at most three POST attempts, each with a 15-second timeout. Transport errors, timeouts and HTTP 408, 500, 502, 503 or 504 allow another attempt after one second and then two seconds. Retry-After stops automatic retries. Other responses including 400, 403, 409 and 429 require manual review. Only 201 removes the local draft after sending.
 
 Each attempt reuses the same request body, account, organization, CSRF token and operation UUID. Leaving the queue cancels further attempts. A cancelled request may already have committed, so retry from the same saved draft. Reloading or reconnecting never starts a send by itself.
+
+Stop upload cancels an active request or clears the pending retry timer. An abort observed before accepting the response leaves the saved draft intact. A server write can still complete. When a 201 reaches the client but IndexedDB deletion fails, the browser refreshes the register and reports the cleanup problem separately. A manual replay uses the original UUID while the server retains the receipt.
