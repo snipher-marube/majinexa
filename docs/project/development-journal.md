@@ -238,3 +238,13 @@ PR #32 merged. Plan to show current service status counts and shares across all 
 Added RegisterPage aggregation and status validation in registry/api.py, PostGIS tests, bilingual Register controls and styles, map navigation tests and handbook links. Updated synthetic manager screenshots. No new dependencies or migration. All 45 backend tests and 13 browser tests passed, including filtered totals and links to work orders. Schema, typing, lint and screenshots checked. Changed narrow shortcut sizing after seeing split labels. The register adds one grouped query per page. Indicators reflect recorded service state only. Next implement incident reporting.
 
 Suggested commit — feat: link functionality indicators to the asset register and map
+
+### 2026-12-21 • Phase 8 incident reporting
+
+PR #34 merged. Plan to count current report states across geographic and service filters, link states to distinct assets and matching reports, and preserve work order navigation. Test duplicates, permissions, empty results, updates and bilingual layouts.
+
+Added incident counts and filters in registry/api.py, PostGIS coverage, register and map links, filtered AssetReports, automatic refresh after writes, English and Kiswahili guides, API examples and previews. No migration or dependency changes. Reports count individually across all dates, while register rows remain distinct. One extra grouped query per register request. Date ranges and performance reporting remain future work.
+
+Passed 46 backend tests, 26 frontend unit tests, 14 browser tests and a separate live manager workflow through linked work. A browser test caught ambiguous Kiswahili reset labels. Clarified wording and stacked narrow controls. Verified schema, typing, lint, build and 46 documentation pages with no broken internal links. Next define maintenance performance.
+
+Suggested commit — feat: connect incident counts to breakdowns and linked work

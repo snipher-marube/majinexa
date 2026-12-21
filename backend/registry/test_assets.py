@@ -878,3 +878,50 @@ def test_functionality_totals(client, team, monkeypatch):
     assert scoped["status_counts"] == {**totals, "working": 1, "unknown": 0, "down": 0}
     assert client.get(base, {"status": "invalid"}).status_code == 400
     assert client.get(url(other), {"status": "working"}).status_code == 404
+
+
+def test_incident_dashboard(client, team):
+    from .models import Incident
+
+    org, other, viewer = team
+    base = url(org)
+    a = client.post(base, data).json()
+    b = client.post(
+        base, {**data, "code": "BH-02", "status": "down", "longitude": 37.8}
+    ).json()
+    for asset, state in [
+        (a, "reported"),
+        (a, "reported"),
+        (a, "resolved"),
+        (b, "in_progress"),
+    ]:
+        Incident.objects.create(
+            asset_id=asset["id"],
+            reporter=viewer,
+            status=state,
+            category="leak",
+            findings="Leak",
+            observed_at="2026-01-01T12:00:00Z",
+        )
+    client.force_login(viewer)
+    result = client.get(base, {"incident_status": "reported"}).json()
+    assert result["incident_counts"] == {"reported": 2, "in_progress": 1, "resolved": 1}
+    assert result["results"] == [a] and result["count"] == 1
+    assert sum(result["status_counts"].values()) == 2
+    empty = client.get(base, {"incident_status": "resolved", "status": "down"}).json()
+    assert empty["count"] == 0 and empty["incident_counts"] == {
+        "reported": 0,
+        "in_progress": 1,
+        "resolved": 0,
+    }
+    assert (
+        client.get(base, {"bbox": "36,-2,37,0"}).json()["incident_counts"][
+            "in_progress"
+        ]
+        == 0
+    )
+    reports = base + a["id"] + "/incidents/"
+    assert client.get(reports, {"incident_status": "reported"}).json()["count"] == 2
+    for path in [base, reports]:
+        assert client.get(path, {"incident_status": "open"}).status_code == 400
+    assert client.get(url(other), {"incident_status": "reported"}).status_code == 404

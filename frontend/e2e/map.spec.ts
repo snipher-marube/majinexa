@@ -68,12 +68,19 @@ async function register(page: Page) {
       },
     ];
     const status = url.searchParams.get("status");
+    const incident = url.searchParams.get("incident_status");
+    const reported = !empty && (!status || status === "limited") ? 1 : 0;
     const results = empty
       ? []
-      : assets.filter((a) => !status || a.status === status);
+      : assets.filter(
+          (a) =>
+            (!status || a.status === status) &&
+            (!incident || (incident === "reported" && a.id === "id2")),
+        );
     return send({
       results,
       count: results.length,
+      incident_counts: { reported, in_progress: 0, resolved: 0 },
       status_counts: {
         working: empty ? 0 : 1,
         limited: empty ? 0 : 1,
@@ -228,6 +235,39 @@ test("service indicators link to the filtered map, register and work orders", as
   await page.getByRole("button", { name: /Hali zote/ }).click();
   await expect(page.locator(".record")).toHaveCount(2);
   await expect(page.getByText("Hali ya huduma · Field team")).toBeVisible();
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(320);
+});
+
+test("incident counts link to matching reports and work, with separate service filters", async ({
+  page,
+}) => {
+  await register(page);
+  const dashboard = page.getByRole("region", { name: /Incident reports/ });
+  await dashboard.getByRole("button", { name: "Reported 1" }).click();
+  await expect(page.locator(".record")).toHaveCount(1);
+  const match = page.waitForRequest((r) =>
+    r.url().includes("/id2/incidents/?page=1&incident_status=reported"),
+  );
+  await page.locator("#asset-id2").click();
+  await match;
+  await expect(page.getByText("Leaking pipe")).toBeVisible();
+  await page.getByText("View linked work orders").click();
+  await expect(page.getByText("Inspect pump")).toBeVisible();
+  await dashboard.getByRole("button", { name: "Resolved 0" }).click();
+  await expect(page.getByText("No matching assets · Resolved")).toBeVisible();
+  await dashboard.getByText("Any incident status").click();
+  await expect(page.locator(".record")).toHaveCount(2);
+  await page.locator(".functionality").getByText("Operational").click();
+  await expect(
+    dashboard.getByRole("button", { name: "Reported 0" }),
+  ).toBeVisible();
+  await page.getByText("Kiswahili").click();
+  await page.setViewportSize({ width: 320, height: 740 });
+  await expect(
+    page.getByRole("button", { name: "Imeripotiwa 0" }),
+  ).toBeVisible();
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth),
   ).toBeLessThanOrEqual(320);

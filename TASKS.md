@@ -114,7 +114,7 @@
 ### Phase 8 — Institutional dashboards
 
 - [x] Infrastructure functionality indicators with links to matching records.
-- [ ] Incident reporting.
+- [x] Incident reporting by current status with links to matching assets and breakdowns.
 - [ ] Maintenance performance.
 - [ ] Geographic summaries.
 - [ ] Institutional reporting.

@@ -689,3 +689,26 @@ footer span:before,
     padding: 6px;
   }
 }
+.incident-summary {
+  margin-bottom: 16px;
+}
+.incident-summary h2 {
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+.incident-summary button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border-color: var(--line);
+}
+.incident-summary b {
+  font-size: 18px;
+  color: var(--ink);
+}
+@media (max-width: 400px) {
+  .incident-summary .indicators {
+    grid-template-columns: 1fr;
+  }
+}

@@ -51,3 +51,7 @@ Chagua safu ya kituo ili kuona maelezo. **Rudi kwenye kituo** hukurudisha kwenye
 ## Hali ya huduma
 
 Chini ya **Miundombinu ya maji**, chagua **Inafanya kazi**, **Huduma finyu**, **Haifanyi kazi** au **Haijulikani**. Asilimia zinajumuisha vifaa vyote vya taasisi katika eneo lililochaguliwa, hata vile ambavyo hali yake haijulikani. Ramani inaonyesha vifaa vya ukurasa wa sasa. Chagua **Hali zote** kuondoa kichujio cha hali bila kubadilisha eneo.
+
+## Taarifa za hitilafu
+
+Chagua **Imeripotiwa**, **Inashughulikiwa** au **Imetatuliwa**. Hesabu zinajumuisha taarifa zote katika eneo na hali ya huduma uliyochagua. Taarifa mbili za pampu moja zinahesabiwa mara mbili lakini pampu inaonekana mara moja kwenye orodha. Fungua safu au alama kwenye ramani kuona taarifa zinazolingana. Chagua **Angalia maagizo ya kazi yanayohusiana** kukagua kazi. **Hali yoyote ya hitilafu** huondoa kichujio cha hitilafu.
