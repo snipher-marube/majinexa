@@ -1,3 +1,4 @@
+import Progress, { type RepairState } from "./Progress";
 import { Assignment, type Responsibility } from "./Assignment";
 import { useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -7,6 +8,8 @@ import { useReportPost } from "./useReportPost";
 
 type Order = Responsibility & {
   id: number;
+  repair_status: RepairState;
+  repair_revision: number;
   priority: "routine" | "urgent";
   instructions: string;
   incident_id: number | null;
@@ -236,6 +239,16 @@ export default function Maintenance({
                   lang={lang}
                   url={url + order.id + "/assignments/"}
                   roster={roster}
+                  refresh={() => orders.refetch()}
+                />
+                <Progress
+                  url={url + order.id + "/repairs/"}
+                  status={order.repair_status}
+                  revision={order.repair_revision}
+                  assignmentRevision={order.assignment_revision}
+                  recorded={order.created_at}
+                  lang={lang}
+                  manager={manager}
                   refresh={() => orders.refetch()}
                 />
               </li>

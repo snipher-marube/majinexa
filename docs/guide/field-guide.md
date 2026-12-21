@@ -107,3 +107,11 @@ After a connection failure, retry the unchanged form in the same panel. If you l
 To hand over responsibility, choose another member and enter a reason. Choose **Clear assignment** to leave the order unassigned. If someone else changed the order, review the latest history before trying again.
 
 Members can see **Assigned to you** on their own orders. Assignment grants no extra permissions. Removing membership or replacing a role clears the current link. A new grant requires a new assignment. If an account becomes inactive, review affected work and choose another person.
+
+## Record a repair
+
+1. Open **Work orders** on the asset and expand **Repair history** on the relevant order. Members can read updates newest first.
+2. As a manager, choose **Repair status** and enter a **Repair note** such as “Waiting for a replacement seal”. Keep personal details out of notes. Select **Record repair update**.
+3. Check the newest entry. If another manager changed the order, review the assignment and latest update before retrying.
+
+Choose **Reopen · In progress** and explain why if completed work needs another visit. Completion leaves the linked breakdown and asset status unchanged. Confirm service separately before updating either record.

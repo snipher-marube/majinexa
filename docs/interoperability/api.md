@@ -76,6 +76,8 @@ The base path is /api/v1/organizations/{organization_id}/assets/. All endpoints 
 | GET | {asset_id}/history/ | Status and recorded time, newest first |
 | GET | {asset_id}/work-orders/ | Paginated work orders, newest first |
 | POST | {asset_id}/work-orders/ | Create an order, returning 201 |
+| GET | {asset_id}/work-orders/{order_id}/repairs/ | Member access to paginated updates, newest revision first |
+| POST | {asset_id}/work-orders/{order_id}/repairs/ | Manager records a repair update |
 | GET | {asset_id}/work-orders/{order_id}/assignments/ | Manager-only assignment history, newest first |
 | POST | {asset_id}/work-orders/{order_id}/assignments/ | Assign, reassign or clear with a reason |
 | GET | {asset_id}/inspections/ | Paginated observations, newest observation first |
@@ -182,3 +184,13 @@ Read the order’s assignment_revision and assignment summary (unassigned, mine,
 Send an explicit null membership_id to clear responsibility. Reasons require 1–500 characters. A successful response returns 201 and the event with revision, actor_id, recipient_id, membership_id, reason and created_at. Retry unchanged input with the original key. Refresh the order after replay.
 
 An unchanged target returns 400. A missing, foreign or inactive grant returns 404. Stale revisions and conflicting receipt reuse return 409. Only managers may read this history. Other members see a relative summary on the order without assignment identities or notes.
+
+### Repair updates
+
+Read `repair_status`, `repair_revision` and `assignment_revision` from the order. Send a UUID in `Idempotency-Key` and copy both revisions into the request.
+
+```json
+{"status":"in_progress","note":"Removed the worn seal","expected_revision":0,"expected_assignment_revision":1}
+```
+
+Orders start at `requested`. Open orders accept `in_progress`, `blocked` and `completed`. Only `in_progress` reopens completed work. Retry an identical submission with the same key. On 409, refresh the order and history before submitting a revised update with a new key. Each history entry includes revision, status, note and recorded_at.

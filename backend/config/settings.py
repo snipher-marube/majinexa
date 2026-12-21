@@ -65,6 +65,8 @@ SPECTACULAR_SETTINGS = {
     "VERSION": "1.0",
     "SERVE_INCLUDE_SCHEMA": False,
     "ENUM_NAME_OVERRIDES": {
+        "RepairStatus": "registry.models.WorkOrder.RepairState",
+        "RepairTarget": ["in_progress", "blocked", "completed"],
         "AssetStatus": "registry.models.Status",
         "IncidentStatus": "registry.models.Incident.State",
         "IncidentTarget": ["in_progress", "resolved"],

@@ -10,6 +10,8 @@ async function register(page: Page) {
       return send({
         results: [{ id: "team", name: "Field team", role: "viewer" }],
       });
+    if (url.pathname.endsWith("/repairs/"))
+      return send({ results: [], next: null });
     if (url.pathname.endsWith("/work-orders/"))
       return send({
         results: [
@@ -19,6 +21,8 @@ async function register(page: Page) {
             instructions: "Inspect pump",
             created_at: "2025-01-01T00:00:00Z",
             incident_id: null,
+            repair_status: "requested",
+            repair_revision: 0,
             assignment: "mine",
             assignment_revision: 1,
           },
@@ -133,6 +137,9 @@ test("viewer shortcuts open the selected asset without manager actions", async (
   await request;
   await expect(page.getByText("Assigned to you")).toBeVisible();
   await expect(page.locator(".assignment")).toHaveCount(0);
+  await page.getByText("Repair history · Requested").click();
+  await expect(page.locator(".repair-progress p")).toContainText("Requested");
+  await expect(page.getByLabel("Repair note")).toHaveCount(0);
   await expect(
     page.getByRole("button", { name: "Create work order" }),
   ).toHaveCount(0);

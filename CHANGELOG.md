@@ -2,6 +2,7 @@
 Planning and discovery started.
 
 ## 2026-12-21
+- Added repair updates, reopening and member-readable work order history. Apply registry migration 0010.
 - Added work order assignment and manager-only change history. Apply registry migration 0009 before use.
 - Reorganized the project handbook with English and Kiswahili field guides, a documented local preview, updated engineering and operations notes, and a standalone Read the Docs build configuration.
 

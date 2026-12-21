@@ -9,7 +9,7 @@ The table summarizes the implementation sequence. See [project status](PROJECT_S
 | 3–4 · Registry and mapping | Asset and status history, maps and boundary exchange | Validate categories, coordinate sharing and map licensing |
 | 5 · Offline collection | Encrypted new registrations, review queue and incremental API | Decide device policy, browser feed use and retention |
 | 6 · Field reporting | Inspections, incidents, resolution notes and structured evidence | Validate field vocabulary and evidence rules |
-| 7 · Maintenance | Work orders, assignment and reassignment history | **Next — repair tracking** and maintenance history |
+| 7 · Maintenance | Work orders, assignment, repair tracking and per-order history | **Next — operational accountability** |
 | 8 · Dashboards | Planned | Define reporting periods, denominators, access and exports |
 | 9 · Interoperability | Versioned API and schema generation exist | Assess exchange mappings, adapters and publication rights |
 | 10 · Security and DPG readiness | Threat model and review materials exist | Test recovery, assess accessibility and obtain independent reviews |

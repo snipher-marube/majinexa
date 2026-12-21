@@ -158,6 +158,17 @@ class IncidentUpdate(models.Model):
 
 
 class WorkOrder(models.Model):
+    class RepairState(models.TextChoices):
+        REQUESTED = "requested"
+        IN_PROGRESS = "in_progress"
+        BLOCKED = "blocked"
+        COMPLETED = "completed"
+
+    repair_status = models.CharField(
+        max_length=16, choices=RepairState.choices, default=RepairState.REQUESTED
+    )
+    repair_revision = models.PositiveIntegerField(default=0)
+
     assignee = models.ForeignKey(
         "accounts.Membership", null=True, blank=True, on_delete=models.SET_NULL
     )
@@ -193,5 +204,22 @@ class Assignment(models.Model):
         constraints = [
             models.UniqueConstraint(
                 fields=["order", "revision"], name="order_assignment_revision"
+            )
+        ]
+
+
+class RepairUpdate(models.Model):
+    order = models.ForeignKey(WorkOrder, on_delete=models.PROTECT)
+    actor = models.ForeignKey(User, on_delete=models.PROTECT)
+    assignment_revision = models.PositiveIntegerField()
+    revision = models.PositiveIntegerField()
+    status = models.CharField(max_length=16, choices=WorkOrder.RepairState.choices)
+    note = models.CharField(max_length=1000)
+    recorded_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["order", "revision"], name="order_repair_revision"
             )
         ]

@@ -205,3 +205,10 @@ PR #28 merged. Plan — managers can assign active local grants, reassign and cl
 Added registry migration 0009, assignment model and endpoint, work order summary, active roster filtering, Assignment controls and manager/viewer tests. Updated guides, API, architecture, privacy and project trackers. Applied migration locally. No dependencies added. uv run pytest passed 43 tests, including rollback, replay, revocation and isolation. Django checks, migration drift, OpenAPI, Ruff, mypy, pnpm build, lint, formatting, 26 Vitest and 11 Chromium checks passed. A separate live Django and Chromium test assigned a linked order to a synthetic manager and confirmed history. The existing map bundle warning remains. Active-member eligibility is provisional. Grant removal clears the link through membership deletion. No notifications or acceptance workflow. Next implement repair tracking.
 
 Suggested commit — feat: assign work orders to active organization members
+
+### 2026-12-21 • Phase 7 repair tracking
+PR #29 merged. Plan — manager-recorded work order repair steps and notes, member-readable history, preserve prior revisions on reopening. Verify order and organization scope, rollback, duplicate replay, stale writes and unchanged incident and asset state. Use the existing timeline interaction in both languages.
+
+Implemented registry migration 0010, repair API and history model, shared incident and repair controls, bilingual guides, schema naming and tests. No new dependencies. Passed 44 backend tests, 26 frontend tests, 11 Chromium tests and a live manager flow through assignment and repair completion. Ruff, mypy, OpenAPI, lint, formatting and production build passed. Used separate test ports to avoid existing servers. The map chunk warning remains. Member-visible notes require care with personal data. Completion leaves service verification separate. Next address operational accountability.
+
+Suggested commit — feat: track repair progress and work order history

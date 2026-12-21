@@ -24,6 +24,7 @@ from .drafts import DraftKey
 from .incident_updates import IncidentUpdates
 from .models import Asset, Incident, Inspection, Status, StatusEvent, WorkOrder
 from .receipts import KEY_HEADER, write_once
+from .repairs import Repairs
 from .spatial import within_bounds
 
 
@@ -390,8 +391,10 @@ class WorkOrderData(serializers.ModelSerializer):
             "created_at",
             "assignment",
             "assignment_revision",
+            "repair_status",
+            "repair_revision",
         )
-        read_only_fields = ("assignment_revision",)
+        read_only_fields = ("assignment_revision", "repair_status", "repair_revision")
 
 
 @method_decorator(never_cache, name="dispatch")
@@ -435,6 +438,7 @@ class WorkOrders(generics.ListCreateAPIView):
 
 
 urlpatterns = [
+    path("<uuid:asset_id>/work-orders/<int:order_id>/repairs/", Repairs.as_view()),
     path(
         "<uuid:asset_id>/work-orders/<int:order_id>/assignments/", Assignments.as_view()
     ),
