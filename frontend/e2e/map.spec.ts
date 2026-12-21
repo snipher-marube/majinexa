@@ -308,3 +308,41 @@ test("maintenance drill-down preserves incident scope and opens repair history",
   await page.getByText("Any incident status").click();
   await expect(page.locator(".record")).toHaveCount(2);
 });
+
+test("viewer compares service counts without import controls", async ({
+  page,
+}) => {
+  await register(page);
+  await page.route("**/assets/boundaries/?page=1", (route) =>
+    route.fulfill({
+      json: {
+        results: [
+          {
+            unit_id: "north",
+            name: "North",
+            code: "N",
+            level: "District",
+            source: "Test",
+            status_counts: { working: 1, limited: 2, down: 3, unknown: 4 },
+          },
+        ],
+        next: null,
+      },
+    }),
+  );
+  await page.getByRole("button", { name: "Compare areas" }).click();
+  await expect(page.locator(".area-summary b")).toHaveText([
+    "10",
+    "1",
+    "2",
+    "3",
+    "4",
+  ]);
+  await expect(page.locator("input[type=file]")).toHaveCount(0);
+  await page.getByText("Kiswahili").click();
+  await page.setViewportSize({ width: 320, height: 720 });
+  await expect(page.locator(".area-summary")).toContainText("Haijulikani");
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(320);
+});

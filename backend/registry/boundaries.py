@@ -6,6 +6,8 @@ from accounts.services import _lock_managed_org
 from django.contrib.gis.geos import MultiPolygon, Polygon
 from django.contrib.gis.geos.error import GEOSException
 from django.db import transaction
+from django.db.models import Count, JSONField, OuterRef, Q, Subquery, Value
+from django.db.models.functions import Coalesce, JSONObject
 from django.shortcuts import get_object_or_404
 from django.utils.decorators import method_decorator
 from django.views.decorators.cache import never_cache
@@ -15,7 +17,7 @@ from rest_framework.parsers import JSONParser
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from .models import Boundary
+from .models import Asset, Boundary, Status
 
 
 class GeoJSONParser(JSONParser):
@@ -91,7 +93,15 @@ class Collection(serializers.Serializer):
         return data
 
 
+class ServiceCounts(serializers.Serializer):
+    working = serializers.IntegerField()
+    limited = serializers.IntegerField()
+    down = serializers.IntegerField()
+    unknown = serializers.IntegerField()
+
+
 class Summary(serializers.ModelSerializer):
+    status_counts = ServiceCounts(read_only=True)
     code = serializers.CharField(source="unit.code")
     name = serializers.CharField(source="unit.name")
     level = serializers.CharField(source="unit.level")
@@ -99,7 +109,15 @@ class Summary(serializers.ModelSerializer):
 
     class Meta:
         model = Boundary
-        fields = ("unit_id", "name", "code", "level", "source", "imported_at")
+        fields = (
+            "unit_id",
+            "name",
+            "code",
+            "level",
+            "source",
+            "imported_at",
+            "status_counts",
+        )
 
 
 def scoped(user, organization_id):
@@ -114,8 +132,32 @@ class Boundaries(generics.ListAPIView):
     parser_classes = [JSONParser, GeoJSONParser]
 
     def get_queryset(self):
+        org_id = self.kwargs["organization_id"]
+        # One spatial aggregate per polygon in the paginated query.
+        counts = (
+            Asset.objects.filter(
+                organization_id=org_id, location__intersects=OuterRef("geometry")
+            )
+            .order_by()
+            .values("organization_id")
+            .annotate(
+                totals=JSONObject(
+                    **{
+                        state: Count("pk", filter=Q(status=state))
+                        for state in Status.values
+                    }
+                )
+            )
+            .values("totals")
+        )
         return (
-            scoped(self.request.user, self.kwargs["organization_id"])
+            scoped(self.request.user, org_id)
+            .annotate(
+                status_counts=Coalesce(
+                    Subquery(counts),
+                    Value(dict.fromkeys(Status.values, 0), output_field=JSONField()),
+                )
+            )
             .defer("geometry")
             .order_by("unit__code")
         )

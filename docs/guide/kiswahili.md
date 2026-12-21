@@ -61,3 +61,9 @@ Chagua **Imeripotiwa**, **Inashughulikiwa** au **Imetatuliwa**. Hesabu zinajumui
 Chini ya **Matengenezo**, chagua **Imeombwa**, **Inashughulikiwa**, **Imekwama** au **Imekamilika**. Fungua safu au alama kwenye ramani ili kuona maagizo yanayolingana. Chagua **Historia ya matengenezo** kukagua kazi. **Hali yoyote ya matengenezo** huondoa kichujio cha hali ya matengenezo. Ukichagua hali ya hitilafu, ni maagizo yanayohusiana na hitilafu hizo tu yanayohesabiwa.
 
 Asilimia inaonyesha sehemu ya maagizo yaliyokamilika. Wastani unahesabiwa kuanzia kuundwa kwa agizo hadi kukamilika kwake kwa mara ya mwisho. Agizo lililofunguliwa tena halijumuishwi katika wastani hadi likamilike tena.
+
+## Linganisha maeneo
+
+Chagua **Linganisha maeneo** chini ya **Miundombinu ya maji**. Kila safu inaonyesha jumla ya vifaa na hali ya huduma katika eneo lote. Chagua safu ili kufungua takwimu za eneo hilo na kuondoa vichujio vingine. Tumia **Chagua mpaka** kuhifadhi vichujio vya hali. Chagua **Onyesha ramani** kuona mpaka au **Maeneo yote** kuondoa mpaka uliochaguliwa.
+
+Kifaa kilicho kwenye mpaka wa pamoja kinaweza kuhesabiwa katika maeneo yote mawili. Usijumlishe safu ili kupata idadi ya vifaa vya taasisi.

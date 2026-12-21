@@ -57,13 +57,29 @@ test("manager imports, filters, maps and downloads a boundary", async ({
         added = true;
         return route.fulfill({ status: 201 });
       }
-      return send({ results: added ? [unit] : [] });
+      return send({
+        results: added
+          ? [
+              {
+                ...unit,
+                status_counts: { working: 0, limited: 0, down: 0, unknown: 0 },
+              },
+            ]
+          : [],
+      });
     }
     if (path.endsWith("/north/")) return send(collection);
-    return send({ count: 0, results: [] });
+    return send({
+      count: 0,
+      results: [],
+      status_counts: { working: 0, limited: 0, down: 0, unknown: 0 },
+    });
   });
   await page.goto("/");
-  await page.getByText("Administrative boundaries").click();
+  await page.getByText("Compare areas").click();
+  await expect(
+    page.getByText(/No boundaries have been imported/),
+  ).toBeVisible();
   await page.getByLabel("GeoJSON", { exact: true }).setInputFiles({
     name: "north.geojson",
     mimeType: "application/geo+json",
@@ -93,4 +109,21 @@ test("manager imports, filters, maps and downloads a boundary", async ({
   ).toBeLessThanOrEqual(390);
   await page.getByRole("button", { name: "Maeneo yote" }).click();
   await expect(page.getByText("Pakua GeoJSON")).toHaveCount(0);
+  await page.locator(".functionality").getByText("Inafanya kazi").click();
+  await page.getByText("Linganisha maeneo").click();
+  const row = page.locator(".area-summary button");
+  await expect(row).toContainText("North");
+  await expect(row.locator("b")).toHaveText(["0", "0", "0", "0", "0"]);
+  const selection = page.waitForRequest(
+    (r) =>
+      new URL(r.url()).searchParams.get("unit") === "north" &&
+      !new URL(r.url()).searchParams.has("status"),
+  );
+  await row.focus();
+  await page.keyboard.press("Enter");
+  await selection;
+  await expect(page.locator("#functionality-title")).toHaveText(
+    "Hali ya huduma · North",
+  );
+  await expect(page.locator("#functionality-title")).toBeFocused();
 });

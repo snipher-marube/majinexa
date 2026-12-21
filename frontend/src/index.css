@@ -724,3 +724,45 @@ footer span:before,
   font-size: 14px;
   margin-bottom: 8px;
 }
+.area-summary {
+  margin-bottom: 16px;
+}
+.area-summary p {
+  color: var(--muted);
+  font-size: 14px;
+  margin-bottom: 8px;
+}
+.area-summary button {
+  display: grid;
+  grid-template-columns: 1.5fr repeat(5, 1fr);
+  width: 100%;
+  text-align: left;
+  align-items: center;
+  gap: 10px;
+  border-block-start: 1px solid var(--line);
+  border-radius: 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+.area-summary strong {
+  color: var(--blue);
+  text-decoration: underline;
+  font-size: 16px;
+}
+.area-summary small,
+.area-summary b {
+  display: block;
+  font-size: 14px;
+}
+.area-summary b {
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+}
+.area-summary button[aria-current] {
+  background: var(--ground);
+}
+@media (max-width: 760px) {
+  .area-summary button {
+    grid-template-columns: 1fr 1fr;
+  }
+}

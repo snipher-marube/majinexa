@@ -16,7 +16,7 @@ import {
 import { DraftQueue } from "./DraftQueue";
 import Boundaries, { type Area } from "./Boundaries";
 import { useEffect, useRef, lazy, Suspense, useState } from "react";
-import { useQuery, useMutation } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 const AssetMap = lazy(() =>
   import("./AssetMap").catch(() => ({
@@ -136,6 +136,10 @@ export default function Register({
   const [incident, setIncident] = useState<IncidentState | "">("");
   const [repair, setRepair] = useState<RepairState | "">("");
   const [bbox, setBounds] = useState("");
+  const client = useQueryClient();
+  function refreshAreas() {
+    void client.invalidateQueries({ queryKey: [base + "boundaries/"] });
+  }
   const [area, setArea] = useState<Area | null>(null);
   function filter(value: string) {
     setBounds(value);
@@ -250,6 +254,7 @@ export default function Register({
       if (!id && destination) return ((await res.json()) as Asset).id;
     },
     onSuccess: async (createdId) => {
+      refreshAreas();
       if (adding) {
         setRepair("");
         setIncident("");
@@ -289,14 +294,33 @@ export default function Register({
           aria-labelledby="functionality-title"
         >
           <div>
-            <h2 id="functionality-title">
+            <h2 tabIndex={-1} id="functionality-title">
               {lang === "en" ? "Service status" : "Hali ya huduma"} ·{" "}
-              {area || bbox
-                ? lang === "en"
-                  ? "Selected area"
-                  : "Eneo lililochaguliwa"
-                : org.name}
+              {area && !bbox
+                ? area.name
+                : area || bbox
+                  ? lang === "en"
+                    ? "Selected area"
+                    : "Eneo lililochaguliwa"
+                  : org.name}
             </h2>
+            <button
+              aria-controls="area-comparison"
+              type="button"
+              onClick={() => {
+                const panel =
+                  document.querySelector<HTMLDetailsElement>(
+                    "#area-comparison",
+                  );
+                if (panel) {
+                  panel.open = true;
+                  panel.querySelector("summary")?.focus();
+                  panel.scrollIntoView({ block: "start" });
+                }
+              }}
+            >
+              {lang === "en" ? "Compare areas" : "Linganisha maeneo"}
+            </button>
             <button
               type="button"
               aria-pressed={!service}
@@ -460,6 +484,7 @@ export default function Register({
           lang={lang}
           refresh={() => {
             setPage(1);
+            refreshAreas();
             void q.refetch();
           }}
         />
@@ -503,7 +528,12 @@ export default function Register({
               manager={manager}
               lang={lang}
               area={area}
-              onChange={(next) => {
+              onChange={(next, compare) => {
+                if (compare) {
+                  setService("");
+                  setRepair("");
+                  setIncident("");
+                }
                 setArea(next);
                 filter("");
               }}
@@ -729,7 +759,14 @@ export default function Register({
             {repair && " · " + progressLabels[lang][repair]}
           </span>
         )}
-        <button onClick={() => void q.refetch()}>{t.refresh}</button>
+        <button
+          onClick={() => {
+            refreshAreas();
+            void q.refetch();
+          }}
+        >
+          {t.refresh}
+        </button>
         {page > 1 && (
           <button onClick={() => setPage(page - 1)}>{t.previous}</button>
         )}

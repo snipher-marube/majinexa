@@ -33,6 +33,18 @@ Managers and viewers can open **Water assets** and select **Operational**, **Lim
 
 [API count definitions](../interoperability/api.md#service-status-counts) · [Kiswahili](kiswahili.md#hali-ya-huduma)
 
+## Compare areas
+
+Managers and viewers can choose **Water assets → Compare areas**. If there are no rows, a manager can [import a boundary](#administrative-boundaries). Each row shows the full area across all register pages, independent of your current filters.
+
+![Two sample districts, one with limited service and one with an operational asset](images/area-comparison.png)
+
+1. Select an area row to clear the coordinate, service, incident and repair filters and open that area's dashboard. To keep the three status filters, use **Select boundary** instead.
+2. Check [service status](#check-service-status), [incidents](#review-incident-reports) and [maintenance](#review-maintenance-performance). **Show map** displays the outline and current page of assets.
+3. Choose **All areas** to remove the boundary. Use **Refresh** to check for changes by other team members.
+
+Points on a boundary count inside it. A shared edge or overlapping polygons can place an asset in multiple rows. For the organization total, clear geographic filters and use the service summary. [Kiswahili](kiswahili.md#linganisha-maeneo) · [API](../interoperability/api.md#administrative-boundary-exchange)
+
 ## Review incident reports
 
 Under **Water assets → Incident reports**, managers and viewers can check the current state of every breakdown in the selected organization, area and service status. Counts cover all dates and pages. Two reports on a single pump count twice here and produce one asset row.

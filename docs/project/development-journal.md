@@ -258,3 +258,13 @@ Implemented repair state filtering, grouped counts and mean completion seconds i
 Passed 47 backend tests, schema validation, mypy, 26 unit tests, 15 Chromium tests and a live Django flow to a completed repair. Corrected an ambiguous selector and an expected percentage that overlooked the second order. Reran live checks from the repository root. Checked both languages from 320 to 1280 pixels. Next implement geographic summaries.
 
 Suggested commit — feat: connect maintenance performance to matching work orders
+
+### 2026-12-21 • Phase 8 geographic summaries
+
+PR #36 merged. Compare service states for imported administrative boundaries, including empty areas, edges and overlaps. Connect area rows to the register and map. Confirm organizational isolation, bounded queries and bilingual navigation.
+
+Added per-boundary service counts in registry/boundaries.py using correlated PostGIS aggregates. Linked Register and Boundaries to full area views with keyboard focus, refresh and bilingual controls. Added viewer and manager coverage, field guides and a synthetic comparison image. No migration or new dependency. Overlaps count independently and large boundary workloads still need field profiling.
+
+Passed 48 backend tests including a fixed query-count check, 26 frontend unit tests and 16 Chromium tests. Verified schema, mypy, lint, formatting, build and strict docs with no broken internal links. Checked synthetic layouts at 320 through 1280 pixels. Institutional reporting is next.
+
+Suggested commit — feat: compare service status across administrative boundaries
