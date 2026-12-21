@@ -11,11 +11,20 @@ Trivy 0.77.0 scanned the Linux amd64 images locally. Counts represent package fi
 | PostGIS 3.5, digest prefix 01a6a70e41e6 | Debian 11.11, flagged end of support | 27 (6) | 331 (103) | 635 | 629 | 71 |
 | PostGIS 3.6, digest prefix 1ac10b2551ba | Debian 13.7 | 6 (5) | 298 (197) | 480 | 437 | 90 |
 
-**Release review remains open.** Keep both images confined to development with synthetic records. Prioritize the five critical findings with reported fixes, then the remaining critical finding and high findings. For each, record the affected package, available replacement, exposure, owner, deadline and retest outcome privately. Review updated upstream digests and repeat the scan. Neither a passing CI run nor an empty audit establishes deployment safety.
+## PostgreSQL 18 candidate comparison
+
+Trivy 0.77.0 used the same 21 December 2026 13:07 UTC database for both Linux amd64 PostGIS 3.7 images on Debian 13.8. Counts include repeated package findings.
+
+| Digest prefix | Critical (fix listed) | High (fix listed) | Medium | Low | Unknown |
+| --- | --- | --- | --- | --- | --- |
+| Previous 7ef5be7f9886 | 2 (1) | 146 (43) | 356 | 442 | 34 |
+| Updated 5444531ee802 | 2 (1) | 132 (29) | 318 | 417 | 34 |
+
+**Release remains blocked.** The updated development pin passed a disposable PostgreSQL 17 restore into 18.7 and rollback to a clean 17 instance. Keep records synthetic. The release owner should assign private review of both critical findings first, then the high findings. Record package, exposure, replacement, deadline and retest evidence. Repeat the comparison when upstream publishes fixes.
 
 ## Existing databases
 
-The original Compose configuration retains the pinned PostgreSQL 17/PostGIS 3.5 image for existing volumes. The [first-run configuration](../development/setup.md#first-run) and CI select the PostgreSQL 18/PostGIS 3.7 overlay with a separate volume. PostgreSQL 18 stores data under a major-version-specific directory, so the overlay mounts its volume at `/var/lib/postgresql` and replaces the base configuration's nested mount. This selects a fresh database. Existing records require a separate migration. The PostGIS 3.6 image passed clean migrations and the backend suite in a disposable instance. [PR #50](https://github.com/snipher-marube/majinexa/pull/50) passed CI with the 3.7 image. The counts above describe the earlier scans. Consult the current CI job summary for the new image.
+The original Compose configuration retains the pinned PostgreSQL 17/PostGIS 3.5 image for existing volumes. The [first-run configuration](../development/setup.md#first-run) and CI select the PostgreSQL 18/PostGIS 3.7 overlay with a separate volume. PostgreSQL 18 stores data under a major-version-specific directory, so the overlay mounts its volume at `/var/lib/postgresql` and replaces the base configuration's nested mount. This selects a fresh database. Existing records require a separate migration. The PostGIS 3.6 image passed clean migrations and the backend suite in a disposable instance. [PR #50](https://github.com/snipher-marube/majinexa/pull/50) passed CI with the 3.7 image. Consult the latest CI job summary for updated counts.
 
 Preserve the original environment and volume. Before changing an existing installation, rehearse a logical backup and restore into an isolated project with a distinct port and volume. Check [PostGIS extension compatibility](https://postgis.net/docs/postgis_administration.html), [collation changes](https://www.postgresql.org/docs/17/sql-altercollation.html), record counts, geometry, permissions and rollback. Do not point a replacement image directly at the old volume.
 
@@ -28,6 +37,9 @@ uv audit --locked
 pnpm --dir frontend audit
 docker compose config --images db
 bash scripts/review-image.sh
+make release-image-check
 ```
+
+Both commands inspect the image selected by Compose. For the PostgreSQL 18 candidate, set `export COMPOSE_FILE=compose.yaml:compose.postgis36.yaml` in the review shell on Linux. Confirm the digest with `docker compose config --images db` before running either check. The Make target exits unsuccessfully for any high or critical finding, including those with no listed fix. Run `bash scripts/test-review-image.sh` to verify the policy with synthetic reports.
 
 CI runs the Python audit and checks frontend advisories at high severity or above. The [Trivy image scan](https://trivy.dev/docs/latest/references/configuration/cli/trivy_image/) reports aggregate counts in the job summary. Scan errors, missing OS inventory and an unknown or unsupported base fail the check. Image advisory counts require review separately. The CycloneDX inventory remains a separate artifact. Direct workflow actions and images are pinned. Check weekly update proposals and review transitive actions, runner tools and new image contents separately.

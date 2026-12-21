@@ -142,6 +142,7 @@
 - [x] [Keyboard, Orca and bilingual sign-in checks at 320 pixels](docs/development/accessibility.md).
 - [ ] Complete physical device and assistive technology testing across field workflows.
 - [x] [Review dependency and container risks](docs/security/dependencies.md) beyond the generated inventory.
+- [x] Add a separate high and critical database image release check with CI policy tests.
 - [ ] Remediate remaining container findings and verify migration from existing volumes.
 - [x] [Rehearse backup and recovery with measured results](docs/deployment/backup-recovery.md#measured-results).
 - [ ] Validate deployment-scale restoration with an independent operator and agreed recovery targets.

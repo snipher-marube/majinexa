@@ -1,6 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+if [[ $# -gt 1 || ( $# -eq 1 && $1 != --release ) ]]; then
+  echo "Usage: review-image.sh [--release]" >&2
+  exit 2
+fi
+
 # Inspect the Compose image only. Never mount the database volume.
 image=$(docker compose config --images db)
 [[ "$image" =~ @sha256:[0-9a-f]{64}$ ]] || { echo "Expected a pinned database image" >&2; exit 1; }
@@ -24,3 +29,10 @@ jq -e '.Metadata.OS.Family != null and .Metadata.OS.EOSL != true' "$report" >/de
   echo "Unknown or unsupported database base OS. Review the image before use." >&2
   exit 1
 }
+
+if [[ ${1:-} == --release ]]; then
+  jq -e 'all(.Results[].Vulnerabilities[]?; .Severity != "HIGH" and .Severity != "CRITICAL")' "$report" >/dev/null || {
+    echo "Release blocked by high or critical database image findings." >&2
+    exit 1
+  }
+fi

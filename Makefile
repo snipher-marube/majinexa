@@ -1,9 +1,10 @@
-.PHONY: deploy-check recovery-check docs-check pwa help setup db backend frontend dev stop-db docs
+.PHONY: release-image-check deploy-check recovery-check docs-check pwa help setup db backend frontend dev stop-db docs
 export BACKEND_PORT ?= 8000
 FRONTEND_PORT ?= 5173
 export PATH := $(CURDIR)/.tools/bin:$(PATH)
 
 help:
+	@echo "make release-image-check  Block release on high or critical database image findings"
 	@echo "make deploy-check  Check production settings with injected environment variables"
 	@echo "make docs      Serve the project handbook on port 8001"
 	@echo "make docs-check  Build and verify handbook links and assets"
@@ -51,3 +52,6 @@ recovery-check:
 
 deploy-check:
 	DJANGO_SETTINGS_MODULE=config.production uv run --locked backend/manage.py check --deploy --fail-level WARNING
+
+release-image-check:
+	bash scripts/review-image.sh --release
