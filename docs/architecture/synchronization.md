@@ -12,9 +12,9 @@ The browser keeps one key and its form values in memory while a submission is un
 
 The UUID assigned before local encryption stays with the draft until successful submission or confirmed discard. A manual send supplies the original UUID and account identity. The API checks active manager access and current account before receipt lookup. A 201 response, including a replay, permits local deletion. If the browser closes after server commit but before deletion, retry the saved draft. Failed writes remain available for review. Check the register before discarding a duplicate. The browser still reloads register pages. Offline status editing and automatic uploads are disabled.
 
-### Inspection drafts
+### Inspection and breakdown drafts
 
-Send the observation payload to the original asset inspection endpoint. Only the encrypted envelope holds the asset code and target UUID. The server checks the supplied owner against the current session, verifies manager access and scopes the operation to the asset. Refresh that inspection history after acceptance. Existing registration drafts require no migration.
+Send the observation payload to the original asset inspection or incident endpoint according to the encrypted draft type. Reject mixed category and condition fields. A new incident refreshes the incident history and register counts. It leaves asset status unchanged. Only the encrypted envelope holds the asset code and target UUID. The server checks the supplied owner against the current session, verifies manager access and scopes the operation to the asset. Refresh that inspection history after acceptance. Existing registration drafts require no migration.
 
 ## Incremental pulls and conflicts
 

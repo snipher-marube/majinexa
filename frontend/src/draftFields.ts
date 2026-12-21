@@ -55,34 +55,50 @@ export function validFields(value: unknown): value is Fields {
   );
 }
 
-export type InspectionTarget = { assetId: string; code: string };
-export type InspectionDraft = InspectionTarget & {
-  inspection: {
-    observed_at: string;
-    condition: "good" | "fair" | "poor" | "critical";
-    findings: string;
-    flow_lpm?: string;
-    pressure_kpa?: string;
-    evidence_ref?: string;
-  };
+export type ObservationTarget = { assetId: string; code: string };
+type Observation = {
+  observed_at: string;
+  findings: string;
+  flow_lpm?: string;
+  pressure_kpa?: string;
+  evidence_ref?: string;
 };
-
-export function validInspection(value: unknown): value is InspectionDraft {
+const categories = [
+  "mechanical",
+  "electrical",
+  "leak",
+  "blockage",
+  "structural",
+  "other",
+] as const;
+export type ObservationDraft = ObservationTarget &
+  (
+    | {
+        inspection: Observation & {
+          condition: "good" | "fair" | "poor" | "critical";
+        };
+      }
+    | { incident: Observation & { category: (typeof categories)[number] } }
+  );
+export function validObservation(value: unknown): value is ObservationDraft {
   if (!value || typeof value !== "object" || Object.keys(value).length !== 3)
     return false;
-  const { assetId, code, inspection } = value as InspectionDraft;
+  const draft = value as ObservationDraft;
+  const { assetId, code } = draft;
+  const isIncident = Object.hasOwn(draft, "incident");
+  const observation = "incident" in draft ? draft.incident : draft.inspection;
   if (
     typeof assetId !== "string" ||
     !/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(assetId) ||
     typeof code !== "string" ||
     !/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,47}$/.test(code) ||
-    !inspection ||
-    typeof inspection !== "object" ||
-    !Object.entries(inspection).every(
+    !observation ||
+    typeof observation !== "object" ||
+    !Object.entries(observation).every(
       ([k, v]) =>
         [
           "observed_at",
-          "condition",
+          isIncident ? "category" : "condition",
           "findings",
           "flow_lpm",
           "pressure_kpa",
@@ -91,19 +107,21 @@ export function validInspection(value: unknown): value is InspectionDraft {
     )
   )
     return false;
-  const { observed_at, condition, findings, evidence_ref } = inspection;
+  const { observed_at, findings, evidence_ref } = observation;
   const time = Date.parse(observed_at);
   return (
     Number.isFinite(time) &&
     time <= Date.now() &&
     new Date(time).toISOString() === observed_at &&
-    ["good", "fair", "poor", "critical"].includes(condition) &&
+    ("category" in observation
+      ? categories.includes(observation.category)
+      : ["good", "fair", "poor", "critical"].includes(observation.condition)) &&
     Boolean(findings?.trim()) &&
     findings.length <= 1000 &&
     !findings.includes("\0") &&
     (evidence_ref === undefined ||
       /^[A-Za-z0-9][A-Za-z0-9_-]{0,47}$/.test(evidence_ref)) &&
-    [inspection.flow_lpm, inspection.pressure_kpa].every(
+    [observation.flow_lpm, observation.pressure_kpa].every(
       (v) => v === undefined || /^\d{1,7}(?:\.\d{1,3})?$/.test(v),
     )
   );

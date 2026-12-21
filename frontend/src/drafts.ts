@@ -1,14 +1,14 @@
 import {
   validFields,
-  validInspection,
-  type InspectionTarget,
+  validObservation,
+  type ObservationTarget,
 } from "./draftFields";
 import { createContext } from "react";
 import { db } from "./preferences";
 
 export const draftLimit = 100;
 export type Capture = {
-  targets?: InspectionTarget[];
+  targets?: ObservationTarget[];
   pending: number;
   scope: string;
   key: CryptoKey;
@@ -51,7 +51,8 @@ function params({ id, scope, iv }: Omit<Draft, "ciphertext">) {
 export async function store(
   capture: Capture,
   form: FormData,
-  target?: InspectionTarget,
+  target?: ObservationTarget,
+  kind: "inspection" | "incident" = "inspection",
 ) {
   if (capture.targets && (!target || !capture.targets.includes(target)))
     throw Error("invalid");
@@ -68,8 +69,8 @@ export async function store(
     if (!Number.isFinite(observed.valueOf())) throw Error("invalid");
     data.observed_at = observed.toISOString();
   }
-  const fields = target ? { ...target, inspection: data } : data;
-  if (!(target ? validInspection(fields) : validFields(fields)))
+  const fields = target ? { ...target, [kind]: data } : data;
+  if (!(target ? validObservation(fields) : validFields(fields)))
     throw Error("invalid");
   const plain = encoder.encode(JSON.stringify(fields));
   const ciphertext = await crypto.subtle.encrypt(
@@ -110,7 +111,7 @@ export async function readDrafts(scope: string, key: CryptoKey) {
         return {
           id: row.id,
           fields:
-            validFields(fields) || validInspection(fields) ? fields : null,
+            validFields(fields) || validObservation(fields) ? fields : null,
         };
       } catch {
         return { id: row.id, fields: null };

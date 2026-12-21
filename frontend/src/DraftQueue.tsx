@@ -1,5 +1,5 @@
-import { ObservationFields, InspectionReview } from "./AssetReports";
-import type { InspectionTarget } from "./draftFields";
+import { ObservationFields, ObservationReview } from "./AssetReports";
+import type { ObservationTarget } from "./draftFields";
 import { sendDraft } from "./sendDraft";
 import { useRef, useContext, useState, useEffect } from "react";
 import { useMutation } from "@tanstack/react-query";
@@ -24,13 +24,19 @@ const labels = {
     removeAsset: "Remove from round",
     begin: "Start offline round",
     current: "Asset to inspect",
+    kind: "Record type",
+    breakdown: "Offline breakdown",
+    local:
+      "Saving on this device does not notify anyone. Reconnect and send the report after review.",
+    incidentCheck:
+      "Check the category, description, observation time and evidence.",
     inspect: "Offline inspection",
     inspectionHint:
       "Check the asset code before saving. Reconnect to review and send each draft. Clearing browser storage deletes pending drafts.",
     inspectionCheck:
       "Check the condition, findings, readings and record code. Observation time must not be in the future.",
-    inspectionInvalid:
-      "Inspection rejected. Check the asset and observation details before retrying.",
+    observationInvalid:
+      "Report rejected. Check the asset and observation details before retrying.",
     field: "Field mode",
     pending: "Pending drafts",
     full: "Draft limit reached. Send reviewed drafts online before saving more. Keep any unsaved form open.",
@@ -74,13 +80,18 @@ const labels = {
     removeAsset: "Ondoa kwenye ziara",
     begin: "Anza ziara nje ya mtandao",
     current: "Kifaa cha kukagua",
+    kind: "Aina ya rekodi",
+    breakdown: "Hitilafu nje ya mtandao",
+    local:
+      "Kuhifadhi kwenye kifaa hakumtumi mtu yeyote taarifa. Unganisha tena na utume ripoti baada ya kuikagua.",
+    incidentCheck: "Kagua aina ya hitilafu, maelezo, muda na ushahidi.",
     inspect: "Ukaguzi nje ya mtandao",
     inspectionHint:
       "Hakikisha msimbo wa kifaa kabla ya kuhifadhi. Unganisha tena ili ukague na kutuma kila rasimu. Kufuta data ya kivinjari huondoa rasimu.",
     inspectionCheck:
       "Kagua hali, matokeo, vipimo na msimbo wa rekodi. Usitumie muda ujao.",
-    inspectionInvalid:
-      "Ukaguzi umekataliwa. Kagua kifaa na taarifa za ukaguzi kabla ya kujaribu tena.",
+    observationInvalid:
+      "Ripoti imekataliwa. Kagua kifaa na taarifa za ripoti kabla ya kujaribu tena.",
     field: "Hali ya kazi ya nje",
     pending: "Rasimu zinazosubiri",
     full: "Umefikia kikomo cha rasimu. Tuma rasimu zilizokaguliwa mtandaoni kabla ya kuhifadhi nyingine. Acha fomu ambayo haijahifadhiwa wazi.",
@@ -128,6 +139,7 @@ export function FieldForm({
     finish = useContext(FieldMode);
   const [pending, setPending] = useState(capture.pending);
   const [target, setTarget] = useState(capture.targets?.[0]);
+  const [kind, setKind] = useState<"inspection" | "incident">("inspection");
   const [dirty, setDirty] = useState(false);
   useEffect(() => {
     if (!dirty) return;
@@ -141,7 +153,7 @@ export function FieldForm({
   const save = useMutation({
     networkMode: "always",
     gcTime: 0,
-    mutationFn: (data: FormData) => store(capture, data, target),
+    mutationFn: (data: FormData) => store(capture, data, target, kind),
     onError: (error) => {
       if (error.message === "full") setPending(draftLimit);
     },
@@ -149,7 +161,12 @@ export function FieldForm({
   return (
     <section className="workspace">
       <h1>
-        {target ? t.inspect + " · " + target.code : t.field} · {capture.name}
+        {target
+          ? (kind === "incident" ? t.breakdown : t.inspect) +
+            " · " +
+            target.code
+          : t.field}{" "}
+        · {capture.name}
       </h1>
       <p>{online ? t.online : t.offline}</p>
       {capture.targets && capture.targets.length > 1 && (
@@ -176,13 +193,36 @@ export function FieldForm({
           </select>
         </label>
       )}
+      {target && (
+        <label>
+          {t.kind}
+          <select
+            value={kind}
+            disabled={save.isPending}
+            onChange={(event) => {
+              if (dirty && !confirm(t.leave)) return;
+              save.reset();
+              setDirty(false);
+              setKind(
+                event.currentTarget.value === "incident"
+                  ? "incident"
+                  : "inspection",
+              );
+            }}
+          >
+            <option value="inspection">{t.inspect}</option>
+            <option value="incident">{t.breakdown}</option>
+          </select>
+        </label>
+      )}
+      {kind === "incident" && <p role="status">{t.local}</p>}
       <p>{target ? t.inspectionHint : t.hint}</p>
       <p>
         {t.pending} · {pending}/{draftLimit}
       </p>
       {pending >= draftLimit && <p role="alert">{t.full}</p>}
       <form
-        key={target?.assetId}
+        key={kind + target?.assetId}
         autoComplete="off"
         onChange={() => {
           setDirty(true);
@@ -203,7 +243,10 @@ export function FieldForm({
         <fieldset className="assetform" disabled={save.isPending}>
           {(dirty || pending < draftLimit) &&
             (target ? (
-              <ObservationFields kind="inspections" lang={lang} />
+              <ObservationFields
+                kind={kind === "incident" ? "incidents" : "inspections"}
+                lang={lang}
+              />
             ) : (
               <AssetFields t={copy[lang]} />
             ))}
@@ -230,7 +273,9 @@ export function FieldForm({
         <p role="alert">
           {save.error.message === "invalid"
             ? target
-              ? t.inspectionCheck
+              ? kind === "incident"
+                ? t.incidentCheck
+                : t.inspectionCheck
               : t.check
             : save.error.name === "QuotaExceededError"
               ? t.quota
@@ -249,16 +294,16 @@ export function DraftQueue({
   refresh,
   target,
 }: {
-  target?: InspectionTarget;
+  target?: ObservationTarget;
   user: string;
   org: { id: string; name: string };
   lang: Language;
-  refresh: (assetId?: string) => void;
+  refresh: (assetId?: string, endpoint?: "incidents" | "inspections") => void;
 }) {
   const t = labels[lang],
     start = useContext(FieldMode);
   const scope = user + "/" + org.id;
-  const [round, setRound] = useState<InspectionTarget[]>([]);
+  const [round, setRound] = useState<ObservationTarget[]>([]);
   const [items, setItems] = useState<Item[] | null>(null);
   const upload = useRef<AbortController | null>(null);
   const [sending, setSending] = useState(false);
@@ -288,7 +333,7 @@ export function DraftQueue({
     gcTime: 0,
     mutationFn: async (
       op:
-        | { targets?: InspectionTarget[] }
+        | { targets?: ObservationTarget[] }
         | "review"
         | { item: Item; send: boolean },
     ) => {
@@ -311,7 +356,17 @@ export function DraftQueue({
       }
       const { item, send } = op;
       if (!item.fields) throw Error();
-      const inspection = "inspection" in item.fields ? item.fields : null;
+      const observation = "assetId" in item.fields ? item.fields : null;
+      const endpoint = observation
+        ? "incident" in observation
+          ? "incidents"
+          : "inspections"
+        : undefined;
+      const payload = observation
+        ? "incident" in observation
+          ? observation.incident
+          : observation.inspection
+        : item.fields;
       if (send) {
         const token = document.cookie
           .split("; ")
@@ -326,14 +381,14 @@ export function DraftQueue({
             "/api/v1/organizations/" +
               org.id +
               "/assets/" +
-              (inspection ? inspection.assetId + "/inspections/" : ""),
+              (observation ? observation.assetId + "/" + endpoint + "/" : ""),
             {
               "Content-Type": "application/json",
               "X-CSRFToken": token,
               "X-Draft-Owner": user,
               "Idempotency-Key": item.id,
             },
-            JSON.stringify(inspection?.inspection ?? item.fields),
+            JSON.stringify(payload),
             controller.signal,
             () => setRetrying(true),
           );
@@ -341,11 +396,11 @@ export function DraftQueue({
           if (controller.signal.aborted)
             throw Error("stopped", { cause: error });
           if (
-            inspection &&
+            observation &&
             error instanceof Error &&
             error.message === "invalid"
           )
-            throw Error("inspectionInvalid", { cause: error });
+            throw Error("observationInvalid", { cause: error });
           throw error;
         } finally {
           upload.current = null;
@@ -357,12 +412,12 @@ export function DraftQueue({
         await drafts.delete(item.id);
       } catch (error) {
         if (!send) throw error;
-        refresh(inspection?.assetId);
+        refresh(observation?.assetId, endpoint);
         throw Error("cleanup", { cause: error });
       }
       return () => {
         setItems((current) => current?.filter((i) => i.id !== item.id) ?? null);
-        if (send) refresh(inspection?.assetId);
+        if (send) refresh(observation?.assetId, endpoint);
       };
     },
     onSuccess: (apply) => apply?.(),
@@ -453,8 +508,8 @@ export function DraftQueue({
             ? t.stopped
             : action.error.message === "cleanup"
               ? t.cleanup
-              : action.error.message === "inspectionInvalid"
-                ? t.inspectionInvalid
+              : action.error.message === "observationInvalid"
+                ? t.observationInvalid
                 : action.error.message === "invalid"
                   ? t.invalid
                   : action.error.message === "full"
@@ -481,8 +536,8 @@ export function DraftQueue({
       {items?.map(({ id, fields }) =>
         fields ? (
           <div key={id} className="detail">
-            {"inspection" in fields ? (
-              <InspectionReview draft={fields} lang={lang} />
+            {"assetId" in fields ? (
+              <ObservationReview draft={fields} lang={lang} />
             ) : (
               <>
                 {" "}

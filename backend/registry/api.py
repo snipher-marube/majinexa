@@ -524,8 +524,7 @@ class Observations(generics.ListCreateAPIView):
 
     @transaction.atomic
     def create(self, request, *args, **kwargs):
-        if self.operation == "inspect":
-            check_draft_owner(request)
+        check_draft_owner(request)
         org = _lock_managed_org(request.user, kwargs["organization_id"])
         asset = get_object_or_404(Asset, organization=org, pk=kwargs["asset_id"])
         data = self.get_serializer(data=request.data)
@@ -567,7 +566,7 @@ class Inspections(Observations):
         ]
     ),
     post=extend_schema(
-        parameters=[KEY_HEADER], responses={201: IncidentData, 409: dict}
+        parameters=[KEY_HEADER, DRAFT_OWNER], responses={201: IncidentData, 409: dict}
     ),
 )
 class Incidents(Observations):

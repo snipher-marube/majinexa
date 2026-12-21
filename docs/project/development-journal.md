@@ -505,3 +505,11 @@ Keep the existing single-asset path. Let managers build a scoped in-memory list 
 Managers can assemble up to 100 distinct asset references in one tab. The existing shared 100-draft capacity remains unchanged. No new persistent list, dependency, API or schema change. The production Chromium exercise selected across pages, tested duplicate prevention and removal, switched languages at 320 pixels, dismissed and accepted the discard prompt, reloaded offline and checked both asset paths and distinct operation IDs. Passed six PWA checks, 28 frontend unit tests, lint, formatting and build. Physical-device testing remains open.
 
 Suggested commit — feat: prepare multi-asset offline inspection rounds
+
+## 2026-12-21 — Offline breakdown reporting
+
+Extend prepared asset visits to new breakdown reports. Preserve earlier drafts, reject mismatched owners before writes and replay, and verify manual upload and retry against the correct asset without changing service status.
+
+Implemented bilingual record selection and review in prepared visits, strict observation validation, owner checks before incident creation and replay, and refresh of the incident history and register counts. No new dependencies or migration. Passed 67 backend tests on disposable PostGIS, OpenAPI validation, Ruff, mypy, 29 frontend tests, lint, build and six offline browser checks. A simulated dropped response reused the incident operation ID while two inspections retained distinct IDs. Local drafts cannot notify responders. Physical device validation remains open.
+
+Suggested commit — feat: capture breakdown reports on prepared offline visits

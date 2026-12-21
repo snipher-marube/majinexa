@@ -1,4 +1,5 @@
 # Unreleased
+- Save encrypted breakdown reports during prepared visits and send them after reconnecting. Upgrade the API first for draft owner checks.
 - Prepare offline inspection rounds across register pages and switch assets with a warning before discarding unsaved observations.
 - Managers can prepare a selected asset for offline inspections. Saved drafts retain observation time and readings for account-checked manual upload. Update the API before the frontend.
 - Added Stop upload and bilingual recovery guidance when the register accepts a draft but the browser cannot remove it.

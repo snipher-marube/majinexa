@@ -151,7 +151,7 @@ Inspection entries are append-only. An assessment leaves the operating status un
 
 1. While connected, sign in as a manager and select an existing asset in **Choose an asset on this page**. Choose **Offline inspection** beside the asset code. Confirm the code and organization in the heading before leaving coverage.
 2. Keep that tab open. Enter local observation time, condition and findings. Avoid personal details. Optional measurements and a record code follow the online form. Leave unmeasured readings blank.
-3. Select **Save on device** and wait for confirmation. Further observations in this tab belong to the same asset. Registrations and inspections share the 100-draft limit. Switching assets requires a new online preparation.
+3. Select **Save on device** and wait for confirmation. Further observations in this tab belong to the same asset. Registrations, inspections and breakdowns share the 100-draft limit. Switching assets requires a new online preparation.
 4. Select **Finish collection**. Reconnect using the same account, organization and browser profile. Open **Review drafts**, check the code, timestamp and findings, then choose **Send to register**. Reconnection alone sends nothing.
 5. Confirm the observation in **Field inspections**. If interrupted, resend the same saved draft. Re-entering it creates another operation. Saving an inspection leaves service status unchanged.
 
@@ -171,6 +171,15 @@ A round can list up to 100 distinct assets. The shared device queue holds 100 pe
 While online, open an asset and expand **Breakdown reports**. Managers can enter the local observation time, select a category and describe the failure and service impact. Leave out personal details. Select **Report breakdown**. Members can review the history, newest observation first.
 
 Reporting leaves the operational status unchanged. Update it separately when appropriate. After a connection failure, retry the unchanged form in the same panel. If you closed the asset, check the history before submitting again.
+
+### Save a breakdown offline
+
+1. While online, select the asset and choose **Offline inspection**, or [prepare an inspection round](#prepare-an-inspection-round). Keep the tab open.
+2. At the site, confirm the asset code. Under **Record type** choose **Offline breakdown**. Save any unfinished inspection first. Confirming the discard prompt clears unsaved fields.
+3. Enter the local observation time, category and description. Include measured values or a record code if available. Leave personal information out. Choose **Save on device** and wait for confirmation.
+4. Reconnect with the original account and organization. Open **Review drafts**, check the asset, category and time, then select **Send to register**. Verify the report in **Breakdown reports**. After an interrupted upload, retry that same draft.
+
+**Saving locally sends no alert.** The team cannot see a pending draft. Use your established escalation channel for urgent issues. A submitted report starts as **Reported**. Service status changes, incident progress and work orders require separate online actions.
 
 ## Track a breakdown
 

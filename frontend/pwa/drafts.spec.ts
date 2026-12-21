@@ -357,6 +357,7 @@ test("inspection rounds keep observations on the chosen assets across pages, off
     "00000000-0000-4000-8000-000000000002",
   ];
   const base = "/api/v1/organizations/one/assets/";
+  const incidentKeys: string[] = [];
   const uploads = new Map<string, string>();
   await page.route("**/api/v1/**", (route) => {
     const req = route.request();
@@ -374,6 +375,19 @@ test("inspection rounds keep observations on the chosen assets across pages, off
     if (path.endsWith("/draft-key/"))
       return json({ user_id: "manager", key: btoa("a".repeat(32)) });
     if (req.method() === "POST") {
+      if (path === base + ids[1] + "/incidents/") {
+        expect(req.headers()["x-draft-owner"]).toBe("manager");
+        expect(req.postDataJSON()).toEqual({
+          category: "leak",
+          findings: "Pipe burst",
+          pressure_kpa: "0",
+          observed_at: expect.stringMatching(/Z$/),
+        });
+        incidentKeys.push(req.headers()["idempotency-key"]);
+        if (incidentKeys.length === 1) return route.abort("failed");
+        uploads.set(path, incidentKeys[1]);
+        return route.fulfill({ status: 201, json: { id: 3 } });
+      }
       const i = ids.findIndex((id) => path === base + id + "/inspections/");
       expect(i).toBeGreaterThanOrEqual(0);
       expect(req.postDataJSON().findings).toBe("Visit " + (i + 1));
@@ -451,15 +465,42 @@ test("inspection rounds keep observations on the chosen assets across pages, off
   await fill("Visit 2");
   await button("Save on device").click();
   await expect(page.getByText(/Pending drafts · 2\/100/)).toBeVisible();
+  const kind = page.getByLabel("Record type");
+  await kind.selectOption("incident");
+  await expect(page.getByText(/does not notify anyone/)).toBeVisible();
+  await page.getByLabel("Breakdown observed at").fill("2025-02-01T12:45");
+  await page.getByLabel("Incident category").selectOption("leak");
+  await page.getByLabel("Breakdown description").fill("Pipe burst");
+  page.once("dialog", (dialog) => dialog.dismiss());
+  await kind.selectOption("inspection");
+  await expect(page.getByLabel("Breakdown description")).toHaveValue(
+    "Pipe burst",
+  );
+  await page.getByText(/Supporting evidence/).click();
+  await page.getByLabel("Pressure (kPa)").fill("0");
+  await button("Save on device").click();
+  await expect(page.getByText(/Pending drafts · 3\/100/)).toBeVisible();
   await page.reload();
   await expect(page.getByText("You’re offline")).toBeVisible();
   await context.setOffline(false);
   await button("Review drafts").click();
-  await expect(button("Send to register")).toHaveCount(2);
+  await expect(button("Send to register")).toHaveCount(3);
+  await button("Kiswahili").click();
+  await expect(page.getByText("Ripoti za hitilafu · W-2")).toBeVisible();
+  await expect(page.getByText(/Uvujaji au kupasuka/)).toBeVisible();
+  await button("English").click();
   expect(uploads.size).toBe(0);
+  await page
+    .locator(".detail")
+    .filter({ hasText: "Pipe burst" })
+    .getByRole("button", { name: "Send to register" })
+    .click();
+  await expect(button("Send to register")).toHaveCount(2);
+  expect(incidentKeys).toHaveLength(2);
+  expect(incidentKeys[0]).toBe(incidentKeys[1]);
   await button("Send to register").first().click();
   await expect(button("Send to register")).toHaveCount(1);
   await button("Send to register").click();
   await expect(page.getByText(/No pending drafts/)).toBeVisible();
-  expect(new Set(uploads.values()).size).toBe(2);
+  expect(new Set(uploads.values()).size).toBe(3);
 });
