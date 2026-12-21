@@ -2,6 +2,7 @@
 Planning and discovery started.
 
 ## 2026-12-21
+- Added production Django settings, a Gunicorn entry point, an Nginx example and deployment checks in CI. Release remains on hold.
 - Assessed DPG Standard v1.1.6 against a pinned software revision. Documented gaps and proposed follow-up without claiming recognition.
 - Added `make recovery-check` and CI coverage for an isolated synthetic backup, PostgreSQL 18 restore and rollback to PostgreSQL 17.
 - Refreshed the README and Read the Docs handbook with the application logo, task directory, first-session and API walkthroughs, report guidance and an automated link check.

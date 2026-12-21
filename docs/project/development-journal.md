@@ -427,3 +427,13 @@ Assessed DPG Standard v1.1.6 and the software questionnaire at DPGA revision 11d
 Passed 60 backend tests on disposable PostgreSQL 18, strict OpenAPI validation, pinned file and evidence coverage checks, and a strict 57-page handbook build. Next review production readiness and unresolved release risks.
 
 Suggested commit — docs: assess MajiNexa against DPG Standard 1.1.6
+
+## 2026-12-21 — Phase 10 production readiness
+
+Review the deployment baseline, address local configuration blockers and exercise the application entry point with synthetic settings. Preserve the development workflow. Record outstanding release criteria and responsible roles without deploying or claiming approval.
+
+Implemented production settings, a Unix socket Gunicorn entry point, an Nginx example and make deploy-check in CI. The four original deployment warnings were addressed. Two additional HSTS checks are explicitly deferred pending domain owner review. No deployment or release authorization occurred.
+
+Passed the strict 57-page handbook build and link check, Ruff, mypy, uv audit, deployment checks and 67 backend tests on disposable PostgreSQL 18. A temporary loopback Nginx certificate and a separate runtime login exercised the built shell, readiness, CSRF, secure login, scoped organization list and logout followed by 403. Next review outstanding image advisories and obtain target environment evidence.
+
+Suggested commit — ops: validate the production HTTPS application path

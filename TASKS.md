@@ -147,7 +147,8 @@
 - [ ] Validate deployment-scale restoration with an independent operator and agreed recovery targets.
 - [x] [Assess the core software against DPG Standard v1.1.6](docs/dpg/compliance-matrix.md).
 - [ ] Resolve ownership, privacy, content safety and safeguarding gaps before considering submission.
-- [ ] Complete the production readiness review and resolve release blockers.
+- [x] Review production readiness and rehearse the HTTPS application path.
+- [ ] Resolve remaining [release blockers](docs/deployment/production.md) and obtain approval.
 
 ### Phase 11 — Pilot and institutional co-design
 
