@@ -35,6 +35,7 @@ from .models import (
     StatusEvent,
     WorkOrder,
 )
+from .portability import PortableRegister
 from .receipts import KEY_HEADER, write_once
 from .repairs import Repairs
 from .reporting import InstitutionalReport
@@ -683,6 +684,7 @@ urlpatterns = [
     path("<uuid:asset_id>/incidents/", Incidents.as_view()),
     path("<uuid:asset_id>/inspections/", Inspections.as_view()),
     path("publications/<uuid:snapshot_id>/", SummaryDownload.as_view()),
+    path("portable/", PortableRegister.as_view()),
     re_path(r"^export/(?P<extension>csv|geojson)/$", RegisterExport.as_view()),
     path("report/", InstitutionalReport.as_view()),
     path("changes/", Changes.as_view()),

@@ -147,6 +147,9 @@ test("manager imports, filters, maps and downloads a boundary", async ({
   await expect(
     page.getByRole("link", { name: "Muhtasari ulioidhinishwa · JSON" }),
   ).toHaveAttribute("href", /\/assets\/publications\/approved\/$/);
+  await expect(
+    page.getByRole("link", { name: "Rekodi za taasisi · ZIP" }),
+  ).toHaveAttribute("href", /\/assets\/portable\/$/);
   for (const ext of ["CSV", "GeoJSON"]) {
     const download = page.waitForEvent("download");
     await page.getByRole("link", { name: new RegExp(ext) }).click();

@@ -92,6 +92,7 @@ The base path is /api/v1/organizations/{organization_id}/assets/. All endpoints 
 | GET | boundaries/{unit_id}/ | Retrieve one boundary collection |
 | GET | export/csv/ | Manager download of [asset rows](#asset-exports) |
 | GET | export/geojson/ | Manager download of [asset points](#asset-exports) |
+| GET | portable/ | Manager-only [versioned ZIP](standards.md#portable-register-version-1) for the whole organization |
 | GET | publications/{snapshot_id}/ | Manager download of an approved organization summary |
 | GET | report/?start=2026-01-01&end=2026-01-31 | [Institutional report](#institutional-report) for members |
 | GET | changes/?after=0 | Current asset snapshots since a cursor |
@@ -257,3 +258,7 @@ Managers can request `GET /api/v1/organizations/{organization_id}/assets/export/
 [CSV example](../examples/assets.csv) uses UTF-8 with a header for id, code, name, kind, status, updated_at, longitude and latitude. Import codes as text to preserve leading zeros. Formula-like names receive a leading apostrophe in CSV. [GeoJSON example](../examples/assets.geojson) uses a FeatureCollection with WGS84 Point coordinates in longitude, latitude order. The asset UUID is the feature ID. Properties retain the original name, code, kind, status and update timestamp.
 
 Empty matches yield a header or an empty collection. Both formats omit owner, operator, account identifiers and notes. Review the [WPdx mapping gaps](wpdx.md) before reusing these asset snapshots for visit-based exchange. [Download from the register](../guide/field-guide.md#export-assets).
+
+## Private transfer
+
+Request `GET /api/v1/organizations/{organization_id}/assets/portable/` with an active manager session. The response is an `application/zip` attachment. Query parameters and inconsistent cross-scope links return 400. Anonymous requests return 403 and inaccessible organizations return 404. See the [file layout and verification steps](standards.md#portable-register-version-1).

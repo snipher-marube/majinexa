@@ -48,3 +48,5 @@ The [local WPdx adapter](../interoperability/wpdx.md#local-adapter) accepts scop
 Read the [domain relationships](domain-model.md), [data and migration notes](data-architecture.md) and [synchronization rules](synchronization.md) before changing write paths.
 
 [Publication controls](../interoperability/api-policy.md#open-data-publication-controls) store a frozen status summary separately from live exports. The operator command locks the organization during decisions. The register and download use the same membership, approval, expiry and withdrawal checks. The download serializes only the reviewed fields.
+
+The [portable register](../interoperability/standards.md#portable-register-version-1) uses a read-only PostgreSQL repeatable-read transaction. Django checks manager access inside the snapshot and writes explicit fields in batches to a temporary ZIP. The transaction ends before transfer. Allow private temporary disk space for concurrent archives and check server timeouts against expected volumes. Role changes affect subsequent requests. They cannot recall copies or stop a transfer already authorized.

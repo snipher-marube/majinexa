@@ -1302,3 +1302,103 @@ def test_publication_controls(client, team):
     assert "publication_id" not in client.get(base).json()
     with pytest.raises(CommandError):
         operate(*approve, expiry.isoformat())
+
+
+@pytest.mark.django_db(transaction=True)
+def test_portable_archive(client, team):
+    import json
+    from io import BytesIO
+    from zipfile import ZipFile
+
+    from accounts.models import AdministrativeUnit
+    from django.contrib.gis.geos import MultiPolygon, Polygon
+    from django.utils import timezone
+
+    from .models import (
+        Assignment,
+        Boundary,
+        Incident,
+        IncidentUpdate,
+        Inspection,
+        RepairUpdate,
+        WorkOrder,
+    )
+
+    org, other, viewer = team
+    manager = User.objects.get(username="lead")
+    endpoint = url(org) + "portable/"
+    assert client.get(url(other) + "portable/").status_code == 404
+    assert client.get(endpoint + "?status=down").status_code == 400
+    client.post(url(org), data)
+    asset = Asset.objects.get()
+    foreign = Asset.objects.create(
+        organization=other, location=asset.location, code="PRIVATE", status="down"
+    )
+    incident = Incident.objects.create(
+        asset=asset, reporter=manager, observed_at=timezone.now(), category="leak"
+    )
+    IncidentUpdate.objects.create(
+        incident=incident, actor=manager, revision=1, status="resolved", note="test"
+    )
+    Inspection.objects.create(
+        asset=asset,
+        inspector=manager,
+        observed_at=timezone.now(),
+        condition="fair",
+        flow_lpm=0,
+        findings="Maji\n✓",
+    )
+    order = WorkOrder.objects.create(
+        asset=asset, incident=incident, created_by=manager, priority="urgent"
+    )
+    Assignment.objects.create(
+        order=order,
+        actor=manager,
+        recipient_id=viewer.pk,
+        revision=1,
+        reason="private staff reason",
+    )
+    RepairUpdate.objects.create(
+        order=order, actor=manager, assignment_revision=1, revision=1, status="blocked"
+    )
+    unit = AdministrativeUnit.objects.create(
+        organization=org, created_by=manager, code="north"
+    )
+    Boundary.objects.create(
+        unit=unit,
+        imported_by=manager,
+        geometry=MultiPolygon(Polygon.from_bbox((36, -2, 37, 0)), srid=4326),
+    )
+    response = client.get(endpoint, HTTP_ACCEPT="application/zip")
+    assert "no-store" in response["Cache-Control"]
+    assert response["Content-Type"] == "application/zip"
+    with ZipFile(BytesIO(b"".join(response.streaming_content))) as archive:
+        manifest = json.loads(archive.read("manifest.json"))
+        assert manifest["organization_id"] == str(org.pk)
+        assert manifest["version"] == 1
+        assert len(manifest["counts"]) == 10
+        rows = {}
+        for name, count in manifest["counts"].items():
+            lines = archive.read(name).splitlines()
+            assert len(lines) == count == 1
+            rows[name] = json.loads(lines[0])
+        for excluded in (manager.pk, viewer.pk, foreign.pk, "private staff reason"):
+            assert str(excluded) not in json.dumps(rows)
+        assert rows["assets.jsonl"]["location"]["coordinates"] == [36.81, -1.29]
+        assert rows["inspections.jsonl"]["flow_lpm"] == "0.000"
+        assert rows["inspections.jsonl"]["pressure_kpa"] is None
+        assert rows["inspections.jsonl"]["findings"] == "Maji\n✓"
+        assert rows["work_orders.jsonl"]["incident_id"] == incident.pk
+        assert rows["repair_updates.jsonl"]["order_id"] == order.pk
+        assert rows["boundaries.jsonl"]["unit_id"] == str(unit.pk)
+    unit.parent = AdministrativeUnit.objects.create(
+        organization=other, created_by=manager, code="south"
+    )
+    unit.save()
+    assert client.get(endpoint).status_code == 400
+    Membership.objects.filter(user=manager).delete()
+    assert client.get(endpoint).status_code == 404
+    client.force_login(viewer)
+    assert client.get(endpoint).status_code == 404
+    client.logout()
+    assert client.get(endpoint).status_code == 403

@@ -81,3 +81,7 @@ Ripoti hutumia tarehe za kurekodi ukaguzi na hitilafu na tarehe za kuunda maagiz
 ## Pakua vifaa
 
 Kama msimamizi, hakiki taasisi na vichujio vya eneo, huduma, hitilafu na matengenezo. Chagua **Pakua vifaa** kisha **Vifaa · CSV** au **Vifaa · GeoJSON**. Faili inajumuisha vifaa vinavyolingana kwenye kurasa zote na viwianishi kamili vya kila kifaa. Hifadhi faili kwenye kifaa kilichoidhinishwa na uwatumie walioidhinishwa pekee. Kwa mipaka ya maeneo, tumia **Mipaka ya kiutawala**.
+
+### Hamisha rekodi za taasisi
+
+Kama msimamizi, hakiki taasisi kisha chagua **Pakua vifaa** na **Rekodi za taasisi · ZIP**. Faili inajumuisha maeneo yote, viwianishi kamili na historia ya matengenezo hata kama umechagua vichujio. Hakiki idadi ya rekodi katika `manifest.json`. Tumia hifadhi na njia ya uhamisho iliyosimbwa kwa njia fiche. Shiriki na walioidhinishwa pekee.
