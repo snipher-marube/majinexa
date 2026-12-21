@@ -17,6 +17,8 @@ import type { Language } from "./preferences";
 
 const labels = {
   en: {
+    selectDraft: "Include in batch",
+    sendSelected: "Send selected",
     sync: "Uploads this review",
     pendingUpload: "Pending",
     failedUpload: "Failed",
@@ -82,6 +84,8 @@ const labels = {
     close: "Close drafts",
   },
   sw: {
+    selectDraft: "Jumuisha kwenye kundi",
+    sendSelected: "Tuma zilizochaguliwa",
     sync: "Utumaji katika ukaguzi huu",
     pendingUpload: "Zinasubiri",
     failedUpload: "Zimeshindwa",
@@ -305,6 +309,7 @@ export function FieldForm({
 }
 
 type Item = Awaited<ReturnType<typeof readDrafts>>[number] & {
+  selected?: boolean;
   outcome?: "failedUpload" | "interrupted" | "cleanupNeeded";
 };
 export function DraftQueue({
@@ -329,6 +334,9 @@ export function DraftQueue({
   const [attentionOnly, setAttentionOnly] = useState(false);
   const attention = items?.filter((item) => item.outcome) ?? [];
   const filtered = attentionOnly && attention.length > 0;
+  const visible = filtered ? attention : items;
+  const selected =
+    visible?.filter((item) => item.fields && item.selected) ?? [];
   const failed = attention.filter(
     (item) => item.outcome === "failedUpload",
   ).length;
@@ -341,7 +349,7 @@ export function DraftQueue({
         item.fields && (!item.outcome || item.outcome === "interrupted"),
     ).length ?? 0;
   const upload = useRef<AbortController | null>(null);
-  const [sending, setSending] = useState(false);
+  const [sending, setSending] = useState<string | null>(null);
   const [retrying, setRetrying] = useState(false);
   const reviewVersion = useRef(0);
   useEffect(() => {
@@ -362,6 +370,62 @@ export function DraftQueue({
       upload.current?.abort();
     };
   }, [scope]);
+  async function uploadDraft(item: Item, signal: AbortSignal) {
+    if (!item.fields) throw Error();
+    const observation = "assetId" in item.fields ? item.fields : null;
+    const endpoint = observation
+      ? "incident" in observation
+        ? "incidents"
+        : "inspections"
+      : undefined;
+    const payload = observation
+      ? "incident" in observation
+        ? observation.incident
+        : observation.inspection
+      : item.fields;
+    const token = document.cookie
+      .split("; ")
+      .find((v) => v.startsWith("csrftoken="))
+      ?.split("=")[1];
+    if (!token) throw Error();
+
+    try {
+      await sendDraft(
+        "/api/v1/organizations/" +
+          org.id +
+          "/assets/" +
+          (observation ? observation.assetId + "/" + endpoint + "/" : ""),
+        {
+          "Content-Type": "application/json",
+          "X-CSRFToken": token,
+          "X-Draft-Owner": user,
+          "Idempotency-Key": item.id,
+        },
+        JSON.stringify(payload),
+        signal,
+        () => setRetrying(true),
+      );
+    } catch (error) {
+      if (signal.aborted) throw Error("stopped", { cause: error });
+      if (observation && error instanceof Error && error.message === "invalid")
+        throw Error("observationInvalid", { cause: error });
+      throw error;
+    } finally {
+      setRetrying(false);
+    }
+    try {
+      await drafts.delete(item.id);
+    } catch (error) {
+      refresh(observation?.assetId, endpoint);
+      throw Error("cleanup", { cause: error });
+    }
+
+    setCompleted((count) => count + 1);
+
+    setItems((current) => current?.filter((i) => i.id !== item.id) ?? null);
+    refresh(observation?.assetId, endpoint);
+  }
+
   const action = useMutation({
     retry: false,
     networkMode: "always",
@@ -370,9 +434,10 @@ export function DraftQueue({
       op:
         | { targets?: ObservationTarget[] }
         | "review"
-        | { item: Item; send: boolean },
+        | { batch: Item[] }
+        | { discard: Item },
     ) => {
-      if (typeof op === "object" && !("item" in op)) {
+      if (typeof op === "object" && !("batch" in op) && !("discard" in op)) {
         const key = await access(user, org.id, "encrypt");
         const pending = await drafts.where({ scope }).count();
         if (pending >= draftLimit) throw Error("full");
@@ -392,90 +457,62 @@ export function DraftQueue({
         }
         return;
       }
-      const { item, send } = op;
-      if (!item.fields) throw Error();
-      const observation = "assetId" in item.fields ? item.fields : null;
-      const endpoint = observation
-        ? "incident" in observation
-          ? "incidents"
-          : "inspections"
-        : undefined;
-      const payload = observation
-        ? "incident" in observation
-          ? observation.incident
-          : observation.inspection
-        : item.fields;
-      if (send) {
-        const token = document.cookie
-          .split("; ")
-          .find((v) => v.startsWith("csrftoken="))
-          ?.split("=")[1];
-        if (!token) throw Error();
-        const controller = new AbortController();
-        upload.current = controller;
-        setSending(true);
-        try {
-          await sendDraft(
-            "/api/v1/organizations/" +
-              org.id +
-              "/assets/" +
-              (observation ? observation.assetId + "/" + endpoint + "/" : ""),
-            {
-              "Content-Type": "application/json",
-              "X-CSRFToken": token,
-              "X-Draft-Owner": user,
-              "Idempotency-Key": item.id,
-            },
-            JSON.stringify(payload),
-            controller.signal,
-            () => setRetrying(true),
-          );
-        } catch (error) {
-          if (controller.signal.aborted)
-            throw Error("stopped", { cause: error });
-          if (
-            observation &&
-            error instanceof Error &&
-            error.message === "invalid"
-          )
-            throw Error("observationInvalid", { cause: error });
-          throw error;
-        } finally {
-          upload.current = null;
-          setSending(false);
-          setRetrying(false);
-        }
-      }
-      try {
-        await drafts.delete(item.id);
-      } catch (error) {
-        if (!send) throw error;
-        refresh(observation?.assetId, endpoint);
-        throw Error("cleanup", { cause: error });
-      }
-      return () => {
-        if (send) setCompleted((count) => count + 1);
+      if ("discard" in op) {
+        await drafts.delete(op.discard.id);
+        setItems(
+          (current) =>
+            current?.filter((item) => item.id !== op.discard.id) ?? null,
+        );
         setAttentionOnly(false);
-        setItems((current) => current?.filter((i) => i.id !== item.id) ?? null);
-        if (send) refresh(observation?.assetId, endpoint);
-      };
-    },
-    onError: (error, op) => {
-      if (typeof op !== "object" || !("item" in op) || !op.send) return;
-      const outcome =
-        error.message === "cleanup"
-          ? "cleanupNeeded"
-          : error.message === "stopped"
-            ? "interrupted"
-            : "failedUpload";
-      setItems(
-        (current) =>
-          current?.map((item) =>
-            item.id === op.item.id && item.outcome !== "cleanupNeeded"
-              ? { ...item, outcome }
-              : item,
-          ) ?? null,
-      );
+        return;
+      }
+      const controller = new AbortController();
+      upload.current = controller;
+      let rejected: Error | undefined;
+      try {
+        for (const draft of op.batch) {
+          if (controller.signal.aborted) throw Error("stopped");
+          setSending(draft.id);
+          try {
+            await uploadDraft(draft, controller.signal);
+          } catch (cause) {
+            const error = cause instanceof Error ? cause : Error("failed");
+            const outcome =
+              error.message === "cleanup"
+                ? "cleanupNeeded"
+                : error.message === "stopped"
+                  ? "interrupted"
+                  : "failedUpload";
+            setItems(
+              (current) =>
+                current?.map((item) =>
+                  item.id === draft.id
+                    ? {
+                        ...item,
+                        outcome:
+                          item.outcome === "cleanupNeeded"
+                            ? item.outcome
+                            : outcome,
+                        selected: false,
+                      }
+                    : item,
+                ) ?? null,
+            );
+
+            if (
+              error.message !== "invalid" &&
+              error.message !== "observationInvalid"
+            )
+              throw error;
+            rejected = error;
+          }
+        }
+        if (rejected) throw rejected;
+      } finally {
+        upload.current = null;
+        setSending(null);
+        setAttentionOnly(false);
+      }
     },
     onSuccess: (apply) => apply?.(),
   });
@@ -580,8 +617,24 @@ export function DraftQueue({
               {t.cleanupNeeded} · {cleanup}
             </p>
           )}
+          {items.some((item) => item.fields) && (
+            <button
+              className="primary"
+              type="button"
+              disabled={!selected.length}
+              onClick={() => action.mutate({ batch: selected })}
+            >
+              {t.sendSelected} · {selected.length}
+            </button>
+          )}
           {attention.length > 0 && (
-            <button type="button" onClick={() => setAttentionOnly(!filtered)}>
+            <button
+              type="button"
+              onClick={() => {
+                setItems(items.map((item) => ({ ...item, selected: false })));
+                setAttentionOnly(!filtered);
+              }}
+            >
               {filtered ? t.showAll : t.attention} ·{" "}
               {filtered
                 ? items.filter((item) => item.fields).length
@@ -622,7 +675,7 @@ export function DraftQueue({
           </button>
         </>
       )}
-      {(filtered ? attention : items)?.map(({ id, fields, outcome }) =>
+      {visible?.map(({ id, fields, outcome, selected: checked }) =>
         fields ? (
           <div key={id} className="detail">
             {"assetId" in fields ? (
@@ -646,25 +699,33 @@ export function DraftQueue({
             )}
             <div>
               <p className={outcome ? "sync-warning" : "sync-label"}>
-                {sending &&
-                action.variables &&
-                typeof action.variables === "object" &&
-                "item" in action.variables &&
-                action.variables.item.id === id
-                  ? t.sending
-                  : t[outcome ?? "pendingUpload"]}
+                {sending === id ? t.sending : t[outcome ?? "pendingUpload"]}
               </p>
+              <label className="batch-choice">
+                <input
+                  type="checkbox"
+                  checked={Boolean(checked)}
+                  onChange={(event) => {
+                    const selected = event.currentTarget.checked;
+                    setItems(
+                      (current) =>
+                        current?.map((item) =>
+                          item.id === id ? { ...item, selected } : item,
+                        ) ?? null,
+                    );
+                  }}
+                />
+                {t.selectDraft} · {fields.code}
+              </label>
               <button
-                onClick={() =>
-                  action.mutate({ item: { id, fields }, send: true })
-                }
+                onClick={() => action.mutate({ batch: [{ id, fields }] })}
               >
                 {t.send}
               </button>
               <button
                 onClick={() => {
                   if (confirm(t.confirm))
-                    action.mutate({ item: { id, fields }, send: false });
+                    action.mutate({ discard: { id, fields } });
                 }}
               >
                 {t.remove}

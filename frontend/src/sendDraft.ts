@@ -27,7 +27,11 @@ export async function sendDraft(
       (response.headers.has("Retry-After") ||
         ![408, 500, 502, 503, 504].includes(response.status))
     ) {
-      throw Error(response.status === 400 ? "invalid" : "failed");
+      throw Error(
+        response.status === 400 && !response.headers.has("Retry-After")
+          ? "invalid"
+          : "failed",
+      );
     }
     if (attempt === 2) throw Error("failed");
     onRetry();

@@ -33,3 +33,9 @@ Stop upload cancels an active request or clears the pending retry timer. An abor
 ## Upload dashboard
 
 Counts are scoped to one authorized review in one tab. Only server acceptance followed by successful local deletion increments completion. Discarding a draft removes it from the queue without incrementing completion. Interrupted uploads stay pending. Cleanup failures and unreadable rows appear separately. A fresh review rebuilds the list from encrypted storage and resets outcome labels. No new history is persisted or shared between tabs.
+
+## Selected batches
+
+The browser takes a snapshot of checked, verified drafts in visible order. Each upload uses the existing endpoint and original operation UUID. A shared abort signal covers the current request, backoff and remaining work. HTTP 400 without Retry-After leaves the failed record available and permits the next upload. Other failures stop the sequence. Successful writes are independent transactions. There is no batch rollback.
+
+Selection lives in review memory. Changing filters clears it. Unattempted drafts remain on the device. A stopped request can still commit, so reconcile it with the register and reuse the original UUID.

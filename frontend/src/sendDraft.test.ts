@@ -65,3 +65,9 @@ test("cancellation wins over a late response so the same draft can be replayed",
   await expect(result).rejects.toMatchObject({ name: "AbortError" });
   expect(request).toHaveBeenCalledTimes(1);
 });
+
+test("a validation response with Retry-After stops the batch", async () => {
+  const { run, request } = setup(400, { "Retry-After": "30" });
+  await expect(run()).rejects.toThrow("failed");
+  expect(request).toHaveBeenCalledTimes(1);
+});

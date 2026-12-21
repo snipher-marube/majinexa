@@ -141,6 +141,13 @@ If the queue reports unverified drafts, stay on the same browser profile and ori
 
 A saved draft survives a reload on the same browser profile and origin. Starting another field session or opening saved data requires a connection. Clearing site data can destroy pending drafts. Use synthetic records until institutional device policies have been approved.
 
+### Send selected drafts
+
+1. Reconnect with the original account and organization. Choose **Review drafts**. Check each record, including the asset code, observation time and measurements where applicable.
+2. Tick **Include in batch** beside each verified record. Check the count on **Send selected** and press it once. Changing the attention filter clears selections. **Send to register** still sends one draft.
+3. Keep the tab visible. Uploads run one at a time in the displayed order. A validation rejection leaves that record for review and the next selected draft can proceed. A connection failure after retries, denied access, server delay, conflict or device cleanup failure stops the batch.
+4. Check the [upload counts](#check-draft-uploads) and remaining selections before continuing. **Stop upload** cancels further attempts. Earlier successes remain recorded. The current request may have reached the server. Verify the register and retry using the same draft.
+
 ### Check draft uploads
 
 Reconnect as the original manager and select **Review drafts**. **Uploads this review** shows the current review for this account and organization. Use **Show drafts needing attention** to isolate failed, stopped or partially completed uploads. Check the register before retrying a saved draft.
@@ -176,7 +183,7 @@ A saved draft survives reload. Reloading offline ends the prepared form, so reco
 1. While online as a manager, open **Inspection round**. Select an asset in **Choose an asset on this page**, check its code and choose **Add to round**. Repeat across register pages. Use **Remove from round** to correct the list.
 2. Check the stops in order and choose **Start offline round**. The separate **Offline inspection** shortcut prepares only the currently selected asset. Keep the prepared tab open.
 3. At each stop, choose **Asset to inspect** and confirm the code in the heading. Enter the observation and choose **Save on device**. Wait for confirmation before changing assets. If prompted about unsaved changes, cancel to continue editing or confirm to discard those edits.
-4. After the last visit choose **Finish collection**. Reconnect, open **Review drafts**, check each asset code and send the observations individually. Confirm each entry in the corresponding inspection history.
+4. After the last visit choose **Finish collection**. Reconnect, open **Review drafts**, check each asset code and send the observations individually or [as a reviewed batch](#send-selected-drafts). Confirm each entry in the corresponding inspection history.
 
 A round can list up to 100 distinct assets. The shared device queue holds 100 pending drafts per account and organization, including earlier registrations and repeated visits. Check available space before departure. Reloading or finishing ends the in-memory round. Saved drafts remain available for online review. To prepare more stops, reconnect and build a new list.
 
