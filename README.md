@@ -15,6 +15,10 @@ Under **Water assets**, choose a task.
 
 [Handbook](docs/index.md) · [Field guide](docs/guide/field-guide.md) · [Kiswahili](docs/guide/kiswahili.md) · [API](docs/interoperability/api.md) · [Roadmap](ROADMAP.md)
 
+## Explore the API
+
+Read the [published API reference](https://majinexa.readthedocs.io/en/latest/interoperability/api/) without an account. For interactive access, start the app, sign in and expand **API documentation** below **Members**. Open [Swagger UI](http://127.0.0.1:5173/api/docs/), [ReDoc](http://127.0.0.1:5173/api/redoc/) or [OpenAPI YAML](http://127.0.0.1:5173/api/schema/) on the default local server. Swagger actions use your current permissions and can change stored records.
+
 ## Start locally
 
 For a new checkout, follow [prerequisites and first run](docs/development/setup.md#first-run) to create the root `.env` and install locked dependencies. On a configured checkout run

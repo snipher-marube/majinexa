@@ -304,3 +304,13 @@ PR #40 merged. Compare v1 exports and observation semantics with the standard li
 Created interoperability/wpdx.md and the wpdx-crosswalk.csv and wpdx-synthetic.csv examples. Linked from the handbook, API and exchange guides, field guide, architecture and project trackers. Compared all 26 field tags in the January 2021 PDF linked from the WPdx sharing page against the crosswalk. Python CSV, JSON and datetime assertions verified the TEST-1 export pair, required and alternative fields, distinct synthetic visits, axis order and UTC rollover. Current status cannot establish visit water presence. No runtime or access changes. No WPdx submission or external validation. Next design an adapter with explicit visit evidence and held-record reasons.
 
 Suggested commit — docs: assess WPdx compatibility against v1 register exports
+
+### 2026-12-21 • Phase 9 interactive API documentation
+
+PR #41 merged. Add authenticated Swagger UI, ReDoc and schema access without changing v1. Serve documentation assets locally, link from the signed-in app and handbook, and verify browser rendering, access and a live request. Preserve the user's untracked schema.yml.
+
+Added signed-in Swagger UI, ReDoc and schema routes in backend/config, a local ReDoc template and tests. Locked drf-spectacular-sidecar via uv, linked the views below Members and updated English and Kiswahili guidance. Explicitly scoped schema generation to /api/v1 to preserve operation IDs. Enabled static file discovery after a live test could not resolve viewer files. Updated tests to consume streamed responses and verified the browser blocked ReDoc's external logo.
+
+Passed uv run pytest (56), mypy, Ruff, 26 Vitest and 17 Chromium tests, production build and strict handbook build with 48 pages and no broken internal links. A separate live Django browser test verified Swagger GET organizations, ReDoc rendering and both downloads. The generated YAML matched the Phase 8 contract byte for byte. The untracked schema.yml was unchanged. Swagger writes use the active account. Next design the external adapter.
+
+Suggested commit — feat: add authenticated Swagger UI, ReDoc and OpenAPI downloads

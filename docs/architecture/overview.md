@@ -18,6 +18,8 @@ flowchart TB
     UI -. Optional raster requests .-> Tiles[Approved tile provider]
 ```
 
+Django serves [interactive documentation](../interoperability/api.md#interactive-documentation) and the generated schema through authenticated, uncached views outside the v1 contract. The packaged sidecar supplies local viewer assets. The URL configuration exposes only the required static files.
+
 The [v1 policy](../interoperability/api-policy.md) covers the HTTP contract, offline retry behavior, report definitions and downloadable file layouts. Review changes against both the generated schema and client behavior.
 
 For exchange, distinguish the current asset record from an observation at a specific time. The [WPdx assessment](../interoperability/wpdx.md) explains which visit facts require additional evidence.

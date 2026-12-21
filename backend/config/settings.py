@@ -24,10 +24,12 @@ ROOT_URLCONF = "config.urls"
 INSTALLED_APPS = [
     "django.contrib.auth",
     "django.contrib.sessions",
+    "django.contrib.staticfiles",
     "django.contrib.contenttypes",
     "django.contrib.gis",
     "rest_framework",
     "drf_spectacular",
+    "drf_spectacular_sidecar",
     "accounts",
     "registry",
 ]
@@ -60,10 +62,30 @@ REST_FRAMEWORK = {
     ],
     "DEFAULT_RENDERER_CLASSES": ["rest_framework.renderers.JSONRenderer"],
 }
+TEMPLATES = [
+    {
+        "BACKEND": "django.template.backends.django.DjangoTemplates",
+        "DIRS": [Path(__file__).parent / "templates"],
+        "APP_DIRS": True,
+    }
+]
+STATIC_URL = "/api/static/"
 SPECTACULAR_SETTINGS = {
+    "SERVE_PERMISSIONS": ["rest_framework.permissions.IsAuthenticated"],
+    "SWAGGER_UI_DIST": "SIDECAR",
+    "SWAGGER_UI_FAVICON_HREF": "SIDECAR",
+    "REDOC_DIST": "SIDECAR",
+    "SWAGGER_UI_SETTINGS": {
+        "deepLinking": True,
+        "filter": True,
+        "validatorUrl": None,
+        "persistAuthorization": False,
+    },
+    "REDOC_UI_SETTINGS": {"disableGoogleFont": True},
     "TITLE": "MajiNexa",
     "VERSION": "1.0",
     "SERVE_INCLUDE_SCHEMA": False,
+    "SCHEMA_PATH_PREFIX": "/api/v1",
     "ENUM_NAME_OVERRIDES": {
         "RepairStatus": "registry.models.WorkOrder.RepairState",
         "RepairTarget": ["in_progress", "blocked", "completed"],

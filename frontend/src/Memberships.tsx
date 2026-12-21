@@ -136,6 +136,30 @@ export default function Memberships({
           <Roster key={org.id} user={user} org={org} t={t} />
         )}
       </details>
+      <details className="members">
+        <summary>
+          {lang === "en" ? "API documentation" : "Nyaraka za API"}
+        </summary>
+        <p>
+          {lang === "en"
+            ? "Swagger UI runs requests with your signed-in account. Changes affect real records."
+            : "Swagger UI hutumia akaunti yako kutuma maombi. Mabadiliko huathiri rekodi halisi."}
+        </p>
+        <nav className="actions api-links" aria-label="API">
+          <a href="/api/docs/" target="_blank" rel="noopener noreferrer">
+            Swagger UI
+          </a>
+          <a href="/api/redoc/" target="_blank" rel="noopener noreferrer">
+            ReDoc
+          </a>
+          <a href="/api/schema/" download="majinexa.yaml">
+            {lang === "en" ? "Download OpenAPI (YAML)" : "Pakua OpenAPI (YAML)"}
+          </a>
+          <a href="/api/schema/?format=json" download="majinexa.json">
+            {lang === "en" ? "Download OpenAPI (JSON)" : "Pakua OpenAPI (JSON)"}
+          </a>
+        </nav>
+      </details>
     </div>
   );
 }

@@ -1,6 +1,6 @@
 # Project status · 21 December 2026
 
-**Phase 9 is underway.** [PR #40](https://github.com/snipher-marube/majinexa/pull/40) merged the v1 policy. The [WPdx assessment](docs/interoperability/wpdx.md) found partial field compatibility. Automated submission remains unsupported. Next design an external adapter using synthetic data.
+**Phase 9 is underway.** [PR #41](https://github.com/snipher-marube/majinexa/pull/41) merged the WPdx assessment. Signed-in users can [browse and download the API contract](docs/interoperability/api.md#interactive-documentation). Next design an external adapter with synthetic visit evidence.
 
 ## Available now
 
