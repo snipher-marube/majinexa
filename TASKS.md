@@ -144,7 +144,8 @@
 - [x] [Review dependency and container risks](docs/security/dependencies.md) beyond the generated inventory.
 - [x] Add a separate high and critical database image release check with CI policy tests.
 - [x] Build and scan a separate Alpine candidate and verify non-root operation and synthetic recovery.
-- [ ] Validate sorting and extension coverage before adopting Alpine.
+- [x] Compare synthetic sorting, lowercase conversion and required extensions on both restore targets.
+- [x] Package checksummed alpha artifacts and provide an owner-triggered draft workflow.
 - [ ] Remediate remaining container findings and verify migration from existing volumes.
 - [x] [Rehearse backup and recovery with measured results](docs/deployment/backup-recovery.md#measured-results).
 - [ ] Validate deployment-scale restoration with an independent operator and agreed recovery targets.

@@ -51,3 +51,9 @@ make release-image-check
 Both commands inspect the image selected by Compose. For the PostgreSQL 18 candidate, set `export COMPOSE_FILE=compose.yaml:compose.postgis36.yaml` in the review shell on Linux. Confirm the digest with `docker compose config --images db` before running either check. The Make target exits unsuccessfully for any high or critical finding, including those with no listed fix. Run `bash scripts/test-review-image.sh` to verify the policy with synthetic reports.
 
 CI runs the Python audit and checks frontend advisories at high severity or above. The [Trivy image scan](https://trivy.dev/docs/latest/references/configuration/cli/trivy_image/) reports aggregate counts in the job summary. Scan errors, missing OS inventory and an unknown or unsupported base fail the check. Image advisory counts require review separately. The CycloneDX inventory remains a separate artifact. Direct workflow actions and images are pinned. Check weekly update proposals and review transitive actions, runner tools and new image contents separately.
+
+### Sorting and extension compatibility
+
+The initial Alpine default sorted Āthi after Ziwa. The Debian source sorted Āthi first. Fresh candidate clusters now initialize with the ICU provider and locale und. Both PostgreSQL 18 builds matched the source on nine mixed-case, accented and punctuated sample names, lowercase conversion and explicit ICU ordering. Recovery requires all source extensions including PostGIS and PL/pgSQL. Rollback repeats those checks.
+
+This sample cannot establish every language or pagination order. Check representative deployment records before migration. Initialization flags only affect fresh clusters. Existing volumes and the default Compose selection are unchanged.

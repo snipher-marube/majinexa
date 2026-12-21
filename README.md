@@ -23,6 +23,8 @@ MajiNexa connects a water point on a map to the people responsible for its maint
 
 **Development preview · Phase 10.** Use synthetic data. [Production readiness](docs/deployment/production.md), [privacy review](docs/security/data-protection.md) and [deployment-scale recovery validation](docs/deployment/backup-recovery.md) remain open.
 
+Download the checksummed **alpha-preview** bundle from a successful [Foundation run](https://github.com/snipher-marube/majinexa/actions/workflows/check.yml). See [preview verification and release drafts](docs/deployment/production.md#prepare-an-alpha-preview).
+
 [![Desktop water asset register with synthetic service records](docs/guide/images/register-desktop.png)](docs/guide/field-guide.md)
 
 [Phone view](docs/guide/images/register-mobile.png) · [Area comparison](docs/guide/images/area-comparison.png) · [Sample files](docs/guide/examples.md)

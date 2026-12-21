@@ -15,3 +15,5 @@ The repository’s development servers and preview artifact do not constitute a 
 The development workflow reports advisory counts so remediation work can continue. The separate [release check](../security/dependencies.md#repeat-the-checks) rejects high and critical findings. Both inspect the same Compose service without mounting its data. Repeat the release check against the actual candidate before approval.
 
 The [Alpine candidate](../security/dependencies.md#alpine-evaluation) uses disposable storage and a local image ID for both recovery and scanning. The default Compose topology remains unchanged.
+
+Fresh Alpine rehearsal clusters use ICU for [sorting compatibility](../security/dependencies.md#sorting-and-extension-compatibility). The [preview workflow](../deployment/production.md#prepare-an-alpha-preview) separates read-only verification from an optional owner-triggered job with release write access.
