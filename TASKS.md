@@ -115,7 +115,7 @@
 
 - [x] Infrastructure functionality indicators with links to matching records.
 - [x] Incident reporting by current status with links to matching assets and breakdowns.
-- [ ] Maintenance performance.
+- [x] Maintenance performance with current workload, completion share and mean elapsed time.
 - [ ] Geographic summaries.
 - [ ] Institutional reporting.
 - [ ] CSV and GeoJSON exports.

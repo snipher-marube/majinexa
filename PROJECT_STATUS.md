@@ -1,6 +1,6 @@
 # Project status · 21 December 2026
 
-**Phase 8 is underway.** [PR #34](https://github.com/snipher-marube/majinexa/pull/34) merged service status indicators. The [incident dashboard](docs/guide/field-guide.md#review-incident-reports) connects report counts to assets, breakdowns and linked work orders. Maintenance performance is next. Use synthetic data for evaluation.
+**Phase 8 is underway.** [PR #35](https://github.com/snipher-marube/majinexa/pull/35) merged incident reporting. The [maintenance dashboard](docs/guide/field-guide.md#review-maintenance-performance) links order counts, completion share and average elapsed time to work and repair history. Geographic summaries are next. Use synthetic data for evaluation.
 
 ## Available now
 

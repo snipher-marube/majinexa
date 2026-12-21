@@ -1,4 +1,8 @@
-import Progress, { type IncidentState, type RepairState } from "./Progress";
+import Progress, {
+  progressLabels,
+  type IncidentState,
+  type RepairState,
+} from "./Progress";
 import { Assignment, type Responsibility } from "./Assignment";
 import { useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -47,14 +51,16 @@ const labels = {
 };
 export default function Maintenance({
   incidentStatus,
-  refreshIncidents,
+  refreshDashboard,
+  repairStatus,
   roster,
   base,
   lang,
   manager,
 }: {
   incidentStatus: IncidentState | "";
-  refreshIncidents: () => void;
+  refreshDashboard: () => void;
+  repairStatus: RepairState | "";
   roster: string;
   base: string;
   lang: keyof typeof copy;
@@ -66,8 +72,10 @@ export default function Maintenance({
   const [source, setSource] = useState<number | null>(null);
   const [incident, setIncident] = useState<number | null>(null);
   const [filter, setFilter] = useState<number | null>(null);
+  const [filtered, setFiltered] = useState(Boolean(repairStatus));
   const results = useRef<HTMLDivElement>(null);
   function showOrders(id: number | null) {
+    setFiltered(false);
     setFilter(id);
     setPage(1);
     if (panel.current) panel.current.open = true;
@@ -78,7 +86,7 @@ export default function Maintenance({
   const panel = useRef<HTMLDetailsElement>(null);
   const save = useReportPost(url);
   const orders = useQuery({
-    queryKey: [url, page, filter],
+    queryKey: [url, page, filter, filtered, repairStatus, incidentStatus],
     enabled: open,
     gcTime: 0,
     retry: false,
@@ -87,6 +95,11 @@ export default function Maintenance({
         url +
           "?page=" +
           page +
+          (filtered
+            ? "&repair_status=" +
+              repairStatus +
+              (incidentStatus ? "&incident_status=" + incidentStatus : "")
+            : "") +
           (filter === null ? "" : "&incident_id=" + filter),
         {
           signal,
@@ -120,7 +133,7 @@ export default function Maintenance({
       <AssetReports
         kind="incidents"
         initialStatus={incidentStatus}
-        refreshIncidents={refreshIncidents}
+        refreshIncidents={refreshDashboard}
         url={base + "incidents/"}
         lang={lang}
         manager={manager}
@@ -150,6 +163,8 @@ export default function Maintenance({
                 onSuccess: () => {
                   form.reset();
                   setIncident(null);
+                  setFiltered(false);
+                  refreshDashboard();
                   setFilter(null);
                   if (page === 1 && filter === null) void orders.refetch();
                   else setPage(1);
@@ -211,9 +226,11 @@ export default function Maintenance({
           </form>
         )}
         <div ref={results} tabIndex={-1}>
-          {filter !== null && (
+          {(filtered || filter !== null) && (
             <p>
-              {t.source} #{filter}{" "}
+              {filtered && repairStatus
+                ? progressLabels[lang][repairStatus]
+                : t.source + " #" + filter}{" "}
               <button type="button" onClick={() => showOrders(null)}>
                 {lang === "en"
                   ? "Show all work orders"
@@ -282,7 +299,11 @@ export default function Maintenance({
                     recorded={order.created_at}
                     lang={lang}
                     manager={manager}
-                    refresh={() => orders.refetch()}
+                    refresh={() => {
+                      refreshDashboard();
+                      if (filtered && page > 1) setPage(1);
+                      return orders.refetch();
+                    }}
                   />
                 </li>
               ))}

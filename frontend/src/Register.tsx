@@ -1,4 +1,9 @@
-import { progressLabels, type IncidentState } from "./Progress";
+import MaintenanceSummary from "./MaintenanceSummary";
+import {
+  progressLabels,
+  type RepairState,
+  type IncidentState,
+} from "./Progress";
 import Maintenance from "./Maintenance";
 import {
   AssetFields,
@@ -56,6 +61,8 @@ const shortcuts = {
 };
 const noAssets: Asset[] = [];
 type Page<T> = {
+  repair_counts?: Record<RepairState, number>;
+  mean_completion_seconds?: number | null;
   incident_counts?: Record<IncidentState, number>;
   status_counts?: Record<Status, number>;
   results: T[];
@@ -127,6 +134,7 @@ export default function Register({
   const [showMap, show] = useState(false);
   const [service, setService] = useState<Status | "">("");
   const [incident, setIncident] = useState<IncidentState | "">("");
+  const [repair, setRepair] = useState<RepairState | "">("");
   const [bbox, setBounds] = useState("");
   const [area, setArea] = useState<Area | null>(null);
   function filter(value: string) {
@@ -137,8 +145,8 @@ export default function Register({
   }
   function select(id: string) {
     open(id);
-    if (incident) {
-      setDestination("incidents");
+    if (repair || incident) {
+      setDestination(repair ? "work-orders" : "incidents");
       return;
     }
     requestAnimationFrame(() =>
@@ -146,13 +154,14 @@ export default function Register({
     );
   }
   const q = useQuery({
-    queryKey: [base, page, bbox, area?.unit_id, service, incident],
+    queryKey: [base, page, bbox, area?.unit_id, service, incident, repair],
     queryFn: ({ signal }) =>
       load<Asset>(
         base +
           "?page=" +
           page +
           (area ? "&unit=" + area.unit_id : "") +
+          (repair ? "&repair_status=" + repair : "") +
           (incident ? "&incident_status=" + incident : "") +
           (service ? "&status=" + service : "") +
           (bbox ? "&bbox=" + encodeURIComponent(bbox) : ""),
@@ -162,6 +171,7 @@ export default function Register({
     retry: false,
     networkMode: "always",
   });
+  const activeState = repair || incident;
   const reports = q.data?.incident_counts;
   const counts = q.data?.status_counts;
   const total = counts
@@ -178,7 +188,8 @@ export default function Register({
     !bbox &&
     !area &&
     !service &&
-    !incident;
+    !incident &&
+    !repair;
   useEffect(() => {
     if (!destination || adding || !opened || !q.isSuccess) return;
     const panel = document
@@ -240,6 +251,7 @@ export default function Register({
     },
     onSuccess: async (createdId) => {
       if (adding) {
+        setRepair("");
         setIncident("");
         setService("");
         setBounds("");
@@ -333,7 +345,7 @@ export default function Register({
       )}
       {!adding && (reports || incident || q.isPending) && (
         <section
-          className="incident-summary"
+          className="dashboard-summary"
           aria-labelledby="incident-heading"
         >
           <h2 id="incident-heading">
@@ -371,6 +383,21 @@ export default function Register({
             )}
           </div>
         </section>
+      )}
+      {!adding && (q.data?.repair_counts || repair || q.isPending) && (
+        <MaintenanceSummary
+          counts={q.data?.repair_counts}
+          seconds={q.data?.mean_completion_seconds}
+          lang={lang}
+          selected={repair}
+          disabled={save.isPending}
+          choose={(state) => {
+            if (state !== repair) {
+              setRepair(state);
+              filter(bbox);
+            }
+          }}
+        />
       )}
       {!adding && (
         <nav className="asset-tools" aria-label={nav.label}>
@@ -421,6 +448,7 @@ export default function Register({
           {!rows.length &&
             !service &&
             !incident &&
+            !repair &&
             (bbox || area) &&
             q.isSuccess && <p>{nav.filtered}</p>}
         </nav>
@@ -562,21 +590,24 @@ export default function Register({
                 <path d="M9 48h46M19 48V22h10v26M13 22h32v8h-7v-3H29M24 22V11l-17 5M24 11l12-4M40 39q4-9 8 0a4 4 0 1 1-8 0Z" />
               </svg>
               <h2>
-                {incident || service
+                {repair || incident || service
                   ? (lang === "en"
                       ? "No matching assets"
                       : "Hakuna vifaa vinavyolingana") +
                     " · " +
-                    (incident
-                      ? progressLabels[lang][incident]
+                    (activeState
+                      ? progressLabels[lang][activeState]
                       : service && t[service])
                   : bbox || area
                     ? t.none
                     : t.empty}
               </h2>
-              {manager && !service && !incident && !bbox && !area && (
-                <p>{t.first}</p>
-              )}
+              {manager &&
+                !service &&
+                !incident &&
+                !repair &&
+                !bbox &&
+                !area && <p>{t.first}</p>}
             </div>
           )}
           {q.data.count > 0 && (
@@ -596,8 +627,8 @@ export default function Register({
                     disabled={adding || save.isPending}
                     onClick={() => {
                       pending.current = null;
-                      if (incident && opened !== a.id)
-                        setDestination("incidents");
+                      if ((repair || incident) && opened !== a.id)
+                        setDestination(repair ? "work-orders" : "incidents");
                       open(opened === a.id ? "" : a.id);
                       save.reset();
                     }}
@@ -653,8 +684,13 @@ export default function Register({
                       )}
                       <Maintenance
                         incidentStatus={incident}
-                        refreshIncidents={() => {
-                          if (incident && page > 1 && rows.length === 1)
+                        repairStatus={repair}
+                        refreshDashboard={() => {
+                          if (
+                            (repair || incident) &&
+                            page > 1 &&
+                            rows.length === 1
+                          )
                             setPage(1);
                           else void q.refetch();
                         }}
@@ -689,7 +725,8 @@ export default function Register({
         {q.isSuccess && (
           <span aria-live="polite">
             {q.data.count} {t.count} {service && " · " + t[service]}{" "}
-            {incident && " · " + progressLabels[lang][incident]}
+            {incident && " · " + progressLabels[lang][incident]}{" "}
+            {repair && " · " + progressLabels[lang][repair]}
           </span>
         )}
         <button onClick={() => void q.refetch()}>{t.refresh}</button>

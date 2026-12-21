@@ -43,6 +43,18 @@ Under **Water assets → Incident reports**, managers and viewers can check the 
 
 A manager’s [incident update](#track-a-breakdown) refreshes the counts. An asset leaves the filtered list when its last matching report changes state. Choose **Refresh** for changes made by others. [API definitions](../interoperability/api.md#incident-counts) · [Kiswahili](kiswahili.md#taarifa-za-hitilafu)
 
+## Review maintenance performance
+
+Open **Water assets → Maintenance** as a manager or viewer. The summary covers all dates and pages for the current organization, geographic area and service status. With an [incident filter](#review-incident-reports), only orders linked to matching breakdowns count.
+
+1. Select **Requested**, **In progress**, **Blocked** or **Completed**. Open an asset row or map marker to see the matching work orders. Multiple orders can share an asset.
+2. Expand [Repair history](#record-a-repair) or choose the [linked breakdown](#check-linked-work). **Show all work orders** clears the filter inside this asset.
+3. **All repair states** clears the dashboard repair filter and keeps other selections. To include standalone orders, select **Any incident status** too.
+
+Open orders include requested, in-progress and blocked work. If two of five orders are completed, the dashboard shows three open and 40% completed. Average time runs from order creation to the latest completion among currently completed orders, including waiting time. Reopening an order removes it from the average until completed again. A dash means there is no denominator or completion time. Confirm service restoration separately.
+
+[API definitions](../interoperability/api.md#maintenance-performance) · [Kiswahili](kiswahili.md#utendaji-wa-matengenezo)
+
 ## Find an activity
 
 Choose a row with a chevron to expand the asset. **Back to asset** returns keyboard focus to that row and keeps your panels open. Compare the [desktop register](images/register-desktop.png) and [phone register](images/register-mobile.png) with synthetic manager data.

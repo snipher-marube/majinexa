@@ -689,26 +689,38 @@ footer span:before,
     padding: 6px;
   }
 }
-.incident-summary {
+.dashboard-summary {
   margin-bottom: 16px;
 }
-.incident-summary h2 {
+.dashboard-summary h2 {
   font-weight: 600;
   margin-bottom: 6px;
 }
-.incident-summary button {
+.dashboard-summary button {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
   border-color: var(--line);
 }
-.incident-summary b {
+.dashboard-summary b {
   font-size: 18px;
   color: var(--ink);
 }
 @media (max-width: 400px) {
-  .incident-summary .indicators {
+  .dashboard-summary .indicators {
     grid-template-columns: 1fr;
   }
+}
+.performance {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.performance + p {
+  color: var(--muted);
+  font-size: 14px;
+  margin-bottom: 8px;
 }

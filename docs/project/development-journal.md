@@ -248,3 +248,13 @@ Added incident counts and filters in registry/api.py, PostGIS coverage, register
 Passed 46 backend tests, 26 frontend unit tests, 14 browser tests and a separate live manager workflow through linked work. A browser test caught ambiguous Kiswahili reset labels. Clarified wording and stacked narrow controls. Verified schema, typing, lint, build and 46 documentation pages with no broken internal links. Next define maintenance performance.
 
 Suggested commit — feat: connect incident counts to breakdowns and linked work
+
+### 2026-12-21 • Phase 8 maintenance performance
+
+PR #35 merged. Plan to show current order states, completion share and mean elapsed time to latest completion. Exclude reopened work from completed metrics. Link each state to distinct assets and matching orders. Verify incident links, access, geographic scope and bilingual navigation.
+
+Implemented repair state filtering, grouped counts and mean completion seconds in registry/api.py. Added PostGIS tests, MaintenanceSummary, bilingual register and order links, updated guide previews and API definitions. No new dependency or migration. Provisional metrics cover all dates and include waiting time. Separate grouped counts and mean add up to two register queries. Reopened orders leave the average until completed again.
+
+Passed 47 backend tests, schema validation, mypy, 26 unit tests, 15 Chromium tests and a live Django flow to a completed repair. Corrected an ambiguous selector and an expected percentage that overlooked the second order. Reran live checks from the repository root. Checked both languages from 320 to 1280 pixels. Next implement geographic summaries.
+
+Suggested commit — feat: connect maintenance performance to matching work orders
