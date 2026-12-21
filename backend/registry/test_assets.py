@@ -997,3 +997,49 @@ def test_maintenance_performance(client, team):
     for path in [base, orders]:
         assert client.get(path, {"repair_status": "invalid"}).status_code == 400
     assert client.get(url(other), linked).status_code == 404
+
+
+def test_area_summaries(client, team, django_assert_num_queries):
+    from types import SimpleNamespace
+
+    from .boundaries import Boundaries, Summary
+
+    org, other, viewer = team
+    path = url(org) + "boundaries/"
+    assert upload(client, path, area("A"), area("B")).status_code == 201
+    for code, x, state in [
+        ("edge", 35, "limited"),
+        ("pump", 36, "working"),
+        ("tank", 37, "unknown"),
+        ("tap", 37, "down"),
+        ("outside", 34, "working"),
+    ]:
+        assert (
+            client.post(
+                url(org), {**data, "code": code, "longitude": x, "status": state}
+            ).status_code
+            == 201
+        )
+    client.force_login(viewer)
+    assert client.get(url(other) + "boundaries/").status_code == 404
+    response = client.get(path)
+    assert "no-store" in response["Cache-Control"]
+    rows = response.json()["results"]
+    assert len(rows) == 2
+    expected = {"working": 1, "limited": 1, "down": 1, "unknown": 1}
+    for row in rows:
+        assert row["status_counts"] == expected
+        assert (
+            row["status_counts"]
+            == client.get(url(org), {"unit": row["unit_id"]}).json()["status_counts"]
+        )
+    view = Boundaries(
+        request=SimpleNamespace(user=viewer), kwargs={"organization_id": org.pk}
+    )
+    with django_assert_num_queries(2):
+        assert len(Summary(view.get_queryset(), many=True).data) == 2
+    Membership.objects.create(user=viewer, organization=other, role="manager")
+    assert upload(client, url(other) + "boundaries/", area("A")).status_code == 201
+    assert client.get(url(other) + "boundaries/").json()["results"][0][
+        "status_counts"
+    ] == dict.fromkeys(expected, 0)

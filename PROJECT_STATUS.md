@@ -1,6 +1,6 @@
 # Project status · 21 December 2026
 
-**Phase 8 is underway.** [PR #35](https://github.com/snipher-marube/majinexa/pull/35) merged incident reporting. The [maintenance dashboard](docs/guide/field-guide.md#review-maintenance-performance) links order counts, completion share and average elapsed time to work and repair history. Geographic summaries are next. Use synthetic data for evaluation.
+**Phase 8 is underway.** [PR #36](https://github.com/snipher-marube/majinexa/pull/36) merged maintenance performance. [Geographic summaries](docs/guide/field-guide.md#compare-areas) connect administrative areas to their registers, maps and dashboards. Institutional reporting is next. Use synthetic data for evaluation.
 
 ## Available now
 

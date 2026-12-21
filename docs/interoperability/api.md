@@ -69,7 +69,7 @@ The base path is /api/v1/organizations/{organization_id}/assets/. All endpoints 
 | POST | collection | Create an asset and initial event, returning 201 |
 | PATCH | {asset_id}/status/ | Set status with expected_updated_at, returning the updated asset |
 | GET | draft-key/ | Manager-only key for device drafts |
-| GET | boundaries/ | Administrative boundary metadata |
+| GET | boundaries/ | Administrative boundary metadata and service counts |
 | POST | boundaries/ | Import a GeoJSON collection |
 | GET | boundaries/{unit_id}/ | Retrieve one boundary collection |
 | GET | changes/?after=0 | Current asset snapshots since a cursor |
@@ -101,7 +101,7 @@ GET the asset collection with an optional bbox query parameter in west,south,eas
 
 ### Administrative boundary exchange
 
-Use /api/v1/organizations/{organization_id}/assets/boundaries/ with the authenticated session. GET returns paginated unit metadata. GET {unit_id}/ returns one GeoJSON FeatureCollection with a MultiPolygon. Members including viewers can retrieve geometry for mapping. The download shortcut is shown only to managers. Receiving geometry implies the ability to save it.
+Use /api/v1/organizations/{organization_id}/assets/boundaries/ with the authenticated session. GET returns paginated unit metadata. Each unit includes `status_counts` with working, limited, down and unknown counts for the entire polygon in the current organization. Empty areas return four zeros. Shared edge points and overlapping areas count in each matching unit. Use the unit_id with the asset register to [inspect the area](../guide/field-guide.md#compare-areas). GET {unit_id}/ returns one GeoJSON FeatureCollection with a MultiPolygon. Members including viewers can retrieve geometry for mapping. The download shortcut is shown only to managers. Receiving geometry implies the ability to save it.
 
 Manager POST accepts application/geo+json or application/json with the CSRF header. Supply a FeatureCollection with 1–50 features, up to 1,000,000 bytes. Required properties are code, name, level and source. Use two-dimensional WGS84 longitude, latitude pairs with closed rings and valid Polygon or MultiPolygon topology. Split date-line crossings before upload. See the [example](../examples/sample-boundary.geojson).
 

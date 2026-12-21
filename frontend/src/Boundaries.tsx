@@ -1,7 +1,9 @@
+import { copy, type Status } from "./AssetFields";
 import { useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 
 type Unit = {
+  status_counts: Record<Status, number>;
   unit_id: string;
   name: string;
   code: string;
@@ -14,6 +16,10 @@ const labels = {
   en: {
     title: "Administrative boundaries",
     all: "All areas",
+    total: "Assets",
+    empty: "No boundaries have been imported for this organization.",
+    scope:
+      "Select a row to open the full area and clear other filters. Assets in overlapping areas count in each area.",
     choose: "Select boundary",
     download: "Download GeoJSON",
     upload: "Import boundaries",
@@ -28,6 +34,10 @@ const labels = {
   sw: {
     title: "Mipaka ya kiutawala",
     all: "Maeneo yote",
+    total: "Vifaa",
+    empty: "Hakuna mipaka iliyoingizwa kwa taasisi hii.",
+    scope:
+      "Chagua safu kuona eneo lote na kuondoa vichujio vingine. Kifaa kilicho katika maeneo yanayopishana huhesabiwa katika kila eneo.",
     choose: "Chagua mpaka",
     download: "Pakua GeoJSON",
     upload: "Ingiza mipaka",
@@ -51,7 +61,7 @@ export default function Boundaries({
   manager: boolean;
   lang: keyof typeof labels;
   area: Area | null;
-  onChange: (area: Area | null) => void;
+  onChange: (area: Area | null, compare?: boolean) => void;
 }) {
   const t = labels[lang];
   const url = base + "boundaries/";
@@ -73,7 +83,7 @@ export default function Boundaries({
   });
   const choose = useMutation({
     networkMode: "always",
-    mutationFn: async (unit: Unit) => {
+    mutationFn: async ({ unit }: { unit: Unit; compare?: boolean }) => {
       const res = await fetch(url + unit.unit_id + "/", {
         cache: "no-store",
         signal: AbortSignal.timeout(15000),
@@ -82,7 +92,7 @@ export default function Boundaries({
       const file = await res.json();
       return { ...unit, geometry: file.features[0].geometry };
     },
-    onSuccess: onChange,
+    onSuccess: (area, { compare }) => onChange(area, compare),
   });
   const download = useMutation({
     networkMode: "always",
@@ -129,43 +139,106 @@ export default function Boundaries({
   });
   return (
     <div className="boundaries">
-      <details open={expanded} onToggle={(e) => expand(e.currentTarget.open)}>
+      <details
+        id="area-comparison"
+        open={expanded}
+        onToggle={(e) => expand(e.currentTarget.open)}
+      >
         <summary className="focus-visible:underline">{t.title}</summary>
         {q.isSuccess && (
-          <div className="actions">
-            <label>
-              {t.choose}
-              <select
-                disabled={choose.isPending}
-                value={area?.unit_id ?? ""}
-                onChange={(e) => {
-                  const next = q.data.results.find(
-                    (u) => u.unit_id === e.target.value,
-                  );
-                  if (next) choose.mutate(next);
-                  else onChange(null);
-                }}
-              >
-                <option value="">{t.all}</option>
-                {area &&
-                  !q.data.results.some((u) => u.unit_id === area.unit_id) && (
-                    <option value={area.unit_id}>{area.name}</option>
-                  )}
-                {q.data.results.map((u) => (
-                  <option key={u.unit_id} value={u.unit_id}>
-                    {u.code} · {u.name} ({u.level})
-                  </option>
+          <>
+            <div className="actions">
+              <label>
+                {t.choose}
+                <select
+                  disabled={choose.isPending}
+                  value={area?.unit_id ?? ""}
+                  onChange={(e) => {
+                    const next = q.data.results.find(
+                      (u) => u.unit_id === e.target.value,
+                    );
+                    if (next) choose.mutate({ unit: next });
+                    else onChange(null);
+                  }}
+                >
+                  <option value="">{t.all}</option>
+                  {area &&
+                    !q.data.results.some((u) => u.unit_id === area.unit_id) && (
+                      <option value={area.unit_id}>{area.name}</option>
+                    )}
+                  {q.data.results.map((u) => (
+                    <option key={u.unit_id} value={u.unit_id}>
+                      {u.code} · {u.name} ({u.level})
+                    </option>
+                  ))}
+                </select>
+              </label>
+              {page > 1 && (
+                <button onClick={() => setPage(page - 1)}>{t.back}</button>
+              )}
+              {q.data.next && (
+                <button onClick={() => setPage(page + 1)}>{t.next}</button>
+              )}
+            </div>
+            {q.data.results.length ? (
+              <div className="area-summary">
+                <p>{t.scope}</p>
+                {q.data.results.map((unit) => (
+                  <button
+                    key={unit.unit_id}
+                    type="button"
+                    disabled={choose.isPending}
+                    aria-current={
+                      area?.unit_id === unit.unit_id ? "true" : undefined
+                    }
+                    onClick={() =>
+                      choose.mutate(
+                        { unit, compare: true },
+                        {
+                          onSuccess: () => {
+                            expand(false);
+                            requestAnimationFrame(() =>
+                              document
+                                .getElementById("functionality-title")
+                                ?.focus(),
+                            );
+                          },
+                        },
+                      )
+                    }
+                  >
+                    <span>
+                      <strong>{unit.name}</strong>
+                      <small>
+                        {unit.code} · {unit.level}
+                      </small>
+                    </span>
+                    <span>
+                      {t.total}
+                      <b>
+                        {Object.values(unit.status_counts).reduce(
+                          (a, b) => a + b,
+                          0,
+                        )}
+                      </b>
+                    </span>
+                    {(["working", "limited", "down", "unknown"] as const).map(
+                      (state) => (
+                        <span key={state} className={state}>
+                          {copy[lang][state]}
+                          <b>{unit.status_counts[state]}</b>
+                        </span>
+                      ),
+                    )}
+                  </button>
                 ))}
-              </select>
-            </label>
-            {page > 1 && (
-              <button onClick={() => setPage(page - 1)}>{t.back}</button>
+              </div>
+            ) : (
+              <p>{t.empty}</p>
             )}
-            {q.data.next && (
-              <button onClick={() => setPage(page + 1)}>{t.next}</button>
-            )}
-          </div>
+          </>
         )}
+        {q.isPending && expanded && <p role="status">{copy[lang].wait}</p>}
         {(q.isError || choose.isError) && <p role="alert">{t.failed}</p>}
         {manager && (
           <form
