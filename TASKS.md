@@ -138,7 +138,8 @@
 - [x] Document the initial threat model and candidate evidence register.
 - [x] Prepare the [Kenyan privacy and DPIA review worksheet](docs/security/data-protection.md) and synthetic exercises.
 - [ ] Review privacy impact assessment needs and Kenyan data protection obligations with qualified reviewers.
-- [ ] Assess accessibility with keyboard, screen reader, language and device testing.
+- [x] [Keyboard, Orca and bilingual sign-in checks at 320 pixels](docs/development/accessibility.md).
+- [ ] Complete physical device and assistive technology testing across field workflows.
 - [ ] Review dependency and container risks beyond the generated inventory.
 - [ ] Rehearse backup and recovery with measured results.
 - [ ] Complete an evidence-based DPG Standard assessment.

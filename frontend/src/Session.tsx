@@ -2,7 +2,7 @@ import Survey from "./Survey";
 import Activity from "./Activity";
 import Memberships from "./Memberships";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 
 const url = "/api/v1/session/";
 const copy = {
@@ -55,8 +55,21 @@ export default function Session({ lang }: { lang: "en" | "sw" }) {
   });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(0);
+  const returning = useRef<"in" | "out" | null>(null);
+  const signedIn = useRef<HTMLParagraphElement>(null);
+  const username = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (returning.current === "in" && session.data) {
+      signedIn.current?.focus();
+      returning.current = null;
+    } else if (returning.current === "out" && session.data === false) {
+      username.current?.focus();
+      returning.current = null;
+    }
+  }, [session.data]);
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (busy) return;
     const signed = session.data;
     const form = event.currentTarget;
     setBusy(true);
@@ -84,6 +97,7 @@ export default function Session({ lang }: { lang: "en" | "sw" }) {
           window.location.replace(next);
           return;
         }
+        returning.current = signed ? "out" : "in";
         client.clear();
       } else
         setError(
@@ -125,17 +139,28 @@ export default function Session({ lang }: { lang: "en" | "sw" }) {
             </button>
           </>
         ) : session.isPending ? (
-          <p>…</p>
+          <p aria-live="polite">
+            {lang === "en"
+              ? "Checking your session…"
+              : "Tunakagua kipindi chako…"}
+          </p>
         ) : (
-          <form className="mt-4 grid gap-4" onSubmit={submit}>
+          <form
+            aria-label={labels[0]}
+            className="mt-4 grid gap-4"
+            onSubmit={submit}
+          >
             {session.data ? (
-              <p>{labels[5]}</p>
+              <p ref={signedIn} tabIndex={-1}>
+                {labels[5]}
+              </p>
             ) : (
               <>
                 <label>
                   {labels[1]}
                   <input
                     className="block border rounded p-2 w-full"
+                    ref={username}
                     name="username"
                     autoComplete="username"
                     required
@@ -160,7 +185,7 @@ export default function Session({ lang }: { lang: "en" | "sw" }) {
                   ? "underline focus-visible:decoration-2"
                   : "primary focus-visible:underline"
               }
-              disabled={busy}
+              aria-disabled={busy}
             >
               {labels[session.data ? 4 : 3]}
             </button>

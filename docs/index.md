@@ -13,6 +13,7 @@ MajiNexa helps a water team answer three questions. Which assets are operating? 
 | Try the app for the first time | [Install and sign in](development/setup.md) | [Practice with a sample borehole](guide/field-guide.md) |
 | Assess institutional sign-in | [Federation decision](interoperability/identity.md) | [Pilot checks](interoperability/identity.md#pilot-acceptance-checks) |
 | Prepare a privacy review | [DPIA screening](security/data-protection.md) | [Synthetic exercises](security/data-protection.md#rehearse-with-synthetic-records) |
+| Navigate by keyboard | [Skip link and sign-in](development/accessibility.md) | [Device checks](development/accessibility.md#repeat-and-extend) |
 | Use the register in Kiswahili | [Mwongozo wa matumizi](guide/kiswahili.md) | [Roles and accounts](guide/roles.md) |
 | Download asset points | [Export assets](guide/field-guide.md#export-assets) | [CSV and GeoJSON formats](interoperability/api.md#asset-exports) |
 | Print an activity report | [Institutional report](guide/field-guide.md#generate-an-institutional-report) | [Period definitions](interoperability/api.md#institutional-report) |
