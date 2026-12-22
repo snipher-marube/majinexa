@@ -18,6 +18,10 @@ import {
 } from "./drafts";
 import type { Language } from "./preferences";
 
+function focusOnMount(element: HTMLElement | null) {
+  element?.focus();
+}
+
 const labels = {
   en: {
     edit: "Edit draft",
@@ -645,7 +649,9 @@ export function DraftQueue({
       </details>
       {items && (
         <section className="sync-review" aria-label={t.sync}>
-          <h3>{t.sync}</h3>
+          <h3 tabIndex={-1} ref={focusOnMount}>
+            {t.sync}
+          </h3>
           <dl aria-live="polite" aria-atomic="true">
             <div>
               <dt>{t.pendingUpload}</dt>
@@ -727,14 +733,15 @@ export function DraftQueue({
       )}
       {visible?.map((row) => {
         const { id, fields, outcome, selected: checked } = row;
+        const titleId = "draft-title-" + id;
         return fields ? (
           <div key={id} className="detail">
             {"assetId" in fields ? (
-              <ObservationReview draft={fields} lang={lang} />
+              <ObservationReview titleId={titleId} draft={fields} lang={lang} />
             ) : (
               <>
                 {" "}
-                <strong>
+                <strong id={titleId}>
                   {fields.name} · {fields.code}
                 </strong>
                 <div>
@@ -770,6 +777,7 @@ export function DraftQueue({
               </label>
               {row.editable ? (
                 <button
+                  aria-describedby={titleId}
                   type="button"
                   onClick={() => {
                     if (reviewKey.current)
@@ -785,10 +793,14 @@ export function DraftQueue({
               ) : (
                 !sending && <p>{t.locked}</p>
               )}
-              <button onClick={() => action.mutate({ batch: [row] })}>
+              <button
+                aria-describedby={titleId}
+                onClick={() => action.mutate({ batch: [row] })}
+              >
                 {t.send}
               </button>
               <button
+                aria-describedby={titleId}
                 onClick={() => {
                   if (confirm(t.confirm)) action.mutate({ discard: row });
                 }}
@@ -835,10 +847,16 @@ export function DraftEditor({
     retry: false,
     mutationFn: (form: FormData) => revise(row, key, row.fields, form),
   });
+  const editAlert = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    if (edit.error) editAlert.current?.focus();
+  }, [edit.error]);
   if (edit.isSuccess)
     return (
       <section className="workspace">
-        <p role="status">{t.saved}</p>
+        <p role="status" tabIndex={-1} ref={focusOnMount}>
+          {t.saved}
+        </p>
         <button onClick={() => finish(null)}>{t.done}</button>
       </section>
     );
@@ -854,9 +872,22 @@ export function DraftEditor({
           edit.mutate(new FormData(event.currentTarget));
         }}
       >
-        <h3>
+        <h1 tabIndex={-1} ref={focusOnMount}>
           {t.edit} · {fields.code} · {correction.name}
-        </h3>
+        </h1>
+        {edit.isError && (
+          <p role="alert" tabIndex={-1} ref={editAlert}>
+            {edit.error.message === "invalid"
+              ? incident
+                ? t.incidentCheck
+                : "inspection" in fields
+                  ? t.inspectionCheck
+                  : t.check
+              : edit.error.message === "stale"
+                ? t.stale
+                : t.failed}
+          </p>
+        )}
         <fieldset className="assetform" disabled={edit.isPending}>
           {"assetId" in fields ? (
             <ObservationFields
@@ -874,19 +905,6 @@ export function DraftEditor({
             </button>
           </div>
         </fieldset>
-        {edit.isError && (
-          <p role="alert">
-            {edit.error.message === "invalid"
-              ? incident
-                ? t.incidentCheck
-                : "inspection" in fields
-                  ? t.inspectionCheck
-                  : t.check
-              : edit.error.message === "stale"
-                ? t.stale
-                : t.failed}
-          </p>
-        )}
       </form>
     </section>
   );

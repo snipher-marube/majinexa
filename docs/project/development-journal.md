@@ -579,3 +579,13 @@ Added receipt_review and registry tests. One aggregate query counts both groups 
 Ran uv run --locked pytest -q (74 passed), Ruff checks and formatting, mypy and command help. Updated recovery, data architecture and synchronization guidance and project trackers. A count cannot determine which devices still need replay protection. Agree retry and retention periods with institutional owners before pilot.
 
 Suggested commit — feat: review scoped receipt counts and verify delayed replay
+
+## 2026-12-22 — Phase 10 draft keyboard navigation
+
+Check review, editing, invalid input, confirmation and return to main content in English and Kiswahili at 320 CSS pixels. Verify keyboard focus and accessible names in the production PWA without preserving review data after exit. Keep physical device and screen reader evaluation open.
+
+Both new keyboard tests initially failed at the review heading. Updated DraftQueue, AssetReports and App to focus review and editor headings, repeated errors, saved messages and main content on exit. Draft action descriptions reference the visible record title. Extended the PWA tests and documented the keyboard route and review lifecycle.
+
+Passed pnpm build, lint, 30 Vitest tests, 10 production Playwright checks, 20 browser tests and the separate Django proxy check. Port 5173 was occupied, so temporary Playwright configurations selected alternate loopback ports. make docs-check verified 4,061 references across 57 pages. Next verify speech and touch behavior on physical devices.
+
+Suggested commit — fix: guide keyboard focus through bilingual draft corrections

@@ -404,9 +404,11 @@ export function ObservationFields({
 }
 
 export function ObservationReview({
+  titleId,
   draft,
   lang,
 }: {
+  titleId: string;
   draft: ObservationDraft;
   lang: keyof typeof copy;
 }) {
@@ -418,7 +420,7 @@ export function ObservationReview({
       : inspections[lang].choices[item.condition];
   return (
     <>
-      <strong>
+      <strong id={titleId}>
         {t.title} · {draft.code}
       </strong>
       <div>
