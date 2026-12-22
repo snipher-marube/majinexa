@@ -589,3 +589,13 @@ Both new keyboard tests initially failed at the review heading. Updated DraftQue
 Passed pnpm build, lint, 30 Vitest tests, 10 production Playwright checks, 20 browser tests and the separate Django proxy check. Port 5173 was occupied, so temporary Playwright configurations selected alternate loopback ports. make docs-check verified 4,061 references across 57 pages. Next verify speech and touch behavior on physical devices.
 
 Suggested commit — fix: guide keyboard focus through bilingual draft corrections
+
+## 2026-12-22 — Phase 10 draft screen reader rehearsal
+
+Run the bilingual draft correction scenarios with Orca and headed Chromium in an isolated virtual desktop. Inspect synthetic speech text for the selected record, error, confirmation and return controls. Keep debug traces outside the repository and distinguish speech generation from audio and physical device validation.
+
+Added make draft-speech-check, a Python rehearsal and a headed Playwright configuration. Browser focus checks passed while Orca skipped some controls. Disabled automatic page reading in the isolated profile, used native Tab events and paused after navigation. The finish action and saved status could arrive out of order. DraftQueue now focuses the finish button with the confirmation as its description. Updated PWA expectations, architecture, accessibility instructions and project trackers.
+
+Both Orca speech sequences passed at 320 pixels. Ran the normal PWA suite separately because Vite locks the project during preview. Passed 10 PWA checks, 30 Vitest tests, lint, build, Prettier, Ruff, mypy and make docs-check. Temporary speech traces were removed. Next check pronunciation, automatic reading and touch on physical devices.
+
+Suggested commit — fix: announce draft confirmation with the finish action

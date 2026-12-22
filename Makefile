@@ -1,9 +1,10 @@
-.PHONY: login-limit-check alpine-recovery-check release-image-check deploy-check recovery-check docs-check pwa help setup db backend frontend dev stop-db docs
+.PHONY: draft-speech-check login-limit-check alpine-recovery-check release-image-check deploy-check recovery-check docs-check pwa help setup db backend frontend dev stop-db docs
 export BACKEND_PORT ?= 8000
 FRONTEND_PORT ?= 5173
 export PATH := $(CURDIR)/.tools/bin:$(PATH)
 
 help:
+	@echo "make draft-speech-check  Check bilingual draft announcements with Orca on Linux"
 	@echo "make login-limit-check  Test the HTTPS login limit across two local Nginx workers"
 	@echo "make release-image-check  Block release on high or critical database image findings"
 	@echo "make deploy-check  Check production settings with injected environment variables"
@@ -44,6 +45,10 @@ pwa:
 
 docs:
 	uv run --locked mkdocs serve -a 127.0.0.1:8001
+
+draft-speech-check:
+	pnpm --dir frontend build
+	uv run --locked scripts/check_draft_speech.py
 
 docs-check:
 	uv run --locked mkdocs build --strict

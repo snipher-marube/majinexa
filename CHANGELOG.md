@@ -1,4 +1,5 @@
 # Unreleased
+- After a draft correction, focus moves directly to the finish button with the save confirmation as its description. Added an optional Linux Orca rehearsal.
 - Keyboard focus follows draft review, validation errors and save confirmation. Edit, send and discard buttons describe their associated record.
 - Added the read-only receipt_review command for organization-specific counts before and from a proposed cutoff.
 - Stop a reviewed batch when a pending draft changes or disappears. Reopen review to check surviving drafts and select them again.

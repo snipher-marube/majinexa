@@ -854,10 +854,14 @@ export function DraftEditor({
   if (edit.isSuccess)
     return (
       <section className="workspace">
-        <p role="status" tabIndex={-1} ref={focusOnMount}>
-          {t.saved}
-        </p>
-        <button onClick={() => finish(null)}>{t.done}</button>
+        <p id="draft-saved">{t.saved}</p>
+        <button
+          ref={focusOnMount}
+          aria-describedby="draft-saved"
+          onClick={() => finish(null)}
+        >
+          {t.done}
+        </button>
       </section>
     );
   const fields = row.fields;
