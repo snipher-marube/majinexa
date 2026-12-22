@@ -2,6 +2,8 @@
 
 This configuration publishes the **handbook only**. The application, database and user accounts run separately. You do not need to supply Django secrets, database credentials or a frontend build.
 
+The [live handbook](https://majinexa.readthedocs.io/en/latest/) uses the `majinexa` project. To check a publication, open the site while signed out, follow a nested link and verify a change from the expected commit. For example, the [draft correction instructions](https://majinexa.readthedocs.io/en/latest/guide/field-guide/#correct-a-saved-draft) appeared after PR #69 merged. A successful home page response alone can still show an earlier build.
+
 ## One-time setup
 
 1. Merge the documentation branch into `main`. Check that [.readthedocs.yaml](https://github.com/snipher-marube/majinexa/blob/main/.readthedocs.yaml), mkdocs.yml and requirements-docs.txt exist at the repository root on the branch being built.
@@ -10,7 +12,7 @@ This configuration publishes the **handbook only**. The application, database an
 4. Confirm the project name, the available slug and `main` as the default branch. Use the existing repository configuration when prompted. Leave the configuration path at its root default.
 5. Open the first build log. Confirm the expected commit, Python installation, documentation dependencies and successful MkDocs build. Open the published version using the dashboard link.
 
-The [published MajiNexa handbook](https://majinexa.readthedocs.io/en/latest/) uses the `majinexa` project. For a fork, replace the project URL, badge and repository links with your own before sharing.
+For a fork, replace the project URL, badge and repository links with your own before sharing.
 
 ## What runs on each build
 

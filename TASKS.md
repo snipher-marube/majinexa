@@ -17,7 +17,7 @@
 - [x] Verify browser login through Vite against Django with CSRF protection.
 - [x] Publish local field, engineering, operations and evaluation guides in the repository.
 - [x] Configure a strict Read the Docs HTML build and validate the versioned preview.
-- [ ] Confirm the public documentation address after the first hosted build.
+- [x] Confirm the [public documentation address](https://majinexa.readthedocs.io/en/latest/) after the first hosted build.
 - [x] Verify direct Django startup from backend with python-decouple and root .env.
 
 - [x] Initialize the uv-managed Python project.
@@ -28,7 +28,7 @@
 - [x] Configure Docker Compose.
 - [x] Configure automated testing.
 - [x] Configure CI and preview artifact delivery.
-- [ ] Update actions targeting Node 20 and validate in CI.
+- [x] Update actions targeting Node 20 and validate in [Foundation](https://github.com/snipher-marube/majinexa/actions/runs/50892747375).
 - [x] Establish project documentation and governance.
 - [x] Implement health and readiness endpoints.
 

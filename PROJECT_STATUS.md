@@ -19,6 +19,6 @@ The browser uses register pages. The incremental feed is available to API client
 
 The assignment change passed 43 backend tests, 26 frontend unit tests, 11 browser checks. The prior navigation baseline also passed four production PWA checks. A separate isolated live test covered manager login, first registration, incident reporting and assignment of a linked work order. See the [journal](docs/project/development-journal.md) for the scope and the [testing guide](docs/development/testing.md) to repeat the automated checks.
 
-The repository includes Read the Docs build settings. The hosted URL still needs confirmation after import. The handbook review covers setup, daily use, engineering, operations and evaluation proposals. No institutional pilot, compliance certification or production deployment is claimed.
+Verified the public Read the Docs address and [hosted draft corrections](https://majinexa.readthedocs.io/en/latest/guide/field-guide/#correct-a-saved-draft) on 22 December 2026. The JavaScript actions in the [verified Foundation run](https://github.com/snipher-marube/majinexa/actions/runs/50892747375) use Node 24. The handbook review covers setup, daily use, engineering, operations and evaluation proposals. No institutional pilot, compliance certification or production deployment is claimed.
 
 [Handbook](docs/index.md) · [Backlog](TASKS.md) · [Roadmap](ROADMAP.md)

@@ -4,7 +4,7 @@ The table summarizes the implementation sequence. See [project status](PROJECT_S
 
 | Phase | Current scope | Remaining decision or delivery |
 | --- | --- | --- |
-| 0–1 · Discovery and foundation | Local stack, CI previews and handbook | Confirm institutional assumptions and maintain tooling |
+| 0–1 · Discovery and foundation | Local stack, CI previews and [published handbook](https://majinexa.readthedocs.io/en/latest/) | Confirm institutional assumptions and maintain tooling |
 | 2 · Access | Accounts, memberships, activity and recovery | Review roles and revocation with operators |
 | 3–4 · Registry and mapping | Asset and status history, maps and boundary exchange | Validate categories, coordinate sharing and map licensing |
 | 5 · Offline collection | Encrypted registrations, [offline inspection rounds](docs/guide/field-guide.md#prepare-an-inspection-round), [breakdown drafts](docs/guide/field-guide.md#save-a-breakdown-offline), [draft corrections](docs/guide/field-guide.md#correct-a-saved-draft), [batch uploads](docs/guide/field-guide.md#send-selected-drafts), [upload dashboard](docs/guide/field-guide.md#check-draft-uploads), [upload recovery](docs/guide/field-guide.md#collect-new-assets-offline) and incremental API | Decide device policy, browser feed use and retention |
