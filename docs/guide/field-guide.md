@@ -141,6 +141,15 @@ If the queue reports unverified drafts, stay on the same browser profile and ori
 
 A saved draft survives a reload on the same browser profile and origin. Starting another field session or opening saved data requires a connection. Clearing site data can destroy pending drafts. Use synthetic records until institutional device policies have been approved.
 
+### Correct a saved draft
+
+1. Connect as the original manager, select the original organization and open **Review drafts**. Choose **Edit draft** (**Hariri rasimu**) on a registration, inspection or breakdown. This closes the queue and clears batch selections.
+2. Keep the tab visible. You can disconnect once the editor opens. Check the asset code and local observation time. A report stays on its original asset and keeps its record type.
+3. Choose **Save changes** (**Hifadhi mabadiliko**) and wait for confirmation. Correct any flagged fields. **Cancel** (**Ghairi**), hiding the tab or reloading before saving loses unsaved changes. If another tab changed the draft, reopen review for the latest copy.
+4. Choose **Finish collection**, reconnect and reopen review before selecting drafts to send.
+
+A direct validation rejection on the first send allows correction. If the upload history is uncertain, including drafts saved by older versions, check the register first. Retry the unchanged draft to recover an accepted write. A retry can create the record if the earlier attempt never reached the register. If the details need correction, ask your operator to reconcile them before sending or entering another record.
+
 ### Send selected drafts
 
 1. Reconnect with the original account and organization. Choose **Review drafts**. Check each record, including the asset code, observation time and measurements where applicable.

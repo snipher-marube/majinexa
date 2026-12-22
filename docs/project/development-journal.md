@@ -529,3 +529,13 @@ Send only explicitly selected, verified drafts in order. Reuse each operation UU
 Added selection and sequential processing to authorized draft review without changing storage or the API. A simulated 403 stopped subsequent writes. A 400 allowed the next selected upload, the unchecked record stayed pending and the failed draft retained its UUID on retry. Passed seven production PWA checks, 30 unit tests, lint and build. Physical device validation remains open.
 
 Suggested commit — feat: send selected drafts with per-record recovery
+
+## 2026-12-22 — Phase 5 draft corrections
+
+Build on merged PR #68. Reuse bilingual capture fields and validation in authorized review. Preserve the original target, scope and UUID. Prevent stale writes and lock uncertain uploads through reload. Verify invalid input, cancellation, encrypted persistence and batch retries in the production PWA.
+
+Updated App, DraftQueue, shared field components, draft storage and PWA scenarios. An authorized editor survives disconnection. Each revision compares the IV inside the write transaction. The encrypted editable flag is removed before upload. Older records and ambiguous attempts require unchanged replay. No server, dependency or configuration change.
+
+Ran pnpm build, pnpm lint, pnpm exec vitest run src, pnpm exec playwright test -c playwright.pwa.config.ts and make docs-check. Passed 30 unit tests and seven Chromium PWA checks. Fixed the full-queue test to open review directly after capture was denied. Verified competing edits, offline corrections, cancellation, reload, interrupted uploads, cleanup and corrected batch retry. Next, exercise these flows on physical devices and review recovery for older drafts.
+
+Suggested commit — feat: validate and edit encrypted field drafts before upload

@@ -10,13 +10,23 @@ import {
   drafts,
   draftLimit,
   readDrafts,
+  revise,
+  replaceDraft,
   store,
   type Capture,
+  type Correction,
 } from "./drafts";
 import type { Language } from "./preferences";
 
 const labels = {
   en: {
+    edit: "Edit draft",
+    cancel: "Cancel",
+    saveChanges: "Save changes",
+    locked:
+      "Upload history uncertain. Check the register and retry this draft unchanged.",
+    stale: "Draft changed or removed. Close and reopen review.",
+
     selectDraft: "Include in batch",
     sendSelected: "Send selected",
     sync: "Uploads this review",
@@ -84,6 +94,13 @@ const labels = {
     close: "Close drafts",
   },
   sw: {
+    edit: "Hariri rasimu",
+    cancel: "Ghairi",
+    saveChanges: "Hifadhi mabadiliko",
+    locked:
+      "Hali ya utumaji haijulikani. Kagua rejista na ujaribu tena bila kubadili rasimu.",
+    stale: "Rasimu imebadilishwa au kufutwa. Funga na ukague tena.",
+
     selectDraft: "Jumuisha kwenye kundi",
     sendSelected: "Tuma zilizochaguliwa",
     sync: "Utumaji katika ukaguzi huu",
@@ -330,6 +347,19 @@ export function DraftQueue({
   const scope = user + "/" + org.id;
   const [round, setRound] = useState<ObservationTarget[]>([]);
   const [items, setItems] = useState<Item[] | null>(null);
+  const reviewKey = useRef<CryptoKey | null>(null);
+
+  function clearReview() {
+    reviewKey.current = null;
+
+    setItems(null);
+  }
+  function updateRow(row: Item) {
+    setItems(
+      (current) =>
+        current?.map((item) => (item.id === row.id ? row : item)) ?? null,
+    );
+  }
   const [completed, setCompleted] = useState(0);
   const [attentionOnly, setAttentionOnly] = useState(false);
   const attention = items?.filter((item) => item.outcome) ?? [];
@@ -355,7 +385,7 @@ export function DraftQueue({
   useEffect(() => {
     function closeReview() {
       reviewVersion.current++;
-      setItems(null);
+      clearReview();
       upload.current?.abort();
     }
     function onVisibility() {
@@ -387,7 +417,11 @@ export function DraftQueue({
       .split("; ")
       .find((v) => v.startsWith("csrftoken="))
       ?.split("=")[1];
-    if (!token) throw Error();
+    const key = reviewKey.current;
+    if (!token || !key) throw Error();
+    const locked = await revise(item, key, item.fields, "lock");
+    updateRow({ ...item, ...locked });
+    let retried = false;
 
     try {
       await sendDraft(
@@ -403,10 +437,20 @@ export function DraftQueue({
         },
         JSON.stringify(payload),
         signal,
-        () => setRetrying(true),
+        () => {
+          retried = true;
+          setRetrying(true);
+        },
       );
     } catch (error) {
       if (signal.aborted) throw Error("stopped", { cause: error });
+      if (
+        item.editable &&
+        !retried &&
+        error instanceof Error &&
+        error.message === "invalid"
+      )
+        updateRow(await revise(locked, key, item.fields, "unlock"));
       if (observation && error instanceof Error && error.message === "invalid")
         throw Error("observationInvalid", { cause: error });
       throw error;
@@ -414,7 +458,7 @@ export function DraftQueue({
       setRetrying(false);
     }
     try {
-      await drafts.delete(item.id);
+      await replaceDraft(locked);
     } catch (error) {
       refresh(observation?.assetId, endpoint);
       throw Error("cleanup", { cause: error });
@@ -446,11 +490,10 @@ export function DraftQueue({
       }
       if (op === "review") {
         const version = reviewVersion.current;
-        const rows = await readDrafts(
-          scope,
-          await access(user, org.id, "decrypt"),
-        );
+        const key = await access(user, org.id, "decrypt");
+        const rows = await readDrafts(scope, key);
         if (version === reviewVersion.current && !document.hidden) {
+          reviewKey.current = key;
           setItems(rows);
           setCompleted(0);
           setAttentionOnly(false);
@@ -458,7 +501,7 @@ export function DraftQueue({
         return;
       }
       if ("discard" in op) {
-        await drafts.delete(op.discard.id);
+        await replaceDraft(op.discard);
         setItems(
           (current) =>
             current?.filter((item) => item.id !== op.discard.id) ?? null,
@@ -542,7 +585,7 @@ export function DraftQueue({
       <button
         onClick={() => {
           if (items) {
-            setItems(null);
+            clearReview();
             action.reset();
           } else action.mutate("review");
         }}
@@ -667,7 +710,7 @@ export function DraftQueue({
           </p>
           <button
             onClick={() => {
-              setItems(null);
+              clearReview();
               action.mutate("review");
             }}
           >
@@ -675,8 +718,9 @@ export function DraftQueue({
           </button>
         </>
       )}
-      {visible?.map(({ id, fields, outcome, selected: checked }) =>
-        fields ? (
+      {visible?.map((row) => {
+        const { id, fields, outcome, selected: checked } = row;
+        return fields ? (
           <div key={id} className="detail">
             {"assetId" in fields ? (
               <ObservationReview draft={fields} lang={lang} />
@@ -717,23 +761,126 @@ export function DraftQueue({
                 />
                 {t.selectDraft} · {fields.code}
               </label>
-              <button
-                onClick={() => action.mutate({ batch: [{ id, fields }] })}
-              >
+              {row.editable ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (reviewKey.current)
+                      start({
+                        row: { id: row.id, scope, iv: row.iv, fields },
+                        key: reviewKey.current,
+                        name: org.name,
+                      });
+                  }}
+                >
+                  {t.edit}
+                </button>
+              ) : (
+                !sending && <p>{t.locked}</p>
+              )}
+              <button onClick={() => action.mutate({ batch: [row] })}>
                 {t.send}
               </button>
               <button
                 onClick={() => {
-                  if (confirm(t.confirm))
-                    action.mutate({ discard: { id, fields } });
+                  if (confirm(t.confirm)) action.mutate({ discard: row });
                 }}
               >
                 {t.remove}
               </button>
             </div>
           </div>
-        ) : null,
-      )}
+        ) : null;
+      })}
     </fieldset>
+  );
+}
+
+export function DraftEditor({
+  correction,
+  lang,
+  online,
+}: {
+  correction: Correction;
+  lang: Language;
+  online: boolean;
+}) {
+  const t = labels[lang],
+    finish = useContext(FieldMode);
+  const { row, key } = correction;
+  useEffect(() => {
+    function close() {
+      finish(null);
+    }
+    function onVisibility() {
+      if (document.hidden) close();
+    }
+    window.addEventListener("pagehide", close);
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      window.removeEventListener("pagehide", close);
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
+  }, [finish]);
+  const edit = useMutation({
+    networkMode: "always",
+    gcTime: 0,
+    retry: false,
+    mutationFn: (form: FormData) => revise(row, key, row.fields, form),
+  });
+  if (edit.isSuccess)
+    return (
+      <section className="workspace">
+        <p role="status">{t.saved}</p>
+        <button onClick={() => finish(null)}>{t.done}</button>
+      </section>
+    );
+  const fields = row.fields;
+  const incident = "incident" in fields;
+  return (
+    <section className="workspace">
+      <p>{online ? t.online : t.offline}</p>
+      <form
+        autoComplete="off"
+        onSubmit={(event) => {
+          event.preventDefault();
+          edit.mutate(new FormData(event.currentTarget));
+        }}
+      >
+        <h3>
+          {t.edit} · {fields.code} · {correction.name}
+        </h3>
+        <fieldset className="assetform" disabled={edit.isPending}>
+          {"assetId" in fields ? (
+            <ObservationFields
+              lang={lang}
+              kind={incident ? "incidents" : "inspections"}
+              initial={incident ? fields.incident : fields.inspection}
+            />
+          ) : (
+            <AssetFields t={copy[lang]} initial={fields} />
+          )}
+          <div className="actions">
+            <button className="primary">{t.saveChanges}</button>
+            <button type="button" onClick={() => finish(null)}>
+              {t.cancel}
+            </button>
+          </div>
+        </fieldset>
+        {edit.isError && (
+          <p role="alert">
+            {edit.error.message === "invalid"
+              ? incident
+                ? t.incidentCheck
+                : "inspection" in fields
+                  ? t.inspectionCheck
+                  : t.check
+              : edit.error.message === "stale"
+                ? t.stale
+                : t.failed}
+          </p>
+        )}
+      </form>
+    </section>
   );
 }

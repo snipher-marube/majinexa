@@ -1,5 +1,5 @@
-import { FieldMode, type Capture } from "./drafts";
-import { FieldForm } from "./DraftQueue";
+import { FieldMode, type Capture, type Correction } from "./drafts";
+import { FieldForm, DraftEditor } from "./DraftQueue";
 import Offline from "./Offline";
 import {
   languagePreference,
@@ -35,7 +35,7 @@ const labels = {
   ],
 };
 function Home() {
-  const [capture, setCapture] = useState<Capture | null>(null);
+  const [capture, setCapture] = useState<Capture | Correction | null>(null);
   const [lang, setLang] = useState<Language>("en");
   const [online, setOnline] = useState(navigator.onLine);
   const [chosen, choose] = useState(false);
@@ -126,7 +126,9 @@ function Home() {
       </header>
       <main id="content" tabIndex={-1} className="wrap">
         <FieldMode.Provider value={setCapture}>
-          {capture ? (
+          {capture && "row" in capture ? (
+            <DraftEditor correction={capture} lang={lang} online={online} />
+          ) : capture ? (
             <FieldForm capture={capture} lang={lang} online={online} />
           ) : online ? (
             <Session lang={lang} />
