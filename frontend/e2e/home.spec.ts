@@ -41,7 +41,7 @@ test("institutional sign-in and logout", async ({ page }) => {
   await page.getByLabel("Password").fill("fake");
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await expect(page.getByText("Signed in", { exact: true })).toBeFocused();
-  await page.getByText("API documentation").click();
+  await page.getByRole("button", { name: "API documentation" }).click();
   for (const [name, href] of [
     ["Swagger UI", "/api/docs/"],
     ["ReDoc", "/api/redoc/"],
@@ -54,7 +54,9 @@ test("institutional sign-in and logout", async ({ page }) => {
     );
   }
   await page.getByRole("button", { name: "Sign out" }).click();
-  await expect(page.getByText("API documentation")).toHaveCount(0);
+  await expect(
+    page.getByRole("button", { name: "API documentation" }),
+  ).toHaveCount(0);
   await expect(page.getByLabel("Username")).toBeFocused();
 });
 
@@ -235,4 +237,30 @@ test("keyboard access and focus at 320 pixels in both languages", async ({
   await expect(page.getByRole("status")).toHaveText("Huduma inapatikana");
   await expect(page.getByRole("button", { name: "Kagua tena" })).toBeFocused();
   expect(await fits()).toBe(true);
+});
+
+test("responsive entry", async ({ page }) => {
+  await page.route("**/api/v1/session/", (r) => r.fulfill({ status: 403 }));
+  await page.route("**/api/v1/ready/", (r) =>
+    r.fulfill({ json: { status: "ready" } }),
+  );
+  await page.goto("/");
+  await expect(page.getByLabel("Username")).toBeVisible();
+  for (const sw of [false, true]) {
+    if (sw) await page.getByRole("button", { name: "Kiswahili" }).click();
+    for (const width of [280, 320, 390, 760, 761, 768, 1440, 2560]) {
+      await page.setViewportSize({ width, height: 800 });
+      const entry = await page.locator(".entry").boundingBox();
+      expect(entry!.width).toBeGreaterThanOrEqual(width - 40);
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth),
+      ).toBeLessThanOrEqual(width);
+      await expect(
+        page.getByRole("button", {
+          name: sw ? "Ingia" : "Sign in",
+          exact: true,
+        }),
+      ).toBeVisible();
+    }
+  }
 });

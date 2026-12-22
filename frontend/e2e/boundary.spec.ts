@@ -143,7 +143,7 @@ test("manager imports, filters, maps and downloads a boundary", async ({
   );
   await expect(page.locator("#functionality-title")).toBeFocused();
   await page.locator(".functionality").getByText("Inafanya kazi").click();
-  await page.getByText("Pakua vifaa", { exact: true }).click();
+  await page.getByRole("button", { name: "Pakua vifaa", exact: true }).click();
   await expect(
     page.getByRole("link", { name: "Muhtasari ulioidhinishwa · JSON" }),
   ).toHaveAttribute("href", /\/assets\/publications\/approved\/$/);

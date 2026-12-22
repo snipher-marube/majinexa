@@ -5,6 +5,7 @@ Start with the [published handbook](https://majinexa.readthedocs.io/en/latest/) 
 
 ## Available now
 
+- [Responsive register and popovers](docs/development/accessibility.md#responsive-register-and-popovers) for coordinate filters, manager exports and API documentation.
 - Operator-provisioned Django accounts, manager and viewer roles, organization-scoped access and activity records.
 - Water asset registration, status history, coordinate and boundary filters, MapLibre and administrative GeoJSON exchange.
 - Encrypted drafts for new registrations, [breakdowns](docs/guide/field-guide.md#save-a-breakdown-offline) and [multi-asset inspection rounds](docs/guide/field-guide.md#prepare-an-inspection-round) in a prepared tab, [offline corrections](docs/guide/field-guide.md#correct-a-saved-draft), [reviewed batches](docs/guide/field-guide.md#send-selected-drafts), [upload dashboard](docs/guide/field-guide.md#check-draft-uploads), [interruptible retries and cleanup recovery](docs/guide/field-guide.md#collect-new-assets-offline) and stale status detection.

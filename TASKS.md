@@ -152,6 +152,7 @@
 - [x] Verify linked breakdown and work order keyboard navigation in English and Kiswahili at 320 pixels.
 - [x] Verify draft review, repeated validation and save confirmation by keyboard in English and Kiswahili at 320 pixels.
 - [x] Rehearse registration draft correction with Orca speech output in English and Kiswahili on an isolated Linux desktop.
+- [x] Check register width, popover placement and keyboard focus in both languages from 280 to 2560 CSS pixels in Chromium.
 - [ ] Complete physical device and assistive technology testing across field workflows.
 - [x] [Review dependency and container risks](docs/security/dependencies.md) beyond the generated inventory.
 - [x] Add a separate high and critical database image release check with CI policy tests.

@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-async function register(page: Page) {
+async function register(page: Page, role = "viewer") {
   await page.route("**/api/v1/**", (route) => {
     const url = new URL(route.request().url());
     const send = (json: object) => route.fulfill({ json });
@@ -8,7 +8,7 @@ async function register(page: Page) {
     if (url.pathname.endsWith("/session/")) return send({ user_id: "demo" });
     if (url.pathname.endsWith("/organizations/"))
       return send({
-        results: [{ id: "team", name: "Field team", role: "viewer" }],
+        results: [{ id: "team", name: "Field team", role }],
       });
     if (url.pathname.endsWith("/incidents/"))
       return send({
@@ -111,7 +111,7 @@ test("viewer can search by coordinates without loading a map", async ({
   page,
 }) => {
   await register(page);
-  await page.getByText("Filter by coordinates").click();
+  await page.getByRole("button", { name: "Filter by coordinates" }).click();
   await page.locator('input[name="bbox"]').fill("1,1,2,2");
   await page.getByText("Apply area").click();
   await expect(page.getByText("No assets in this area")).toBeVisible();
@@ -447,3 +447,75 @@ for (const sw of [false, true]) {
     ).toBeLessThanOrEqual(320);
   });
 }
+
+test("responsive register and popovers", async ({ page }) => {
+  await register(page, "manager");
+  for (const sw of [false, true]) {
+    if (sw) await page.getByRole("button", { name: "Kiswahili" }).click();
+    const coordinates = page.getByRole("button", {
+      name: sw ? "Chuja kwa viwianishi" : "Filter by coordinates",
+    });
+    const download = page.getByRole("button", {
+      name: sw ? "Pakua vifaa" : "Export assets",
+      exact: true,
+    });
+    const docs = page.getByRole("button", {
+      name: sw ? "Nyaraka za API" : "API documentation",
+    });
+    for (const width of [
+      280, 320, 390, 680, 760, 761, 768, 1024, 1280, 1366, 1920, 2560,
+    ]) {
+      const height = width === 680 ? 340 : width === 761 ? 650 : 850;
+      await page.setViewportSize({ width, height });
+      const rect = await page.locator("main").boundingBox();
+      expect(rect!.width).toBeGreaterThanOrEqual(width - 40);
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth),
+      ).toBeLessThanOrEqual(width);
+      for (const trigger of [coordinates, download, docs]) {
+        await trigger.scrollIntoViewIfNeeded();
+        await trigger.press("Enter");
+        const dialog = page.getByRole("dialog");
+        await expect(dialog).toBeVisible();
+        await expect(dialog).toHaveAccessibleName(
+          (await trigger.innerText()).trim(),
+        );
+        await expect(dialog.locator("input,a").first()).toBeFocused();
+        const box = await dialog.boundingBox();
+        expect(box!.x).toBeGreaterThanOrEqual(0);
+        expect(box!.y).toBeGreaterThanOrEqual(0);
+        expect(box!.y + box!.height).toBeLessThanOrEqual(height);
+        expect(box!.x + box!.width).toBeLessThanOrEqual(width);
+        expect(
+          await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth),
+        ).toBe(true);
+        if (width === 390)
+          await dialog
+            .getByRole("button", { name: sw ? "Funga" : "Close", exact: true })
+            .click();
+        else await page.keyboard.press("Escape");
+        await expect(dialog).toBeHidden();
+        await expect(trigger).toBeFocused();
+      }
+    }
+  }
+});
+
+test("an open coordinate filter follows resize and dismisses on outside click", async ({
+  page,
+}) => {
+  await register(page);
+  const trigger = page.getByRole("button", { name: "Filter by coordinates" });
+  await trigger.click();
+  const dialog = page.getByRole("dialog", { name: "Filter by coordinates" });
+  await dialog.getByRole("textbox").fill("34,-4,42,5");
+  await page.setViewportSize({ width: 360, height: 640 });
+  await expect(dialog).toBeInViewport({ ratio: 0.99 });
+  await expect(dialog.getByRole("textbox")).toHaveValue("34,-4,42,5");
+  await page.mouse.click(5, 5);
+  await expect(dialog).toBeHidden();
+  await expect(page.getByRole("button", { name: "Clear area" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Export assets" })).toHaveCount(
+    0,
+  );
+});
