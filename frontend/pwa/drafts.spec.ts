@@ -139,6 +139,7 @@ test("offline drafts survive reload and are isolated by account", async ({
   await expect(button("Send to register")).toBeEnabled();
   await expect(counts).toHaveText(["1", "0", "0"]);
   await expect(page.getByText("Stopped · check register")).toBeVisible();
+  await expect(button("Edit draft")).toHaveCount(0);
   expect(keys).toHaveLength(1);
   await button("Send to register").click();
   await expect(page.getByText(/Could not complete/)).toBeVisible({
@@ -171,6 +172,8 @@ test("offline drafts survive reload and are isolated by account", async ({
   expect(keys).toHaveLength(7);
   await page.reload();
   await button("Review drafts").click();
+  await expect(page.getByText(/Upload history uncertain/)).toBeVisible();
+  await expect(button("Edit draft")).toHaveCount(0);
   await button("Send to register").click();
   await expect(page.getByText(/Draft could not be verified/)).toBeVisible();
   await expect(button("Send to register")).toHaveCount(0);
@@ -255,6 +258,17 @@ test("concurrent tabs cannot exceed the scoped draft limit", async ({
   await fresh.goto("/");
   await fresh.getByRole("button", { name: "Field mode" }).click();
   await expect(fresh.getByText(/Draft limit reached/)).toBeVisible();
+  const winner = tabs[saved.indexOf(true)];
+  await winner.getByText("Finish collection").click();
+  for (const tab of [fresh, winner]) {
+    await tab.getByText("Review drafts").click();
+    await tab.getByText("Edit draft").click();
+  }
+  await fresh.locator('input[name="name"]').fill("Changed");
+  await fresh.getByText("Save changes").click();
+  await expect(fresh.getByText(/Draft saved/)).toBeVisible();
+  await winner.getByText("Save changes").click();
+  await expect(winner.getByText(/Draft changed or removed/)).toBeVisible();
   user = "other";
   await fresh.reload();
   await fresh.getByRole("button", { name: "Field mode" }).click();
@@ -394,7 +408,7 @@ test("inspection rounds keep observations on the chosen assets across pages, off
         expect(req.headers()["x-draft-owner"]).toBe("manager");
         expect(req.postDataJSON()).toEqual({
           category: "leak",
-          findings: "Pipe burst",
+          findings: "Pipe burst nearby",
           pressure_kpa: "0",
           observed_at: expect.stringMatching(/Z$/),
         });
@@ -406,7 +420,9 @@ test("inspection rounds keep observations on the chosen assets across pages, off
       }
       const i = ids.findIndex((id) => path === base + id + "/inspections/");
       expect(i).toBeGreaterThanOrEqual(0);
-      expect(req.postDataJSON().findings).toBe("Visit " + (i + 1));
+      expect(req.postDataJSON().findings).toBe(
+        i === 0 ? "Updated visit" : "Visit 2",
+      );
       expect(req.headers()["x-draft-owner"]).toBe("manager");
       uploads.set(path, req.headers()["idempotency-key"]);
       return route.fulfill({ status: 201, json: { id: i + 1 } });
@@ -501,7 +517,31 @@ test("inspection rounds keep observations on the chosen assets across pages, off
   await context.setOffline(false);
   await button("Review drafts").click();
   await expect(button("Send to register")).toHaveCount(3);
+  await page
+    .locator(".detail")
+    .filter({ hasText: "Visit 1" })
+    .getByText("Edit draft")
+    .click();
+  await expect(page.getByLabel("Observed at")).toHaveValue("2025-02-01T12:30");
+  await context.setOffline(true);
+  await expect(page.getByText("Offline", { exact: true })).toBeVisible();
+  await page.getByLabel("Findings").fill("Updated visit");
+  await button("Save changes").click();
+  await button("Finish collection").click();
+  await context.setOffline(false);
+  await button("Review drafts").click();
+  await expect(page.getByText(/Updated visit/)).toBeVisible();
   await button("Kiswahili").click();
+  await page
+    .locator(".detail")
+    .filter({ hasText: "Pipe burst" })
+    .getByText("Hariri rasimu")
+    .click();
+  await page.locator('textarea[name="findings"]').fill("Pipe burst nearby");
+  await button("Hifadhi mabadiliko").click();
+  await button("Maliza ukusanyaji").click();
+  await button("Kagua rasimu").click();
+  await expect(page.getByText(/Pipe burst nearby/)).toBeVisible();
   const sw = page.getByRole("region", { name: "Utumaji katika ukaguzi huu" });
   await expect(sw.locator("dd")).toHaveText(["3", "0", "0"]);
   for (const width of [1280, 768, 420, 320]) {
@@ -570,7 +610,7 @@ test("reviewed batches isolate validation errors and stop on denied access", asy
         key: req.headers()["idempotency-key"],
       });
       return route.fulfill({
-        status: [403, 400, 201, 201][attempts.length - 1] ?? 500,
+        status: [403, 400, 201, 201, 400, 201][attempts.length - 1] ?? 500,
         json: {},
       });
     }
@@ -597,6 +637,21 @@ test("reviewed batches isolate validation errors and stop on denied access", asy
   await button("Review drafts").click();
   const boxes = page.getByRole("checkbox", { name: /Include in batch/ });
   await expect(boxes).toHaveCount(3);
+  await button("Edit draft").first().click();
+  const name = page.locator('input[name="name"]').first();
+  await name.fill("   ");
+  await button("Save changes").click();
+  await expect(page.getByText(/Names cannot be blank/)).toBeVisible();
+  await button("Cancel").click();
+  await button("Review drafts").click();
+  await button("Edit draft").first().click();
+  await expect(name).toHaveValue("Pump");
+  await name.fill("Corrected pump");
+  await button("Save changes").click();
+  await button("Finish collection").click();
+  await page.reload();
+  await button("Review drafts").click();
+  await expect(page.getByText(/Corrected pump/)).toBeVisible();
   await expect(button("Send selected · 0")).toBeDisabled();
   await boxes.first().check();
   await boxes.nth(1).check();
@@ -625,4 +680,16 @@ test("reviewed batches isolate validation errors and stop on denied access", asy
   await expect(totals).toHaveText(["1", "0", "2"]);
   expect(attempts[3]).toEqual(attempts[0]);
   await expect(boxes).toHaveCount(1);
+  await boxes.check();
+  await button("Send selected · 1").click();
+  await expect(page.getByText(/This draft was rejected/)).toBeVisible();
+  await button("Edit draft").click();
+  await page.locator('input[name="code"]').fill("FIXED");
+  await button("Save changes").click();
+  await button("Finish collection").click();
+  await button("Review drafts").click();
+  await boxes.check();
+  await button("Send selected · 1").click();
+  await expect(boxes).toHaveCount(0);
+  expect(attempts[5]).toEqual({ code: "FIXED", key: attempts[4].key });
 });

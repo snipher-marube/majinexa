@@ -310,11 +310,19 @@ export function ObservationFields({
   kind,
   lang,
   disabled = false,
+  initial,
 }: {
   kind: "inspections" | "incidents";
   lang: keyof typeof copy;
   disabled?: boolean;
+  initial?: Record<string, string>;
 }) {
+  const date = initial && new Date(initial.observed_at);
+  const local =
+    date &&
+    new Date(date.getTime() - date.getTimezoneOffset() * 60000)
+      .toISOString()
+      .slice(0, 16);
   const evidence = evidenceLabels[lang];
   const t = kind === "inspections" ? inspections[lang] : incidents[lang];
   const field = kind === "inspections" ? "condition" : "category";
@@ -326,6 +334,7 @@ export function ObservationFields({
         {t.date}
         <input
           name="observed_at"
+          defaultValue={local}
           type="datetime-local"
           required
           disabled={disabled}
@@ -333,7 +342,12 @@ export function ObservationFields({
       </label>
       <label>
         {t.classification}
-        <select name={field} required defaultValue="" disabled={disabled}>
+        <select
+          name={field}
+          required
+          defaultValue={initial?.[field] ?? ""}
+          disabled={disabled}
+        >
           <option disabled value="">
             —
           </option>
@@ -348,6 +362,7 @@ export function ObservationFields({
         {t.notes}
         <textarea
           name="findings"
+          defaultValue={initial?.findings}
           required
           maxLength={1000}
           rows={3}
@@ -368,6 +383,7 @@ export function ObservationFields({
                 max="9999999.999"
                 step="0.001"
                 name={name}
+                defaultValue={initial?.[name]}
               />
             </label>
           ))}
@@ -375,6 +391,7 @@ export function ObservationFields({
             {evidence.evidence_ref}
             <input
               name="evidence_ref"
+              defaultValue={initial?.evidence_ref}
               autoComplete="off"
               maxLength={48}
               pattern="[A-Za-z0-9][A-Za-z0-9_\-]*"

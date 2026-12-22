@@ -39,3 +39,9 @@ Counts are scoped to one authorized review in one tab. Only server acceptance fo
 The browser takes a snapshot of checked, verified drafts in visible order. Each upload uses the existing endpoint and original operation UUID. A shared abort signal covers the current request, backoff and remaining work. HTTP 400 without Retry-After leaves the failed record available and permits the next upload. Other failures stop the sequence. Successful writes are independent transactions. There is no batch rollback.
 
 Selection lives in review memory. Changing filters clears it. Unattempted drafts remain on the device. A stopped request can still commit, so reconcile it with the register and reuse the original UUID.
+
+## Corrections before upload
+
+Every edit preserves scope and operation UUID. A fresh AES-GCM IV doubles as a revision identifier. In one IndexedDB transaction compare scope and IV before replacing or deleting the row. A stale tab cannot send, overwrite or discard a newer correction.
+
+Before each manual send, re-encrypt the validated fields without the editable wrapper and commit locally before POST. Bare records include older drafts with unknown upload history. Only a direct 400 without Retry-After on an editable draft, before any automatic retry, restores editability. A stopped request, lost response or failed cleanup leaves the record locked across reload. Replay the unchanged payload under its original UUID for reconciliation. The API and receipt schema are unchanged.

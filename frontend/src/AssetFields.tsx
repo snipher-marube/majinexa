@@ -112,7 +112,7 @@ export type Asset = {
   kind: (typeof kinds)[number];
 };
 export type Labels = typeof copy.en;
-export function status(t: Labels, value: Status) {
+export function status(t: Labels, value: string) {
   return (
     <label>
       {t.status}
@@ -126,7 +126,13 @@ export function status(t: Labels, value: Status) {
     </label>
   );
 }
-export function AssetFields({ t }: { t: Labels }) {
+export function AssetFields({
+  t,
+  initial,
+}: {
+  t: Labels;
+  initial?: Record<string, string>;
+}) {
   return (
     <>
       {(["name", "code", "owner", "operator"] as const).map((f) => (
@@ -135,6 +141,7 @@ export function AssetFields({ t }: { t: Labels }) {
           <input
             required
             name={f}
+            defaultValue={initial?.[f]}
             maxLength={f === "code" ? 48 : 120}
             pattern={f === "code" ? "[a-zA-Z0-9][a-zA-Z0-9._\\-]*" : undefined}
           />
@@ -142,7 +149,7 @@ export function AssetFields({ t }: { t: Labels }) {
       ))}
       <label>
         {t.kind}
-        <select name="kind">
+        <select name="kind" defaultValue={initial?.kind}>
           {kinds.map((k) => (
             <option key={k} value={k}>
               {t[k]}
@@ -150,13 +157,14 @@ export function AssetFields({ t }: { t: Labels }) {
           ))}
         </select>
       </label>
-      {status(t, "unknown")}
+      {status(t, initial?.status ?? "unknown")}
       {(["latitude", "longitude"] as const).map((f, i) => (
         <label key={f}>
           {t[f]}
           <input
             type="number"
             name={f}
+            defaultValue={initial?.[f]}
             required
             step="any"
             min={i ? -180 : -90}

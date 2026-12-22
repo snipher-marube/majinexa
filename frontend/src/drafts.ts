@@ -14,9 +14,14 @@ export type Capture = {
   key: CryptoKey;
   name: string;
 };
-export const FieldMode = createContext<(value: Capture | null) => void>(
-  () => {},
-);
+export type Correction = {
+  row: Revision & { fields: Fields };
+  key: CryptoKey;
+  name: string;
+};
+export const FieldMode = createContext<
+  (value: Capture | Correction | null) => void
+>(() => {});
 type Draft = {
   id: string;
   scope: string;
@@ -38,7 +43,7 @@ export async function access(user: string, org: string, usage: KeyUsage) {
     Uint8Array.from(atob(data.key), (c) => c.charCodeAt(0)),
     "AES-GCM",
     false,
-    [usage],
+    usage === "decrypt" ? ["decrypt", "encrypt"] : [usage],
   );
 }
 function params({ id, scope, iv }: Omit<Draft, "ciphertext">) {
@@ -61,6 +66,21 @@ export async function store(
     scope: capture.scope,
     iv: crypto.getRandomValues(new Uint8Array(12)),
   };
+  const fields = parseForm(form, target, kind);
+  const ciphertext = await seal(record, capture.key, fields, true);
+  return db.transaction("rw", drafts, async () => {
+    const count = await drafts.where({ scope: capture.scope }).count();
+    if (count >= draftLimit) throw Error("full");
+    await drafts.add({ ...record, ciphertext });
+    return count + 1;
+  });
+}
+
+function parseForm(
+  form: FormData,
+  target?: ObservationTarget,
+  kind = "inspection",
+) {
   const data = Object.fromEntries(form);
   if (target) {
     for (const name of ["flow_lpm", "pressure_kpa", "evidence_ref"])
@@ -69,22 +89,72 @@ export async function store(
     if (!Number.isFinite(observed.valueOf())) throw Error("invalid");
     data.observed_at = observed.toISOString();
   }
-  const fields = target ? { ...target, [kind]: data } : data;
-  if (!(target ? validObservation(fields) : validFields(fields)))
-    throw Error("invalid");
-  const plain = encoder.encode(JSON.stringify(fields));
-  const ciphertext = await crypto.subtle.encrypt(
+  const fields: unknown = target
+    ? { assetId: target.assetId, code: target.code, [kind]: data }
+    : data;
+  if (!validObservation(fields) && !validFields(fields)) throw Error("invalid");
+  return fields;
+}
+
+type Fields = ReturnType<typeof parseForm>;
+type Revision = Omit<Draft, "ciphertext">;
+function seal(
+  record: Revision,
+  key: CryptoKey,
+  fields: Fields,
+  editable: boolean,
+) {
+  return crypto.subtle.encrypt(
     params(record),
-    capture.key,
-    plain,
+    key,
+    encoder.encode(
+      JSON.stringify(editable ? { editable: true, fields } : fields),
+    ),
   );
-  return db.transaction("rw", drafts, async () => {
-    const count = await drafts.where({ scope: capture.scope }).count();
-    if (count >= draftLimit) throw Error("full");
-    await drafts.add({ ...record, ciphertext });
-    return count + 1;
+}
+
+// Serialize comparisons with writes across tabs. Every replacement rotates the IV.
+export async function replaceDraft(previous: Revision, next?: Draft) {
+  await db.transaction("rw", drafts, async () => {
+    const current = await drafts.get(previous.id);
+    if (
+      !current ||
+      current.scope !== previous.scope ||
+      !previous.iv.every((byte, i) => byte === current.iv[i])
+    )
+      throw Error("stale");
+    if (next) await drafts.put(next);
+    else await drafts.delete(previous.id);
   });
 }
+
+export async function revise(
+  previous: Revision,
+  key: CryptoKey,
+  original: Fields,
+  change: FormData | "lock" | "unlock",
+) {
+  const fields =
+    typeof change === "string"
+      ? original
+      : parseForm(
+          change,
+          "assetId" in original ? original : undefined,
+          "incident" in original ? "incident" : "inspection",
+        );
+  const editable = change !== "lock";
+  const record = {
+    id: previous.id,
+    scope: previous.scope,
+    iv: crypto.getRandomValues(new Uint8Array(12)),
+  };
+  await replaceDraft(previous, {
+    ...record,
+    ciphertext: await seal(record, key, fields, editable),
+  });
+  return { ...record, fields, editable };
+}
+
 export async function readDrafts(scope: string, key: CryptoKey) {
   const rows = await drafts.where({ scope }).toArray();
   return Promise.all(
@@ -105,16 +175,21 @@ export async function readDrafts(scope: string, key: CryptoKey) {
           key,
           row.ciphertext,
         );
-        const fields: unknown = JSON.parse(
+        const data = JSON.parse(
           new TextDecoder("utf-8", { fatal: true }).decode(plain),
         );
+        const editable = data?.editable === true;
+        const fields: unknown = editable ? data.fields : data;
         return {
           id: row.id,
+          scope,
+          iv: row.iv,
+          editable,
           fields:
             validFields(fields) || validObservation(fields) ? fields : null,
         };
       } catch {
-        return { id: row.id, fields: null };
+        return { id: row.id, scope, iv: row.iv, editable: false, fields: null };
       }
     }),
   );
