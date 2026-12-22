@@ -45,3 +45,9 @@ Revoking a grant or replacing a role deletes the grant and clears its order link
 ## Repair history
 
 The request date comes from the order. Each manager update advances its repair revision and stores the actor, time, assignment revision, status and note. The order summary and history change in one transaction. Reopening preserves earlier completion entries. Members see operational notes, while assignment reasons remain restricted to managers.
+
+## Membership changes during a session
+
+A signed-in account can hold different roles in two organizations. Check the current grant for the requested organization before serving a protected resource or replaying a write receipt. A previous successful upload grants no continuing access to its response. Membership history records the actor, recipient and role for each change. The [access verification exercise](../guide/roles.md#verify-a-change-in-access) describes the expected transitions.
+
+Run `uv run pytest backend/registry/test_assets.py -k live_role_changes` against the local test database to reproduce the two-session scenario. This covers subsequent requests. A request already in progress and data already on a device need separate operational review.

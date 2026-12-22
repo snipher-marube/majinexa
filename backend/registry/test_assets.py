@@ -1416,3 +1416,75 @@ def test_portable_archive(client, team):
     assert client.get(endpoint).status_code == 404
     client.logout()
     assert client.get(endpoint).status_code == 403
+
+
+def test_live_role_changes_isolate_draft_replay_and_history(client, team):
+    from uuid import uuid4
+
+    from django.test import Client
+
+    org, other, member = team
+    manager = Membership.objects.get(organization=org, role="manager").user
+    Membership.objects.create(organization=other, user=member, role="manager")
+    root = f"/api/v1/organizations/{org.pk}/"
+    roster = root + "memberships/"
+    events = root + "membership-events/"
+    grant = Membership.objects.get(organization=org, user=member)
+    session = Client()
+    session.force_login(member)
+
+    def change_role(grant_id, role):
+        response = client.patch(
+            f"{roster}{grant_id}/", {"role": role}, content_type="application/json"
+        )
+        assert response.status_code == 200
+        return response.json()["id"]
+
+    promoted = change_role(grant.pk, "manager")
+    assert change_role(promoted, "manager") == promoted
+    headers = {
+        "X-Draft-Owner": str(member.pk),
+        "Idempotency-Key": str(uuid4()),
+    }
+    base = url(org)
+    protected = [roster, events, base + "draft-key/", base + "export/csv/"]
+    for path in protected:
+        assert session.get(path).status_code == 200
+    assert session.post(base, data, headers=headers).status_code == 201
+    assert session.post(base, data, headers=headers)["Idempotency-Replayed"] == "true"
+
+    demoted = change_role(promoted, "viewer")
+    assert client.delete(f"{roster}{promoted}/").status_code == 404
+    assert session.get(base).json()["count"] == 1
+
+    def check_manager_access_removed():
+        for path in protected:
+            assert session.get(path).status_code == 404
+        assert session.post(base, data, headers=headers).status_code == 403
+        assert session.post(base, {**data, "code": "new"}).status_code == 403
+        assert session.get(url(other) + "draft-key/").status_code == 200
+        assert session.get(url(other)).json()["count"] == 0
+
+    check_manager_access_removed()
+    assert client.delete(f"{roster}{demoted}/").status_code == 204
+    assert session.get(base).status_code == 404
+    check_manager_access_removed()
+    assert Asset.objects.count() == 1
+    assert (
+        session.get(f"/api/v1/organizations/{other.pk}/membership-events/").json()[
+            "count"
+        ]
+        == 0
+    )
+
+    history = client.get(events).json()["results"]
+    assert [(row["action"], row["role"]) for row in reversed(history)] == [
+        ("revoke", "viewer"),
+        ("grant", "manager"),
+        ("revoke", "manager"),
+        ("grant", "viewer"),
+        ("revoke", "viewer"),
+    ]
+    for row in history:
+        assert row["actor_id"] == str(manager.pk)
+        assert row["recipient_id"] == str(member.pk)

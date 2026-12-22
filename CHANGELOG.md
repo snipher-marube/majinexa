@@ -1,4 +1,5 @@
 # Unreleased
+- Added a two-session regression test and operator exercise for role changes, draft retries and membership history across organizations.
 - Verified the published handbook address and Node 24 runtimes for Foundation actions, including nested Trivy steps.
 - Correct registrations, inspections and breakdowns in a prepared bilingual editor. Older drafts and uncertain uploads require unchanged retry. Update all browser tabs before collection.
 - Managers can send a reviewed selection of drafts in order, stop remaining uploads and retry individual failures.
