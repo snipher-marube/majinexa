@@ -569,3 +569,13 @@ Updated DraftQueue, registry and PWA tests, field and recovery guides, offline a
 Passed uv run --locked pytest -q (69), Ruff and mypy, pnpm build, lint, Vitest (30), production Playwright (8) and make docs-check (57 pages). Next validate actual device eviction and agree retention and rotation procedures with custodians.
 
 Suggested commit — fix: close stale draft reviews and verify storage recovery
+
+## 2026-12-22 — Phase 5 receipt retention review
+
+Give host operators a read-only count of receipts before and from a proposed cutoff for one organization. Reject ambiguous times and unknown organizations. Test boundary inclusion, isolation and delayed registration, inspection and breakdown replay without exposing response bodies. Leave retention and retry policy open.
+
+Added receipt_review and registry tests. One aggregate query counts both groups after an organization check. The command prints only a UTC cutoff and counts. Tests cover an empty organization, unrelated records, exact boundary, offset conversion, invalid dates, unchanged rows and original timestamps after delayed replay. No schema, API or retention changes.
+
+Ran uv run --locked pytest -q (74 passed), Ruff checks and formatting, mypy and command help. Updated recovery, data architecture and synchronization guidance and project trackers. A count cannot determine which devices still need replay protection. Agree retry and retention periods with institutional owners before pilot.
+
+Suggested commit — feat: review scoped receipt counts and verify delayed replay

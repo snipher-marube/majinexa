@@ -71,3 +71,23 @@ The draft endpoint uses the active Django signing secret and the original accoun
 ### Evidence needed before field use
 
 Agree who owns unresolved records, when pending drafts must be reviewed and how long devices may remain offline. The browser queue has a count limit but no age-based deletion. On each proposed device, use a disposable browser profile and synthetic records to check reload, reboot, low space and storage loss. Compare remaining drafts with confirmed server records. Record browser and OS versions and recovery outcomes. The automated missing-row test simulates one loss during review. It cannot establish eviction behavior on field hardware.
+
+## Review receipt retention
+
+A host operator can compare proposed cutoffs without changing records. Set `ORG_ID` to the UUID of one authorized organization. The example uses a synthetic cutoff at midnight UTC.
+
+```sh
+uv run backend/manage.py receipt_review "$ORG_ID" --cutoff 2025-01-01T03:00:00+03:00
+```
+
+Example output for three synthetic receipts
+
+```json
+{"cutoff": "2025-01-01T00:00:00+00:00", "before": 1, "at_or_after": 2}
+```
+
+The command counts all keyed writes for that organization, including online operations. It requires an explicit time offset. A receipt at the exact cutoff belongs to `at_or_after`. An unknown organization produces an error. A known organization with no receipts returns two zeros. Keep the counts with the private deployment record.
+
+The date measures when the server first recorded a successful write. Replays leave the date unchanged. An old receipt can still protect a device retry today. The counts cannot identify which clients still need a receipt or which drafts never reached the server.
+
+Before choosing a retry window, compare the longest expected offline interval with device reconciliation, support delays and backup recovery time. Include devices missing from the inventory. Agree how operators will handle retries after that window, including an upload accepted after the last backup. Record the decision owner, retention period and review date. No expiry or cleanup runs automatically.

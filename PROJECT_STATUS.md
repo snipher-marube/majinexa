@@ -17,6 +17,8 @@ The browser uses register pages. The incremental feed is available to API client
 
 ## Verification baseline
 
+The [receipt review command](docs/deployment/backup-recovery.md#review-receipt-retention) counts one organization’s receipts around a proposed cutoff. All 74 backend tests passed, including delayed retries of registrations, inspections and breakdowns. Retention and retry windows remain open.
+
 The [device recovery rehearsal](docs/deployment/backup-recovery.md#reconcile-device-drafts-before-planned-rotation) covers synthetic signing changes and simulated storage loss. Physical eviction and institutional retention decisions remain open.
 
 The [active-session access exercise](docs/guide/roles.md#verify-a-change-in-access) passed as part of 68 backend tests. Institutional role and recovery approval remains open.

@@ -1515,3 +1515,42 @@ def test_live_role_changes_isolate_draft_replay_and_history(client, team):
     for row in history:
         assert row["actor_id"] == str(manager.pk)
         assert row["recipient_id"] == str(member.pk)
+
+
+@pytest.mark.parametrize("resource", ["registration", "inspections", "incidents"])
+def test_delayed_draft_replay_keeps_original_receipt(client, team, resource):
+    from datetime import UTC, datetime
+    from uuid import uuid4
+
+    from .models import WriteReceipt
+
+    org, _, _ = team
+    path = url(org)
+    payload = data
+    if resource != "registration":
+        asset = client.post(path, data).json()
+        path += f"{asset['id']}/{resource}/"
+        classification = (
+            {"condition": "poor"} if resource == "inspections" else {"category": "leak"}
+        )
+        payload = {
+            **classification,
+            "findings": "Leak",
+            "observed_at": "2024-01-01T12:00:00Z",
+        }
+    headers = {
+        "Idempotency-Key": str(uuid4()),
+        "X-Draft-Owner": str(User.objects.get(username="lead").pk),
+    }
+    first = client.post(path, payload, headers=headers)
+    assert first.status_code == 201
+    original = datetime(2024, 1, 2, tzinfo=UTC)
+    WriteReceipt.objects.filter(key=headers["Idempotency-Key"]).update(
+        created_at=original
+    )
+    replay = client.post(path, payload, headers=headers)
+    assert replay.status_code == 201
+    assert replay["Idempotency-Replayed"] == "true"
+    assert replay.json() == first.json()
+    assert client.get(path).json()["count"] == 1
+    assert WriteReceipt.objects.get().created_at == original

@@ -1,4 +1,5 @@
 # Unreleased
+- Added the read-only receipt_review command for organization-specific counts before and from a proposed cutoff.
 - Stop a reviewed batch when a pending draft changes or disappears. Reopen review to check surviving drafts and select them again.
 - Added a two-session regression test and operator exercise for role changes, draft retries and membership history across organizations.
 - Verified the published handbook address and Node 24 runtimes for Foundation actions, including nested Trivy steps.

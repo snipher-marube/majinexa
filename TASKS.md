@@ -84,6 +84,7 @@
 - [x] Rehearse signing secret changes and simulated loss of a reviewed draft. Document reconciliation limits.
 - [ ] Review key rotation, local retention and device eviction before field use.
 - [x] Idempotent asset registration and status changes.
+- [x] Count receipts by organization and cutoff without exposing payloads. Verify delayed replay preserves receipt age.
 - [ ] Set receipt retention and retry windows before pilot.
 - [x] Incremental pull API for registration and status updates.
 - [ ] Integrate pulls into the browser after local storage policy review.
