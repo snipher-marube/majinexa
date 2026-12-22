@@ -549,3 +549,13 @@ Used curl to verify HTTP 200, the canonical URL, source repository and the new f
 Updated the publishing guide, backlog, status, roadmap and changelog. make docs-check verified 4,043 references across 57 pages. git diff --check passed. Future action updates should include nested manifests. Institutional access policy review still needs authorized participants.
 
 Suggested commit — docs: verify hosted handbook and Foundation action runtimes
+
+## 2026-12-22 — Phase 2 access changes during an active session
+
+Exercise two organizations and two independent sessions on synthetic data. Verify that demotion and revocation remove permissions on the next request, including receipt replay, without disturbing the other organization. Check actor, recipient, role and organization in the event history. Keep institutional acceptance open.
+
+Added a registry regression test and documented the access exercise in the roles guide and domain model. Updated status, backlog, roadmap and changelog. Existing enforcement passed without application changes. After demotion, the original session retained read access but could no longer retrieve receipts or keys. Revocation removed register access. The second organization retained its manager and its history stayed empty.
+
+uv run --locked pytest -q passed all 68 tests on local PostGIS. Switched the test to Django's headers argument after mypy rejected expanded keyword arguments. Ruff checks, formatting and mypy passed. Institutional owners still need to decide role suitability, recovery authority and device handover arrangements.
+
+Suggested commit — test: verify live role changes and scoped draft replay

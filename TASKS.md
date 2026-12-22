@@ -40,11 +40,11 @@
 
 - [x] Custom user model.
 - [x] Organizations.
-- [ ] Institutional roles.
+- [x] Implement provisional manager and viewer roles per organization.
 - [x] Memberships.
-- [ ] Role-based access control.
-- [ ] Organizational data isolation.
-- [ ] Audit logging.
+- [x] Enforce role-based access control on current grants, including draft keys and receipt replay.
+- [x] Verify organizational data isolation across promotion, demotion and revocation in an active session.
+- [x] Verify membership audit logging for role changes, actor, recipient and unchanged grants.
 - [x] Audit grants and revocations and record unit creators.
 - [x] Enforce scoped organization and geography reads and manager-only creation.
 - [x] Implement session inspection, sign-in, logout, initial provisioning and manager history.
