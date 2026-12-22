@@ -44,4 +44,6 @@ Unverified rows in the current scope contribute to a warning count. Their conten
 
 The provisional cap is 100 pending rows per account and organization in one browser profile and origin. Unreadable records count too. Existing records above the cap remain reviewable. Count and insert share one IndexedDB write transaction so simultaneous tabs cannot both claim the final slot. The counter is a snapshot on entry and save, not a live monitor. Browser quotas can interrupt collection earlier.
 
+If a reviewed row is missing or its revision has changed when a send starts, the browser stops the batch before posting that row. It clears the displayed queue, selections and review key. Reopening requires fresh authorization. See [device reconciliation](../deployment/backup-recovery.md#reconcile-device-drafts-before-planned-rotation) for the limits of local retention.
+
 The form clears only after commit. On quota failure, keep the tab open and free space without deleting site data. If a second tab filled the queue, send reviewed drafts from another tab under the same account, return to the unsaved form and retry. Unsaved form data exists only in memory.

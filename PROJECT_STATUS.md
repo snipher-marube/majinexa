@@ -17,6 +17,8 @@ The browser uses register pages. The incremental feed is available to API client
 
 ## Verification baseline
 
+The [device recovery rehearsal](docs/deployment/backup-recovery.md#reconcile-device-drafts-before-planned-rotation) covers synthetic signing changes and simulated storage loss. Physical eviction and institutional retention decisions remain open.
+
 The [active-session access exercise](docs/guide/roles.md#verify-a-change-in-access) passed as part of 68 backend tests. Institutional role and recovery approval remains open.
 
 The assignment change passed 43 backend tests, 26 frontend unit tests, 11 browser checks. The prior navigation baseline also passed four production PWA checks. A separate isolated live test covered manager login, first registration, incident reporting and assignment of a linked work order. See the [journal](docs/project/development-journal.md) for the scope and the [testing guide](docs/development/testing.md) to repeat the automated checks.

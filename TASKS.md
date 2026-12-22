@@ -81,6 +81,7 @@
 - [x] IndexedDB storage for encrypted registration drafts.
 - [x] Offline collection of new assets in a prepared tab.
 - [x] Persistent registration queue with explicit review and retry.
+- [x] Rehearse signing secret changes and simulated loss of a reviewed draft. Document reconciliation limits.
 - [ ] Review key rotation, local retention and device eviction before field use.
 - [x] Idempotent asset registration and status changes.
 - [ ] Set receipt retention and retry windows before pilot.

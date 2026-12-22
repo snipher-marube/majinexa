@@ -559,3 +559,13 @@ Added a registry regression test and documented the access exercise in the roles
 uv run --locked pytest -q passed all 68 tests on local PostGIS. Switched the test to Django's headers argument after mypy rejected expanded keyword arguments. Ruff checks, formatting and mypy passed. Institutional owners still need to decide role suitability, recovery authority and device handover arrangements.
 
 Suggested commit — test: verify live role changes and scoped draft replay
+
+## 2026-12-22 — Phase 5 draft storage recovery
+
+Test signing secret replacement and restoration with synthetic keys. Simulate a draft disappearing during review. Stop the batch before any stale write, clear the obsolete review, offer bilingual recovery guidance and confirm surviving rows can be reopened. Document device reconciliation and evidence still needed before field use.
+
+Updated DraftQueue, registry and PWA tests, field and recovery guides, offline architecture and project trackers. A missing first selection closed review with bilingual guidance, sent zero requests and left two surviving drafts unselected after authorization. A synthetic fallback signing secret did not preserve the original draft key. Restoring the original test setting reproduced it. No deployment secrets or databases were rotated.
+
+Passed uv run --locked pytest -q (69), Ruff and mypy, pnpm build, lint, Vitest (30), production Playwright (8) and make docs-check (57 pages). Next validate actual device eviction and agree retention and rotation procedures with custodians.
+
+Suggested commit — fix: close stale draft reviews and verify storage recovery

@@ -58,3 +58,16 @@ Agree how long service may be unavailable and how much recent data may be lost. 
 5. Record elapsed recovery time, age of the restored snapshot, discrepancies and reviewer. Agree acceptable outage and data-loss windows with the institution. Repeat after schema or hosting changes.
 
 A failed comparison blocks a recovery claim. Preserve diagnostic evidence without copying records into tickets. Decide archive retention and disposal before processing institutional data.
+
+## Reconcile device drafts before planned rotation
+
+The draft endpoint uses the active Django signing secret and the original account and organization IDs. The synthetic rotation test confirms that adding the old secret to Django's fallback list still produces a different draft key after a change. Restoring the original synthetic secret reproduced the original key. That test uses disposable settings only. It does not establish a migration procedure for compromised keys.
+
+1. Ask device custodians to identify each browser profile and site address used for collection. Include offline devices and tabs prepared before the change. A server query cannot count pending browser drafts.
+2. Pause new collection for the planned cutover. Finish or cancel unsaved forms. Have each original manager reopen review for each organization. Record counts of pending, unreadable and uncertain drafts in a private checklist. Keep keys and field contents out of the checklist.
+3. Check uncertain uploads against the register and the original asset history. Use the [field recovery steps](../guide/field-guide.md#collect-new-assets-offline) for unchanged retries. Confirm the destination and reopen review to verify local cleanup. An empty queue alone cannot distinguish successful upload from device storage loss.
+4. Report missing devices, unreadable rows and unexplained differences to the responsible operator. Keep unresolved items in the handover record. After a planned change, close old tabs and verify a synthetic capture, reload and authorized review before resuming work.
+
+### Evidence needed before field use
+
+Agree who owns unresolved records, when pending drafts must be reviewed and how long devices may remain offline. The browser queue has a count limit but no age-based deletion. On each proposed device, use a disposable browser profile and synthetic records to check reload, reboot, low space and storage loss. Compare remaining drafts with confirmed server records. Record browser and OS versions and recovery outcomes. The automated missing-row test simulates one loss during review. It cannot establish eviction behavior on field hardware.
