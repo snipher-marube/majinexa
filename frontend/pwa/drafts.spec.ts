@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 
 test("offline drafts survive reload and are isolated by account", async ({
   context,
@@ -586,9 +586,7 @@ test("inspection rounds keep observations on the chosen assets across pages, off
   expect(new Set(uploads.values()).size).toBe(3);
 });
 
-test("reviewed batches isolate validation errors and stop on denied access", async ({
-  page,
-}) => {
+async function prepareRegistrationBatch(page: Page) {
   const attempts: { code: string; key: string }[] = [];
   await page.route("**/api/v1/**", (route) => {
     const req = route.request();
@@ -637,6 +635,56 @@ test("reviewed batches isolate validation errors and stop on denied access", asy
   await button("Review drafts").click();
   const boxes = page.getByRole("checkbox", { name: /Include in batch/ });
   await expect(boxes).toHaveCount(3);
+  return { attempts, button, boxes };
+}
+
+test("missing local draft closes stale review before sending the batch", async ({
+  page,
+}) => {
+  const { attempts, button, boxes } = await prepareRegistrationBatch(page);
+  await boxes.first().check();
+  await boxes.nth(1).check();
+  // Both the queue and the primary key cursor use ascending operation IDs.
+  await page.evaluate(
+    () =>
+      new Promise<void>((resolve, reject) => {
+        const request = indexedDB.open("majinexa-device");
+        request.onerror = () => reject(request.error);
+        request.onsuccess = () => {
+          const db = request.result;
+          const tx = db.transaction("drafts", "readwrite");
+          tx.onabort = () => reject(tx.error);
+          tx.oncomplete = () => {
+            db.close();
+            resolve();
+          };
+          const cursor = tx.objectStore("drafts").openCursor();
+          cursor.onsuccess = () => cursor.result?.delete();
+        };
+      }),
+  );
+  await button("Send selected · 2").click();
+  await expect(page.getByRole("alert")).toContainText(
+    "Draft changed or removed",
+  );
+  await expect(boxes).toHaveCount(0);
+  await expect(page.getByText(/Pump · BH-/)).toHaveCount(0);
+  await button("Kiswahili").click();
+  await expect(page.getByRole("alert")).toContainText(
+    "Rasimu imebadilishwa au kufutwa",
+  );
+  await button("Kagua rasimu").click();
+  await expect(
+    page.getByRole("checkbox", { name: /Jumuisha kwenye kundi/ }),
+  ).toHaveCount(2);
+  await expect(button("Tuma zilizochaguliwa · 0")).toBeDisabled();
+  expect(attempts).toHaveLength(0);
+});
+
+test("reviewed batches isolate validation errors and stop on denied access", async ({
+  page,
+}) => {
+  const { attempts, button, boxes } = await prepareRegistrationBatch(page);
   await button("Edit draft").first().click();
   const name = page.locator('input[name="name"]').first();
   await name.fill("   ");

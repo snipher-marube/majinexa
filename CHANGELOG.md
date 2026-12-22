@@ -1,4 +1,5 @@
 # Unreleased
+- Stop a reviewed batch when a pending draft changes or disappears. Reopen review to check surviving drafts and select them again.
 - Added a two-session regression test and operator exercise for role changes, draft retries and membership history across organizations.
 - Verified the published handbook address and Node 24 runtimes for Foundation actions, including nested Trivy steps.
 - Correct registrations, inspections and breakdowns in a prepared bilingual editor. Older drafts and uncertain uploads require unchanged retry. Update all browser tabs before collection.

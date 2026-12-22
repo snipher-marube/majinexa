@@ -137,6 +137,8 @@ If the register accepted the draft but the device could not remove it, check bro
 
 Field mode allows up to 100 pending drafts per account and organization in this browser. Send reviewed drafts to make room. If the browser runs out of space, keep the unsaved form open, free space without clearing site data and retry. Switching tabs closes draft review. Reopen it online to continue.
 
+If a draft changes or disappears before its turn, the batch stops and the review closes. Earlier uploads may have succeeded. Reopen **Review drafts**, check the register and compare observation times with the asset history before re-entering anything. Select the remaining drafts again. If the editor reports the change, choose **Cancel** to return to the register.
+
 If the queue reports unverified drafts, stay on the same browser profile and origin. Select **Recheck drafts** online after access or the original key has been restored. If the warning persists, contact your operator before re-entering records. Keep site data intact to avoid losing unsent work.
 
 A saved draft survives a reload on the same browser profile and origin. Starting another field session or opening saved data requires a connection. Clearing site data can destroy pending drafts. Use synthetic records until institutional device policies have been approved.

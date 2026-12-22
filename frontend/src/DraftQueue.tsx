@@ -25,7 +25,8 @@ const labels = {
     saveChanges: "Save changes",
     locked:
       "Upload history uncertain. Check the register and retry this draft unchanged.",
-    stale: "Draft changed or removed. Close and reopen review.",
+    stale:
+      "Draft changed or removed. Reopen review and check the register before entering it again.",
 
     selectDraft: "Include in batch",
     sendSelected: "Send selected",
@@ -99,7 +100,8 @@ const labels = {
     saveChanges: "Hifadhi mabadiliko",
     locked:
       "Hali ya utumaji haijulikani. Kagua rejista na ujaribu tena bila kubadili rasimu.",
-    stale: "Rasimu imebadilishwa au kufutwa. Funga na ukague tena.",
+    stale:
+      "Rasimu imebadilishwa au kufutwa. Kagua rasimu tena na uhakiki rejista kabla ya kuingiza taarifa upya.",
 
     selectDraft: "Jumuisha kwenye kundi",
     sendSelected: "Tuma zilizochaguliwa",
@@ -557,6 +559,9 @@ export function DraftQueue({
         setAttentionOnly(false);
       }
     },
+    onError: (error) => {
+      if (error.message === "stale") clearReview();
+    },
     onSuccess: (apply) => apply?.(),
   });
   return (
@@ -689,17 +694,19 @@ export function DraftQueue({
       {retrying && <p role="status">{t.retry}</p>}
       {action.isError && (
         <p role="alert">
-          {action.error.message === "stopped"
-            ? t.stopped
-            : action.error.message === "cleanup"
-              ? t.cleanup
-              : action.error.message === "observationInvalid"
-                ? t.observationInvalid
-                : action.error.message === "invalid"
-                  ? t.invalid
-                  : action.error.message === "full"
-                    ? t.full
-                    : t.error}
+          {action.error.message === "stale"
+            ? t.stale
+            : action.error.message === "stopped"
+              ? t.stopped
+              : action.error.message === "cleanup"
+                ? t.cleanup
+                : action.error.message === "observationInvalid"
+                  ? t.observationInvalid
+                  : action.error.message === "invalid"
+                    ? t.invalid
+                    : action.error.message === "full"
+                      ? t.full
+                      : t.error}
         </p>
       )}
       {items?.length === 0 && <p role="status">{t.empty}</p>}

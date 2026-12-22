@@ -301,6 +301,33 @@ def test_draft_key_and_account_switch(client, team):
     assert client.get(path).status_code == 403
 
 
+def test_draft_key_requires_original_signing_secret(client, team):
+    from secrets import token_hex
+
+    from django.test import override_settings
+
+    org, _, _ = team
+    manager = Membership.objects.get(organization=org, role="manager").user
+
+    def fetch_key():
+        client.force_login(manager)
+        response = client.get(url(org) + "draft-key/")
+        assert response.status_code == 200
+        assert "no-store" in response.headers["Cache-Control"]
+        return response.json()["key"]
+
+    original = token_hex(48)
+    with override_settings(SECRET_KEY=original):
+        before = fetch_key()
+        with override_settings(
+            SECRET_KEY=token_hex(48), SECRET_KEY_FALLBACKS=[original]
+        ):
+            changed = fetch_key() != before
+        restored = fetch_key() == before
+    assert changed
+    assert restored
+
+
 def test_changes_and_conflict(client, team):
     org, other, viewer = team
     base = url(org)
