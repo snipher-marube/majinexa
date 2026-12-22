@@ -1,4 +1,5 @@
 # Unreleased
+- The register uses the available screen width with narrow margins. Coordinate filters, manager exports and API documentation open in dismissible popovers.
 - Extended synthetic database recovery and rollback to check draft key access, registration and observation retries, and receipt loss after the backup cutoff.
 - After a draft correction, focus moves directly to the finish button with the save confirmation as its description. Added an optional Linux Orca rehearsal.
 - Keyboard focus follows draft review, validation errors and save confirmation. Edit, send and discard buttons describe their associated record.

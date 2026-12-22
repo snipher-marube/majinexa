@@ -1,3 +1,4 @@
+import ToolPopover from "./ToolPopover";
 import Register from "./Register";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useState } from "react";
@@ -77,8 +78,26 @@ function usePage<T>(path: string, user: string) {
             {t.prev}
           </button>
         )}
-        <button className={button} onClick={() => void query.refetch()}>
-          {path === base ? t.refresh : t.refreshMembers}
+        <button
+          className={path === base ? button + " refresh-org" : button}
+          onClick={() => void query.refetch()}
+        >
+          {path === base && (
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              fill="none"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M20 10a8 8 0 1 0-1 7M20 4v6h-6" />
+            </svg>
+          )}
+          <span>{path === base ? t.refresh : t.refreshMembers}</span>
         </button>
         {query.data?.next && (
           <button className={button} onClick={() => setPage(page + 1)}>
@@ -136,10 +155,11 @@ export default function Memberships({
           <Roster key={org.id} user={user} org={org} t={t} />
         )}
       </details>
-      <details className="members">
-        <summary>
-          {lang === "en" ? "API documentation" : "Nyaraka za API"}
-        </summary>
+      <ToolPopover
+        tool="api-docs"
+        lang={lang}
+        title={lang === "en" ? "API documentation" : "Nyaraka za API"}
+      >
         <p>
           {lang === "en"
             ? "Swagger UI runs requests with your signed-in account. Changes affect real records."
@@ -159,7 +179,7 @@ export default function Memberships({
             {lang === "en" ? "Download OpenAPI (JSON)" : "Pakua OpenAPI (JSON)"}
           </a>
         </nav>
-      </details>
+      </ToolPopover>
     </div>
   );
 }

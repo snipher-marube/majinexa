@@ -1,3 +1,4 @@
+import ToolPopover from "./ToolPopover";
 import InstitutionalReport from "./InstitutionalReport";
 import MaintenanceSummary from "./MaintenanceSummary";
 import {
@@ -298,141 +299,145 @@ export default function Register({
           </button>
         )}
       </div>
-      {!adding && (counts || service || q.isPending) && (
-        <section
-          className="functionality"
-          aria-labelledby="functionality-title"
-        >
-          <div>
-            <h2 tabIndex={-1} id="functionality-title">
-              {lang === "en" ? "Service status" : "Hali ya huduma"} ·{" "}
-              {area && !bbox
-                ? area.name
-                : area || bbox
-                  ? lang === "en"
-                    ? "Selected area"
-                    : "Eneo lililochaguliwa"
-                  : org.name}
-            </h2>
-            <button
-              aria-controls="area-comparison"
-              type="button"
-              onClick={() => {
-                const panel =
-                  document.querySelector<HTMLDetailsElement>(
-                    "#area-comparison",
+      <div className="overview">
+        {!adding && (counts || service || q.isPending) && (
+          <section
+            className="functionality"
+            aria-labelledby="functionality-title"
+          >
+            <div>
+              <h2 tabIndex={-1} id="functionality-title">
+                {lang === "en" ? "Service status" : "Hali ya huduma"} ·{" "}
+                {area && !bbox
+                  ? area.name
+                  : area || bbox
+                    ? lang === "en"
+                      ? "Selected area"
+                      : "Eneo lililochaguliwa"
+                    : org.name}
+              </h2>
+              <button
+                aria-controls="area-comparison"
+                type="button"
+                onClick={() => {
+                  const panel =
+                    document.querySelector<HTMLDetailsElement>(
+                      "#area-comparison",
+                    );
+                  if (panel) {
+                    panel.open = true;
+                    panel.querySelector("summary")?.focus();
+                    panel.scrollIntoView({ block: "start" });
+                  }
+                }}
+              >
+                {lang === "en" ? "Compare areas" : "Linganisha maeneo"}
+              </button>
+              <button
+                type="button"
+                aria-pressed={!service}
+                disabled={save.isPending}
+                onClick={() => {
+                  if (!service) return;
+                  setService("");
+                  filter(bbox);
+                }}
+              >
+                {lang === "en" ? "All statuses" : "Hali zote"} {total ?? ""}
+              </button>
+            </div>
+            <div className="indicators" aria-busy={q.isPending}>
+              {(["working", "limited", "down", "unknown"] as const).map(
+                (key) => {
+                  const share = total && counts ? counts[key] / total : 0;
+                  return (
+                    <button
+                      type="button"
+                      key={key}
+                      className={key}
+                      disabled={save.isPending}
+                      aria-pressed={service === key}
+                      onClick={() => {
+                        if (service === key) return;
+                        setService(key);
+                        filter(bbox);
+                      }}
+                    >
+                      <span>{t[key]}</span>
+                      <strong>{counts?.[key] ?? "…"}</strong>{" "}
+                      {total
+                        ? new Intl.NumberFormat(lang, {
+                            style: "percent",
+                            maximumFractionDigits: 1,
+                          }).format(share)
+                        : "—"}
+                      <span className="track" aria-hidden="true">
+                        <span style={{ width: share * 100 + "%" }} />
+                      </span>
+                    </button>
                   );
-                if (panel) {
-                  panel.open = true;
-                  panel.querySelector("summary")?.focus();
-                  panel.scrollIntoView({ block: "start" });
-                }
-              }}
-            >
-              {lang === "en" ? "Compare areas" : "Linganisha maeneo"}
-            </button>
-            <button
-              type="button"
-              aria-pressed={!service}
-              disabled={save.isPending}
-              onClick={() => {
-                if (!service) return;
-                setService("");
+                },
+              )}
+            </div>
+          </section>
+        )}
+        {!adding && (reports || incident || q.isPending) && (
+          <section
+            className="dashboard-summary"
+            aria-labelledby="incident-heading"
+          >
+            <h2 id="incident-heading">
+              {lang === "en" ? "Incident reports" : "Taarifa za hitilafu"} ·{" "}
+              {reports
+                ? Object.values(reports).reduce((sum, n) => sum + n, 0)
+                : "—"}
+            </h2>
+            <div className="indicators" aria-busy={q.isPending}>
+              {(["reported", "in_progress", "resolved", ""] as const).map(
+                (state) => (
+                  <button
+                    type="button"
+                    key={state}
+                    disabled={save.isPending}
+                    aria-pressed={incident === state}
+                    onClick={() => {
+                      if (incident === state) return;
+                      setIncident(state);
+                      filter(bbox);
+                    }}
+                  >
+                    {state ? (
+                      <>
+                        {progressLabels[lang][state]}{" "}
+                        <b>{reports?.[state] ?? "—"}</b>
+                      </>
+                    ) : lang === "en" ? (
+                      "Any incident status"
+                    ) : (
+                      "Hali yoyote ya hitilafu"
+                    )}
+                  </button>
+                ),
+              )}
+            </div>
+          </section>
+        )}
+        {!adding && (q.data?.repair_counts || repair || q.isPending) && (
+          <MaintenanceSummary
+            counts={q.data?.repair_counts}
+            seconds={q.data?.mean_completion_seconds}
+            lang={lang}
+            selected={repair}
+            disabled={save.isPending}
+            choose={(state) => {
+              if (state !== repair) {
+                setRepair(state);
                 filter(bbox);
-              }}
-            >
-              {lang === "en" ? "All statuses" : "Hali zote"} {total ?? ""}
-            </button>
-          </div>
-          <div className="indicators" aria-busy={q.isPending}>
-            {(["working", "limited", "down", "unknown"] as const).map((key) => {
-              const share = total && counts ? counts[key] / total : 0;
-              return (
-                <button
-                  type="button"
-                  key={key}
-                  className={key}
-                  disabled={save.isPending}
-                  aria-pressed={service === key}
-                  onClick={() => {
-                    if (service === key) return;
-                    setService(key);
-                    filter(bbox);
-                  }}
-                >
-                  <span>{t[key]}</span>
-                  <strong>{counts?.[key] ?? "…"}</strong>{" "}
-                  {total
-                    ? new Intl.NumberFormat(lang, {
-                        style: "percent",
-                        maximumFractionDigits: 1,
-                      }).format(share)
-                    : "—"}
-                  <span className="track" aria-hidden="true">
-                    <span style={{ width: share * 100 + "%" }} />
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        </section>
-      )}
-      {!adding && (reports || incident || q.isPending) && (
-        <section
-          className="dashboard-summary"
-          aria-labelledby="incident-heading"
-        >
-          <h2 id="incident-heading">
-            {lang === "en" ? "Incident reports" : "Taarifa za hitilafu"} ·{" "}
-            {reports
-              ? Object.values(reports).reduce((sum, n) => sum + n, 0)
-              : "—"}
-          </h2>
-          <div className="indicators" aria-busy={q.isPending}>
-            {(["reported", "in_progress", "resolved", ""] as const).map(
-              (state) => (
-                <button
-                  type="button"
-                  key={state}
-                  disabled={save.isPending}
-                  aria-pressed={incident === state}
-                  onClick={() => {
-                    if (incident === state) return;
-                    setIncident(state);
-                    filter(bbox);
-                  }}
-                >
-                  {state ? (
-                    <>
-                      {progressLabels[lang][state]}{" "}
-                      <b>{reports?.[state] ?? "—"}</b>
-                    </>
-                  ) : lang === "en" ? (
-                    "Any incident status"
-                  ) : (
-                    "Hali yoyote ya hitilafu"
-                  )}
-                </button>
-              ),
-            )}
-          </div>
-        </section>
-      )}
-      {!adding && (q.data?.repair_counts || repair || q.isPending) && (
-        <MaintenanceSummary
-          counts={q.data?.repair_counts}
-          seconds={q.data?.mean_completion_seconds}
-          lang={lang}
-          selected={repair}
-          disabled={save.isPending}
-          choose={(state) => {
-            if (state !== repair) {
-              setRepair(state);
-              filter(bbox);
-            }
-          }}
-        />
-      )}
+              }
+            }}
+          />
+        )}
+      </div>
       {!adding && (
         <nav className="asset-tools" aria-label={nav.label}>
           {rows.length > 0 && (
@@ -520,8 +525,7 @@ export default function Register({
             >
               {showMap ? t.hide : t.map}
             </button>
-            <details className="area">
-              <summary>{t.area}</summary>
+            <ToolPopover tool="area" lang={lang} title={t.area}>
               <form
                 key={bbox}
                 onSubmit={(e) => {
@@ -529,6 +533,9 @@ export default function Register({
                   filter(
                     String(new FormData(e.currentTarget).get("bbox")).trim(),
                   );
+                  e.currentTarget
+                    .closest<HTMLElement>("[popover]")
+                    ?.hidePopover();
                 }}
               >
                 <label>
@@ -540,9 +547,9 @@ export default function Register({
                     placeholder="34,-4,42,5"
                   />
                 </label>
-                <button>{t.apply}</button>
+                <button className="primary">{t.apply}</button>
               </form>
-            </details>
+            </ToolPopover>
             {bbox && <button onClick={() => filter("")}>{t.clear}</button>}
             <Boundaries
               base={base}
@@ -560,10 +567,11 @@ export default function Register({
               }}
             />
             {manager && q.isSuccess && (
-              <details className="asset-export">
-                <summary>
-                  {lang === "en" ? "Export assets" : "Pakua vifaa"}
-                </summary>
+              <ToolPopover
+                tool="asset-export"
+                lang={lang}
+                title={lang === "en" ? "Export assets" : "Pakua vifaa"}
+              >
                 <p>
                   {lang === "en"
                     ? "All matching assets across all pages. Files contain exact coordinates. Share only with authorized recipients."
@@ -618,7 +626,7 @@ export default function Register({
                       : "Hakuna muhtasari ulioidhinishwa kutolewa."}
                   </p>
                 )}
-              </details>
+              </ToolPopover>
             )}
           </div>
           {bbox && (

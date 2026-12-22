@@ -609,3 +609,7 @@ Updated scripts/recovery.py, the recovery guide, synchronization architecture an
 make recovery-check passed twice on disposable Debian PostgreSQL 18 and 17 targets. Corrected optional membership handling, model manager lookup and spatial parameter typing after expanding mypy coverage to the rehearsal. Passed 74 backend tests with uv run --locked pytest -q, Ruff and mypy. No existing volume was touched. Next repeat at representative scale with agreed recovery objectives and an independent operator.
 
 Suggested commit — test: verify field draft receipts across database recovery and rollback
+
+## 2026-12-22 — Responsive frontend and popovers
+
+Use the available width with narrow gutters and keep the bilingual register readable from small phones through wide desktops. Move coordinates, exports and API documentation into dismissible popovers. Preserve role checks, keyboard operation, offline workflows and download scope. Check real Chromium layouts, long labels, focus return and overflow at multiple widths.

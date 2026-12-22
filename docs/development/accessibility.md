@@ -61,3 +61,9 @@ From the frontend directory with the [test environment](testing.md) available, r
 2. On a physical phone with TalkBack or VoiceOver, repeat the [field exercise](../guide/field-guide.md). Check zoom, large text, portrait and landscape layouts, and switching users after reconnecting.
 3. With a keyboard and screen reader, compare map markers to the asset list. Open a work order, close the report dialog and confirm focus returns to the initiating control. Check the same tasks in [Kiswahili](../guide/kiswahili.md).
 4. Record device, operating system, browser, assistive technology, language, revision, task, expected and observed result, and any workaround. Track blocking issues and repeat after fixes.
+
+## Responsive register and popovers
+
+Open **Filter by coordinates**, **Export assets** (managers only) or **API documentation** with Enter. Focus should move to the first field or link. Press Escape or use **Close** (**Funga**) to return focus to the opening button. Clicking outside also dismisses the panel. Browsers without native popovers show expandable sections.
+
+The Chromium register test checks 12 widths from 280 to 2560 CSS pixels in English and Kiswahili, including a short landscape viewport. It checks page overflow, panel bounds, accessible names and keyboard focus. For a physical device check, open the coordinate filter, show the on-screen keyboard, rotate the device and verify you can reach every field and close the panel.

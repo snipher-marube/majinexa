@@ -577,76 +577,78 @@ export function DraftQueue({
           </button>
         </legend>
       )}
-      <button
-        className="focus-visible:underline"
-        onClick={() => action.mutate({})}
-      >
-        {t.field}
-      </button>
-      {target && (
+      <div className="draft-tools">
         <button
-          type="button"
-          onClick={() => action.mutate({ targets: [target] })}
+          className="focus-visible:underline"
+          onClick={() => action.mutate({})}
         >
-          {t.inspect} · {target.code}
+          {t.field}
         </button>
-      )}
-      <button
-        onClick={() => {
-          if (items) {
-            clearReview();
-            action.reset();
-          } else action.mutate("review");
-        }}
-      >
-        {items ? t.close : t.review}
-      </button>
-      <details className="inspection-round">
-        <summary>
-          {t.round} · {round.length}/{draftLimit}
-        </summary>
-        <p>{t.select}</p>
-        <div className="actions">
+        {target && (
           <button
             type="button"
-            disabled={
-              !target ||
-              round.length >= draftLimit ||
-              round.some((asset) => asset.assetId === target.assetId)
-            }
-            onClick={() => target && setRound([...round, target])}
+            onClick={() => action.mutate({ targets: [target] })}
           >
-            {t.add}
-            {target && " · " + target.code}
+            {t.inspect} · {target.code}
           </button>
-          <button
-            type="button"
-            className="primary"
-            disabled={!round.length}
-            onClick={() => action.mutate({ targets: round })}
-          >
-            {t.begin}
-          </button>
-        </div>
-        {round.length > 0 && (
-          <ol>
-            {round.map((asset) => (
-              <li key={asset.assetId}>
-                <button
-                  type="button"
-                  onClick={() =>
-                    setRound(
-                      round.filter((item) => item.assetId !== asset.assetId),
-                    )
-                  }
-                >
-                  {t.removeAsset} · {asset.code}
-                </button>
-              </li>
-            ))}
-          </ol>
         )}
-      </details>
+        <button
+          onClick={() => {
+            if (items) {
+              clearReview();
+              action.reset();
+            } else action.mutate("review");
+          }}
+        >
+          {items ? t.close : t.review}
+        </button>
+        <details className="inspection-round">
+          <summary>
+            {t.round} · {round.length}/{draftLimit}
+          </summary>
+          <p>{t.select}</p>
+          <div className="actions">
+            <button
+              type="button"
+              disabled={
+                !target ||
+                round.length >= draftLimit ||
+                round.some((asset) => asset.assetId === target.assetId)
+              }
+              onClick={() => target && setRound([...round, target])}
+            >
+              {t.add}
+              {target && " · " + target.code}
+            </button>
+            <button
+              type="button"
+              className="primary"
+              disabled={!round.length}
+              onClick={() => action.mutate({ targets: round })}
+            >
+              {t.begin}
+            </button>
+          </div>
+          {round.length > 0 && (
+            <ol>
+              {round.map((asset) => (
+                <li key={asset.assetId}>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setRound(
+                        round.filter((item) => item.assetId !== asset.assetId),
+                      )
+                    }
+                  >
+                    {t.removeAsset} · {asset.code}
+                  </button>
+                </li>
+              ))}
+            </ol>
+          )}
+        </details>
+      </div>
       {items && (
         <section className="sync-review" aria-label={t.sync}>
           <h3 tabIndex={-1} ref={focusOnMount}>
