@@ -8,6 +8,7 @@ import subprocess
 import sys
 import time
 from contextlib import contextmanager
+from dataclasses import dataclass, field
 from io import StringIO
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -23,7 +24,8 @@ ASSET = dict(
     longitude=36.81,
     latitude=-1.29,
 )
-KEY = str(uuid4())
+REGISTRATION_KEY = str(uuid4())
+AFTER_DUMP_KEY = str(uuid4())
 PASSWORD = secrets.token_urlsafe(24)
 
 
@@ -121,12 +123,40 @@ def cluster(ref, major):
             docker("stop", "-t", "5", cid)
 
 
+def draft_access(client, base, owner):
+    response = client.get(base + "draft-key/")
+    require(
+        response.status_code == 200
+        and response.json()["user_id"] == str(owner)
+        and "no-store" in response.headers["Cache-Control"],
+        "Draft key access mismatch",
+    )
+    return response.json()["key"]
+
+
+@dataclass(repr=False)
+class DraftSession:
+    base: str
+    owner: str
+    key: str
+    writes: list = field(default_factory=list)
+
+    def submit(self, client, endpoint, payload, operation):
+        headers = {"X-Draft-Owner": self.owner, "Idempotency-Key": operation}
+        response = client.post(endpoint, payload, headers=headers)
+        require(response.status_code == 201, "Draft creation failed")
+        self.writes.append((endpoint, payload, headers, response.json()))
+        return response.json()
+
+
 def seed():
     from accounts.models import Membership, Organization, User
     from accounts.services import grant_membership
     from django.core.management import call_command
     from django.test import Client
 
+    # Keep the original device requests and replies outside the database archive.
+    drafts = {}
     viewer = User.objects.create_user(username="reader")
     for code in ("NORTH", "SOUTH"):
         org = Organization.objects.create(name=code)
@@ -141,8 +171,9 @@ def seed():
             "Manager sign-in failed",
         )
         base = f"/api/v1/organizations/{org.pk}/assets/"
-        response = client.post(base, dict(ASSET, code=code), HTTP_IDEMPOTENCY_KEY=KEY)
-        require(response.status_code == 201, "Asset creation failed")
+        device = DraftSession(base, str(lead.pk), draft_access(client, base, lead.pk))
+        drafts[code] = device
+        asset = device.submit(client, base, dict(ASSET, code=code), REGISTRATION_KEY)
         if code == "SOUTH":
             continue
         grant = grant_membership(lead, org.pk, viewer, Membership.Role.VIEWER)
@@ -164,8 +195,9 @@ def seed():
             == 201,
             "Boundary import failed",
         )
-        path = base + response.json()["id"] + "/"
-        inspection = client.post(
+        path = base + asset["id"] + "/"
+        device.submit(
+            client,
             path + "inspections/",
             dict(
                 condition="fair",
@@ -173,12 +205,14 @@ def seed():
                 flow_lpm="0.000",
                 observed_at="2025-01-01T00:00:00Z",
             ),
+            str(uuid4()),
         )
-        require(inspection.status_code == 201, "Inspection failed")
-        incident = client.post(
+        incident = device.submit(
+            client,
             path + "incidents/",
             dict(category="leak", findings="Seal", observed_at="2025-01-01T00:00:00Z"),
-        ).json()
+            str(uuid4()),
+        )
         progress = client.post(
             path + f"incidents/{incident['id']}/updates/",
             dict(status="in_progress", expected_revision=0, note="Isolated"),
@@ -207,6 +241,7 @@ def seed():
             ),
         )
         require(repair.status_code == 201, "Repair update failed")
+    return drafts
 
 
 def snapshot():
@@ -220,7 +255,7 @@ def snapshot():
         print("PostgreSQL / PostGIS", *cursor.fetchone())
     migrations = sorted(MigrationRecorder(connection).applied_migrations())
     counts = {
-        m._meta.label: m.objects.count()
+        m._meta.label: m._default_manager.count()
         for app in ("accounts", "registry")
         for m in apps.get_app_config(app).get_models()
     }
@@ -230,10 +265,10 @@ def snapshot():
     return migrations, counts, records
 
 
-def exercise():
+def exercise(drafts):
     from accounts.models import AdministrativeUnit, Organization, User
     from django.test import Client
-    from registry.models import Asset, Incident, WorkOrder
+    from registry.models import Asset, Incident, Inspection, WorkOrder, WriteReceipt
 
     client = Client(HTTP_HOST="localhost")
     require(client.get("/api/v1/ready/").status_code == 200, "Readiness failed")
@@ -247,31 +282,77 @@ def exercise():
         incident.revision == 1
         and order.incident_id == incident.pk
         and order.repair_revision == 1
+        and order.assignee is not None
         and order.assignee.user.username == "reader",
         "Lost maintenance link",
     )
-    client.force_login(User.objects.get(username="reader"))
+    viewer = User.objects.get(username="reader")
+    client.force_login(viewer)
     require(client.get(south).status_code == 404, "Cross-organization read allowed")
     require(
         client.post(north, dict(ASSET, code="DENIED")).status_code == 403,
         "Viewer write allowed",
     )
     unit = AdministrativeUnit.objects.get()
-    result = client.get(north, {"unit": unit.pk, "bbox": "36.7,-1.4,36.9,-1.2"}).json()
+    result = client.get(
+        north, {"unit": str(unit.pk), "bbox": "36.7,-1.4,36.9,-1.2"}
+    ).json()
     require(
         [r["code"] for r in result["results"]] == ["NORTH"], "Spatial result mismatch"
     )
-    client = Client(HTTP_HOST="localhost")
+    for base in (north, south):
+        require(
+            client.get(base + "draft-key/").status_code == 404,
+            "Viewer received draft key",
+        )
+
     require(
-        client.login(username="NORTH", password=PASSWORD), "Restored password rejected"
+        drafts["NORTH"].key != drafts["SOUTH"].key, "Draft key reused across scopes"
     )
-    retry = client.post(north, dict(ASSET, code="NORTH"), HTTP_IDEMPOTENCY_KEY=KEY)
+    for code, device in drafts.items():
+        base = device.base
+        client = Client(HTTP_HOST="localhost")
+        require(
+            client.login(username=code, password=PASSWORD), "Restored password rejected"
+        )
+        manager = User.objects.get(username=code)
+        other = south if base == north else north
+        require(
+            client.get(other + "draft-key/").status_code == 404,
+            "Foreign draft key exposed",
+        )
+        require(
+            draft_access(client, base, manager.pk) == device.key, "Draft key changed"
+        )
+        for endpoint, payload, headers, original in device.writes:
+            wrong = {**headers, "X-Draft-Owner": str(viewer.pk)}
+            require(
+                client.post(endpoint, payload, headers=wrong).status_code == 403,
+                "Wrong draft owner accepted",
+            )
+            retry = client.post(endpoint, payload, headers=headers)
+            require(
+                retry.status_code == 201
+                and retry.get("Idempotency-Replayed") == "true"
+                and retry.json() == original,
+                "Receipt replay mismatch",
+            )
+            changed = {**payload, "name" if endpoint == base else "findings": "Changed"}
+            require(
+                client.post(endpoint, changed, headers=headers).status_code == 409,
+                "Changed draft reused a receipt",
+            )
     require(
-        retry.status_code == 201
-        and retry.get("Idempotency-Replayed") == "true"
-        and Asset.objects.count() == 2,
-        "Receipt replay failed",
+        not WriteReceipt.objects.filter(key=AFTER_DUMP_KEY).exists(),
+        "Post-snapshot receipt present",
     )
+    require(
+        Asset.objects.count() == 2
+        and Inspection.objects.count() == Incident.objects.count() == 1
+        and WriteReceipt.objects.count() == 4,
+        "Draft replay changed record counts",
+    )
+    print("Draft keys and four original receipts verified")
 
 
 def check_archive(data, digest):
@@ -279,17 +360,25 @@ def check_archive(data, digest):
         raise ValueError("Archive checksum mismatch")
 
 
-def new_write(code):
+def new_write(code, operation):
     from accounts.models import Organization, User
     from django.test import Client
+    from registry.models import WriteReceipt
 
     client = Client(HTTP_HOST="localhost")
     client.force_login(User.objects.get(username="NORTH"))
     org = Organization.objects.get(name="NORTH")
     result = client.post(
-        f"/api/v1/organizations/{org.pk}/assets/", dict(ASSET, code=code)
+        f"/api/v1/organizations/{org.pk}/assets/",
+        dict(ASSET, code=code),
+        HTTP_IDEMPOTENCY_KEY=operation,
     )
-    require(result.status_code == 201, "New write or restored sequence failed")
+    require(
+        result.status_code == 201
+        and not result.has_header("Idempotency-Replayed")
+        and WriteReceipt.objects.filter(organization=org, key=operation).exists(),
+        "New write or receipt creation failed",
+    )
 
 
 def compatibility():
@@ -356,8 +445,8 @@ def main():
     print("Images", refs)
     with cluster(refs[17], 17) as pg:
         call_command("migrate", interactive=False, verbosity=0)
-        seed()
-        exercise()
+        drafts = seed()
+        exercise(drafts)
         extensions, ordering, icu, folded = compatibility()
         expected = snapshot()
         require(all(expected[1].values()), "An application table was not exercised")
@@ -368,7 +457,7 @@ def main():
         print(
             f"Dump {time.monotonic() - start:.2f}s, {len(archive)} bytes, SHA256 {digest}"
         )
-        new_write("AFTER-DUMP")
+        new_write("AFTER-DUMP", AFTER_DUMP_KEY)
         try:
             check_archive(archive[:-1], digest)
         except ValueError:
@@ -416,8 +505,8 @@ def main():
                 (ordering, folded) == (actual, lower),
                 "Restored text behavior changed",
             )
-            exercise()
-            new_write("RESTORED")
+            exercise(drafts)
+            new_write("RESTORED", str(uuid4()))
             end = time.monotonic()
             print(
                 f"PG{major} PASS: provision {restore - provision:.2f}s, restore {restored - restore:.2f}s, checks {end - restored:.2f}s, snapshot age {end - start:.2f}s"

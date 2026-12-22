@@ -1,6 +1,6 @@
 # Backup and recovery rehearsal
 
-**Synthetic recovery passed on 21 December 2026.** A PostgreSQL 17 archive restored into both PostgreSQL 18 and a fresh PostgreSQL 17 cluster. No existing deployment or data volume was migrated. Recovery objectives and an independently witnessed restore at deployment scale remain open.
+**Synthetic recovery passed on 22 December 2026.** A PostgreSQL 17 archive restored into both PostgreSQL 18 and a fresh PostgreSQL 17 cluster. No existing deployment or data volume was migrated. Recovery objectives and an independently witnessed restore at deployment scale remain open.
 
 The separate [Alpine evaluation](../security/dependencies.md#alpine-evaluation) runs with `make alpine-recovery-check`. It builds a temporary candidate, checks process ownership and applies the strict image policy after rollback.
 
@@ -20,12 +20,12 @@ Expect **Truncated archive rejected**, **PG18 PASS** and **PG17 PASS**. The comm
 
 ## Measured results
 
-Local run on the application from commit `989f3c7`, with the recovery harness added in this change. The source used PostgreSQL 17.5 and PostGIS 3.5.2. The dump took **0.23 seconds** and contained **96,067 bytes**. The script prints a fresh SHA-256 checksum for each run and inspects the archive catalogue before restoring.
+Local run on 22 December 2026 with the application from commit `cf762ac` and the expanded recovery harness. The source used PostgreSQL 17.5 and PostGIS 3.5.2. The dump took **0.23 seconds** and contained **96,433 bytes**. The script prints a fresh SHA-256 checksum for each run and inspects the archive catalogue before restoring.
 
 | Target | Provision | Restore | Verify | Snapshot age at verification |
 | --- | ---: | ---: | ---: | ---: |
-| PostgreSQL 18.7 and PostGIS 3.7.0 | 2.60 s | 0.38 s | 0.50 s | 3.95 s |
-| PostgreSQL 17.5 and PostGIS 3.5.2 | 2.64 s | 0.44 s | 0.52 s | 7.69 s |
+| PostgreSQL 18.7 and PostGIS 3.7.0 | 2.63 s | 0.40 s | 1.06 s | 4.60 s |
+| PostgreSQL 17.5 and PostGIS 3.5.2 | 2.65 s | 0.49 s | 1.01 s | 8.85 s |
 
 Images were cached. Provisioning includes container startup and empty database creation. Restore includes the checksum comparison. Verification includes data comparisons and application requests. Snapshot age starts at dump initiation, so the second age includes the first rehearsal. The small fixture and memory-backed storage make these times unsuitable for estimating a production outage.
 
@@ -36,6 +36,14 @@ Images were cached. Provisioning includes container startup and empty database c
 - The manager password still worked. The linked incident, assignment and repair revisions survived. An unchanged keyed registration returned the original receipt without duplicating the asset.
 - A one-byte truncation failed the checksum check before restore. The intact archive restored in a single transaction. The script also verified a fresh registration after each restore.
 - A deliberate source write after the dump was absent from both recovered copies. Rollback uses the original archive. It cannot reconstruct changes accepted after that snapshot.
+
+## Drafts after a restore
+
+The exercise keeps synthetic device requests, original replies and draft keys in process memory outside the archive. Both managers use the same registration UUID in their separate organizations. One also records an inspection and a breakdown. The script then advances the breakdown and links a work order. It compares four retries with the original replies, including the earlier breakdown state. Refresh the register to see current progress after a replay.
+
+Each restore must return the replay header, preserve record counts and reject changed payloads with 409 and mismatched draft owners with 403. Managers cannot retrieve another organization’s draft key, and the viewer cannot retrieve either key. Both original keys must match when the synthetic Django secret stays constant. The script verifies a fresh keyed registration on each restored database.
+
+The source also accepts a keyed write after the dump. Its record and receipt are absent on both restored targets. Pause retries from affected devices until an operator reconciles the missing interval against independent records. Keep original drafts intact. A recovered database alone cannot distinguish an unsent request from a commit lost after the snapshot.
 
 ## Before moving an existing installation
 

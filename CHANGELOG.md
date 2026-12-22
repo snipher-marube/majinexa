@@ -1,4 +1,5 @@
 # Unreleased
+- Extended synthetic database recovery and rollback to check draft key access, registration and observation retries, and receipt loss after the backup cutoff.
 - After a draft correction, focus moves directly to the finish button with the save confirmation as its description. Added an optional Linux Orca rehearsal.
 - Keyboard focus follows draft review, validation errors and save confirmation. Edit, send and discard buttons describe their associated record.
 - Added the read-only receipt_review command for organization-specific counts before and from a proposed cutoff.

@@ -163,6 +163,7 @@
 - [ ] Validate login limits on the intended network, including shared addresses.
 - [ ] Remediate remaining container findings and verify migration from existing volumes.
 - [x] [Rehearse backup and recovery with measured results](docs/deployment/backup-recovery.md#measured-results).
+- [x] Verify scoped draft keys, all three draft types and post-snapshot receipt loss in synthetic PostgreSQL recovery and rollback.
 - [ ] Validate deployment-scale restoration with an independent operator and agreed recovery targets.
 - [x] [Assess the core software against DPG Standard v1.1.6](docs/dpg/compliance-matrix.md).
 - [ ] Resolve ownership, privacy, content safety and safeguarding gaps before considering submission.

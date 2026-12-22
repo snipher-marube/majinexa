@@ -599,3 +599,13 @@ Added make draft-speech-check, a Python rehearsal and a headed Playwright config
 Both Orca speech sequences passed at 320 pixels. Ran the normal PWA suite separately because Vite locks the project during preview. Passed 10 PWA checks, 30 Vitest tests, lint, build, Prettier, Ruff, mypy and make docs-check. Temporary speech traces were removed. Next check pronunciation, automatic reading and touch on physical devices.
 
 Suggested commit — fix: announce draft confirmation with the finish action
+
+## 2026-12-22 — Phase 10 recovery of field write receipts
+
+Extend the disposable PostgreSQL recovery and rollback exercise to keyed registrations, inspections and breakdowns. Compare original responses after restore, reject changed bodies and wrong owners, verify draft key scope with a retained synthetic secret and check that a post-snapshot receipt is absent. Use synthetic data only. Existing volumes, pilot approval and production recovery objectives stay outside the rehearsal.
+
+Updated scripts/recovery.py, the recovery guide, synchronization architecture and project trackers. The rehearsal retains synthetic replies and keys in memory separately from the dump. Validated original replies after incident progress, mismatched owners, changed payloads, viewer and foreign key denial, and new keyed writes. The deliberate post-dump write and receipt were missing on both restored databases.
+
+make recovery-check passed twice on disposable Debian PostgreSQL 18 and 17 targets. Corrected optional membership handling, model manager lookup and spatial parameter typing after expanding mypy coverage to the rehearsal. Passed 74 backend tests with uv run --locked pytest -q, Ruff and mypy. No existing volume was touched. Next repeat at representative scale with agreed recovery objectives and an independent operator.
+
+Suggested commit — test: verify field draft receipts across database recovery and rollback
