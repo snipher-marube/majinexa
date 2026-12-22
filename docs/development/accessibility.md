@@ -30,6 +30,17 @@ On 21 December 2026, Playwright exercised synthetic viewer records in Chromium a
 
 Repeat with `pnpm exec playwright test e2e/map.spec.ts -g "keyboard follows"` from the frontend directory. Both routes passed without horizontal page overflow. The automated checks cover browser focus and accessible names. Speech and touch navigation require separate device tests.
 
+## Draft review and correction
+
+On 22 December 2026 both keyboard routes passed in Chromium. Use a synthetic manager account with three saved registrations at 320 by 720 CSS pixels. Repeat in English and Kiswahili. Before the fix, opening review left the uploads heading unfocused in both languages.
+
+1. Activate **Review drafts** or **Kagua rasimu** with Enter. Focus moves to the upload summary heading. With no drafts selected, Tab reaches the first batch checkbox and then the edit button.
+2. Check that the edit, send and discard controls describe the corresponding record. Press Enter on **Edit draft** or **Hariri rasimu**. The page heading identifies the asset code and organization. Press Tab to reach the asset name.
+3. Enter spaces and press Enter twice, returning to the field with Tab between attempts. Each rejection focuses the error above the form. Correct the name and submit. Focus moves to the saved message.
+4. Press Tab and activate **Finish collection** or **Maliza ukusanyaji**. Focus returns to main content. Reopen review to see the saved draft. Cancelling an edit also returns to main content.
+
+From the frontend directory run `pnpm build` followed by `pnpm exec playwright test -c playwright.pwa.config.ts -g "keyboard draft"`. The full PWA suite also checks the inspection and breakdown edit buttons. Verify actual announcements and touch navigation separately on representative devices.
+
 ## Repeat and extend
 
 From the frontend directory with the [test environment](testing.md) available, run `pnpm exec playwright test e2e/home.spec.ts`. For manual checks use a fresh browser profile, synthetic records and a screen reader. Keep real session details out of recordings.

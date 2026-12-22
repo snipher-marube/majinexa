@@ -7,7 +7,7 @@ import {
   type Language,
 } from "./preferences";
 import Session from "./Session";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { BrowserRouter, Routes, Route } from "react-router";
 import {
   QueryClient,
@@ -36,6 +36,13 @@ const labels = {
 };
 function Home() {
   const [capture, setCapture] = useState<Capture | Correction | null>(null);
+  const main = useRef<HTMLElement>(null);
+  const wasCollecting = useRef(false);
+  useEffect(() => {
+    if (wasCollecting.current && !capture && !document.hidden)
+      main.current?.focus();
+    wasCollecting.current = Boolean(capture);
+  }, [capture]);
   const [lang, setLang] = useState<Language>("en");
   const [online, setOnline] = useState(navigator.onLine);
   const [chosen, choose] = useState(false);
@@ -124,7 +131,7 @@ function Home() {
           </button>
         </div>
       </header>
-      <main id="content" tabIndex={-1} className="wrap">
+      <main ref={main} id="content" tabIndex={-1} className="wrap">
         <FieldMode.Provider value={setCapture}>
           {capture && "row" in capture ? (
             <DraftEditor correction={capture} lang={lang} online={online} />

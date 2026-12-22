@@ -150,6 +150,7 @@
 - [ ] Review privacy impact assessment needs and Kenyan data protection obligations with qualified reviewers.
 - [x] [Keyboard, Orca and bilingual sign-in checks at 320 pixels](docs/development/accessibility.md).
 - [x] Verify linked breakdown and work order keyboard navigation in English and Kiswahili at 320 pixels.
+- [x] Verify draft review, repeated validation and save confirmation by keyboard in English and Kiswahili at 320 pixels.
 - [ ] Complete physical device and assistive technology testing across field workflows.
 - [x] [Review dependency and container risks](docs/security/dependencies.md) beyond the generated inventory.
 - [x] Add a separate high and critical database image release check with CI policy tests.

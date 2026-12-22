@@ -517,11 +517,15 @@ test("inspection rounds keep observations on the chosen assets across pages, off
   await context.setOffline(false);
   await button("Review drafts").click();
   await expect(button("Send to register")).toHaveCount(3);
-  await page
+  const inspectionEdit = page
     .locator(".detail")
     .filter({ hasText: "Visit 1" })
-    .getByText("Edit draft")
-    .click();
+    .getByText("Edit draft");
+  await expect(inspectionEdit).toHaveAccessibleDescription(/W-1/);
+  await inspectionEdit.press("Enter");
+  await expect(
+    page.getByRole("heading", { level: 1, name: /W-1/ }),
+  ).toBeFocused();
   await expect(page.getByLabel("Observed at")).toHaveValue("2025-02-01T12:30");
   await context.setOffline(true);
   await expect(page.getByText("Offline", { exact: true })).toBeVisible();
@@ -532,11 +536,15 @@ test("inspection rounds keep observations on the chosen assets across pages, off
   await button("Review drafts").click();
   await expect(page.getByText(/Updated visit/)).toBeVisible();
   await button("Kiswahili").click();
-  await page
+  const incidentEdit = page
     .locator(".detail")
     .filter({ hasText: "Pipe burst" })
-    .getByText("Hariri rasimu")
-    .click();
+    .getByText("Hariri rasimu");
+  await expect(incidentEdit).toHaveAccessibleDescription(/W-2/);
+  await incidentEdit.press("Enter");
+  await expect(
+    page.getByRole("heading", { level: 1, name: /W-2/ }),
+  ).toBeFocused();
   await page.locator('textarea[name="findings"]').fill("Pipe burst nearby");
   await button("Hifadhi mabadiliko").click();
   await button("Maliza ukusanyaji").click();
@@ -690,7 +698,8 @@ test("reviewed batches isolate validation errors and stop on denied access", asy
   await name.fill("   ");
   await button("Save changes").click();
   await expect(page.getByText(/Names cannot be blank/)).toBeVisible();
-  await button("Cancel").click();
+  await button("Cancel").press("Enter");
+  await expect(page.getByRole("main")).toBeFocused();
   await button("Review drafts").click();
   await button("Edit draft").first().click();
   await expect(name).toHaveValue("Pump");
@@ -741,3 +750,71 @@ test("reviewed batches isolate validation errors and stop on denied access", asy
   await expect(boxes).toHaveCount(0);
   expect(attempts[5]).toEqual({ code: "FIXED", key: attempts[4].key });
 });
+
+for (const sw of [false, true]) {
+  test(`keyboard draft correction in ${sw ? "Kiswahili" : "English"}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 720 });
+    const { button, attempts } = await prepareRegistrationBatch(page);
+    await button("Close drafts").click();
+    if (sw) await button("Kiswahili").click();
+    const review = button(sw ? "Kagua rasimu" : "Review drafts");
+    await review.press("Enter");
+    await expect(
+      page.getByRole("heading", {
+        name: sw ? "Utumaji katika ukaguzi huu" : "Uploads this review",
+      }),
+    ).toBeFocused();
+    const tab = () => page.keyboard.press("Tab");
+    await tab();
+    const choice = page.getByRole("checkbox", { name: /BH-/ }).first();
+    await expect(choice).toBeFocused();
+    await tab();
+    const edit = button(sw ? "Hariri rasimu" : "Edit draft").first();
+    await expect(edit).toBeFocused();
+    for (const action of [
+      edit,
+      button(sw ? "Tuma kwenye rejista" : "Send to register").first(),
+      button(sw ? "Futa" : "Discard").first(),
+    ]) {
+      await expect(action).toHaveAccessibleDescription(/Pump · BH-/);
+    }
+    await page.keyboard.press("Enter");
+    await expect(
+      page.getByRole("heading", { level: 1, name: /BH-/ }),
+    ).toBeFocused();
+    await tab();
+    const name = page.getByRole("textbox", {
+      name: sw ? "Jina la kifaa" : "Asset name",
+    });
+    await expect(name).toBeFocused();
+    for (const invalid of ["   ", " "]) {
+      await name.fill(invalid);
+      await page.keyboard.press("Enter");
+      await expect(page.getByRole("alert")).toBeFocused();
+      await tab();
+      await expect(name).toBeFocused();
+    }
+    await name.fill("Pump corrected");
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBeLessThanOrEqual(320);
+    await page.keyboard.press("Enter");
+    await expect(
+      page.getByText(
+        sw
+          ? "Rasimu imehifadhiwa kwenye kifaa hiki."
+          : "Draft saved on this device.",
+      ),
+    ).toBeFocused();
+    await tab();
+    await expect(
+      button(sw ? "Maliza ukusanyaji" : "Finish collection"),
+    ).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(page.getByRole("main")).toBeFocused();
+    await expect(review).toBeVisible();
+    expect(attempts).toHaveLength(0);
+  });
+}
