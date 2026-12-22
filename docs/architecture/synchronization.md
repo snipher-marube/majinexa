@@ -45,3 +45,9 @@ Selection lives in review memory. Changing filters clears it. Unattempted drafts
 Every edit preserves scope and operation UUID. A fresh AES-GCM IV doubles as a revision identifier. In one IndexedDB transaction compare scope and IV before replacing or deleting the row. A stale tab cannot send, overwrite or discard a newer correction.
 
 Before each manual send, re-encrypt the validated fields without the editable wrapper and commit locally before POST. Bare records include older drafts with unknown upload history. Only a direct 400 without Retry-After on an editable draft, before any automatic retry, restores editability. A stopped request, lost response or failed cleanup leaves the record locked across reload. Replay the unchanged payload under its original UUID for reconciliation. The API and receipt schema are unchanged.
+
+## Delayed retries
+
+A matching receipt has no age limit in the current implementation. An authorized retry of the original registration, inspection or breakdown returns the saved response without refreshing the receipt creation time. Automatic retry backoff limits one upload attempt sequence. It leaves later manual retries possible.
+
+A database restore can lose receipts created after its snapshot. Reconcile the register, restored history and devices before replaying uncertain operations. A missing receipt cannot establish that a write never succeeded. The [receipt review command](../deployment/backup-recovery.md#review-receipt-retention) measures receipt age without inspecting response contents.

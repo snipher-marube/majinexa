@@ -20,7 +20,7 @@ Phase 4 searches use the existing SRID 4326 point index. PostGIS intersects the 
 
 registry.0002_boundary creates a PostGIS MultiPolygon table with one boundary per administrative unit, source description, importing account and timestamp. Run make backend before using the new UI. Existing units do not acquire geometry until import. Verify data rights, source authority and reference date before accepting a file. The source description is supplied by the uploader. Do not infer official status.
 
-registry.0003_writereceipt adds unique organization, actor and operation-key tuples. Receipts contain a fingerprint of validated input, creation time and the successful asset response including coordinates. Protect these as institutional records. Retention is currently indefinite. Define a retry window and approved cleanup policy before pilot. Apply with make backend before accepting keyed writes.
+registry.0003_writereceipt adds unique organization, actor and operation-key tuples. Receipts contain a fingerprint of validated input, creation time and the successful asset response including coordinates. Protect these as institutional records. Retention is currently indefinite. The [receipt review command](../deployment/backup-recovery.md#review-receipt-retention) counts rows by original creation time without selecting the stored responses. Define a retry window and approved cleanup policy before pilot. Apply with make backend before accepting keyed writes.
 
 ## Registry schema after the first three migrations
 
