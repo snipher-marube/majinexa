@@ -539,3 +539,13 @@ Updated App, DraftQueue, shared field components, draft storage and PWA scenario
 Ran pnpm build, pnpm lint, pnpm exec vitest run src, pnpm exec playwright test -c playwright.pwa.config.ts and make docs-check. Passed 30 unit tests and seven Chromium PWA checks. Fixed the full-queue test to open review directly after capture was denied. Verified competing edits, offline corrections, cancellation, reload, interrupted uploads, cleanup and corrected batch retry. Next, exercise these flows on physical devices and review recovery for older drafts.
 
 Suggested commit — feat: validate and edit encrypted field drafts before upload
+
+## 2026-12-22 — Phase 1 foundation verification
+
+Confirm the live handbook address and inspect the JavaScript runtimes actually downloaded by Foundation. Close the two backlog entries only with hosted content, pinned manifests and a successful main run.
+
+Used curl to verify HTTP 200, the canonical URL, source repository and the new field guide heading after PR #69. Used gh run view --log on [successful main run 50892747375](https://github.com/snipher-marube/majinexa/actions/runs/50892747375) and inspected each downloaded action at its exact commit. Both Trivy actions are composite. All JavaScript steps, including nested cache restore and save, declare node24. The pinned workflows already met the requirement. No workflow changes needed.
+
+Updated the publishing guide, backlog, status, roadmap and changelog. make docs-check verified 4,043 references across 57 pages. git diff --check passed. Future action updates should include nested manifests. Institutional access policy review still needs authorized participants.
+
+Suggested commit — docs: verify hosted handbook and Foundation action runtimes
