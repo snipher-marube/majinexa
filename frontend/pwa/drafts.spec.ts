@@ -766,7 +766,16 @@ for (const sw of [false, true]) {
         name: sw ? "Utumaji katika ukaguzi huu" : "Uploads this review",
       }),
     ).toBeFocused();
-    const tab = () => page.keyboard.press("Tab");
+    const tab = async () => {
+      if (
+        process.env.ORCA_TEST_DISPLAY !== process.env.DISPLAY ||
+        !process.env.ORCA_TEST_DISPLAY
+      )
+        return page.keyboard.press("Tab");
+      // Orca tracks desktop keyboard events outside Chromium's input queue.
+      const { execFileSync } = await import("node:child_process");
+      execFileSync("xdotool", ["key", "Tab", "sleep", "1"]);
+    };
     await tab();
     const choice = page.getByRole("checkbox", { name: /BH-/ }).first();
     await expect(choice).toBeFocused();
@@ -801,17 +810,13 @@ for (const sw of [false, true]) {
       await page.evaluate(() => document.documentElement.scrollWidth),
     ).toBeLessThanOrEqual(320);
     await page.keyboard.press("Enter");
-    await expect(
-      page.getByText(
-        sw
-          ? "Rasimu imehifadhiwa kwenye kifaa hiki."
-          : "Draft saved on this device.",
-      ),
-    ).toBeFocused();
-    await tab();
-    await expect(
-      button(sw ? "Maliza ukusanyaji" : "Finish collection"),
-    ).toBeFocused();
+    const finish = button(sw ? "Maliza ukusanyaji" : "Finish collection");
+    await expect(finish).toBeFocused();
+    await expect(finish).toHaveAccessibleDescription(
+      sw
+        ? "Rasimu imehifadhiwa kwenye kifaa hiki."
+        : "Draft saved on this device.",
+    );
     await page.keyboard.press("Enter");
     await expect(page.getByRole("main")).toBeFocused();
     await expect(review).toBeVisible();

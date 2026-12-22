@@ -36,6 +36,8 @@ TEST_DJANGO_PROXY=1 pnpm exec playwright test
 pnpm exec playwright test --config playwright.pwa.config.ts
 ```
 
+On Linux, run the optional [Orca draft speech check](accessibility.md#check-draft-announcements-with-orca) separately. It uses the same production preview port as the PWA suite.
+
 For an available system browser, set CHROMIUM_PATH to its executable instead of downloading Chromium. The proxy test needs the migrated database. Most register scenarios simulate responses. The PWA suite uses a built app and real service worker with synthetic account data. Rebuild after changing the client.
 
 ## Compare API revisions
